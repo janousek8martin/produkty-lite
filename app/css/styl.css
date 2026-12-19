@@ -297,7 +297,7 @@ header.top{flex-wrap:wrap}
 .nb:hover{background:#f1efe9}.nb.on{background:#1E2420;color:#fff}.nb svg{flex:none}
 .nbb{position:absolute;top:0;right:2px;background:#c0392b;color:#fff;font-style:normal;font-size:10px;font-weight:700;border-radius:8px;padding:0 5px;line-height:15px}
 .me select{padding:6px 8px;border-radius:8px;font-size:14px}
-@media(max-width:1000px){.nb span{display:none}.nb{padding:7px}}
+
 .board.home{display:block;max-width:1180px;margin:0 auto;padding:28px 20px}
 .hhead h1{margin:0;font-size:28px}.hsub{color:var(--muted);margin-top:4px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:22px}
@@ -423,3 +423,8 @@ body.prac-on{overflow:hidden}
 .odbb{flex:none;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);padding:4px 10px;font-size:13px}
 @keyframes odbmv{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media print{.odbs{display:none!important}}
+
+/* Produkty lite: rychlá úprava ceny za m³ v náhledu karty */
+.cprice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.cprice input{width:110px;text-align:right}
+.cprice small{color:var(--muted)}

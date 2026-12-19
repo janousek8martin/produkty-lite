@@ -66,5 +66,41 @@ function spustitPravidla(Z, E) {
     const vlastni = karta('EUR 1200×800', { cenSk: 'neexistuje', cenaM3: 7000 });
     ok(E.material(vlastni).chybi === false, 'karta s vlastní cenou nemá hlásit chybu');
   });
+  t('Cena: vlastní cena za m³ přepíše skupinu (EUR 6 000 → 7 000 Kč/m³: 279,85 → 323,72)', ok => {
+    const a = E.cenaKc(karta('EUR 1200×800'));
+    const b = E.cenaKc(karta('EUR 1200×800', { cenaM3: 7000 }));
+    ok(Math.abs(a.celkem - 279.85) < 1e-9, 'bez vlastní ceny: ' + a.celkem);
+    ok(Math.abs(b.drevo - 307.12) < 1e-9 && Math.abs(b.celkem - 323.72) < 1e-9, `s vlastní cenou: dřevo ${b.drevo}, celkem ${b.celkem}`);
+    ok(b.mt.vlastni === true && b.mt.kcM3 === 7000, 'materiál: ' + JSON.stringify(b.mt));
+  });
+  t('Cena: stejná cena za m³ dává stejný výsledek u řeziva (Fošna 50×150×4000, 7 000 Kč/m³ = 210 Kč)', ok => {
+    const x = E.cenaKc(karta('Fošna 50×150×4000', { cenaM3: 7000 }));
+    ok(Math.abs(x.celkem - 210) < 1e-9, 'celkem: ' + x.celkem);
+  });
+  const platny = () => ({ format: 'produkty-lite-cenik', verze: 1, skupiny: [{ id: 'fosny', n: 'Fošny', kc: 7000 }, { id: 'stavebni', n: 'Stavební řezivo', kc: 10500 }], hrebik: 0.1, frez: 10 });
+  t('Soubor ceníku: platný soubor se načte', ok => {
+    const r = E.cenikZData(platny());
+    ok(r.ok && r.cenik.skupiny.length === 2 && r.cenik.skupiny[1].kc === 10500, JSON.stringify(r));
+  });
+  t('Soubor ceníku: ceník uvnitř zálohy se také načte', ok => {
+    const r = E.cenikZData({ format: 'produkty-lite', verze: 1, karty: [], cenik: { skupiny: [{ id: 'a', n: 'A', kc: 1 }], hrebik: 0.2, frez: 5 } });
+    ok(r.ok && r.cenik.hrebik === 0.2, JSON.stringify(r));
+  });
+  t('Soubor ceníku: export a znovu načtení dá stejný ceník', ok => {
+    const r = E.cenikZData(E.cenikSoubor());
+    ok(r.ok && JSON.stringify(r.cenik.skupiny) === JSON.stringify(E.getCenik().skupiny), JSON.stringify(r));
+  });
+  t('Soubor ceníku: chybné soubory se odmítnou s důvodem', ok => {
+    const zly = (zmena, text) => { const d = platny(); zmena(d); const r = E.cenikZData(d); ok(!r.ok, text + ': mělo být odmítnuto'); };
+    zly(d => { d.skupiny = []; }, 'prázdné skupiny');
+    zly(d => { d.skupiny[1].id = 'fosny'; }, 'duplicitní id');
+    zly(d => { d.skupiny[0].kc = -5; }, 'záporná cena');
+    zly(d => { d.skupiny[0].kc = '7000'; }, 'cena jako text');
+    zly(d => { d.skupiny[0].n = ' '; }, 'prázdný název');
+    zly(d => { d.hrebik = -1; }, 'záporný hřebík');
+    zly(d => { d.verze = 2; }, 'novější verze');
+    ok(!E.cenikZData({ ahoj: 1 }).ok, 'cizí soubor mělo být odmítnuto');
+    ok(!E.cenikZData(null).ok, 'prázdný obsah mělo být odmítnuto');
+  });
   return res;
 }

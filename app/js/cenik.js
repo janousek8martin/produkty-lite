@@ -47,6 +47,8 @@ function cenaHtml(c){
   if(!vidiCeny())return '';const x=cenaKc(c);if(!x)return '';
   const varov=x.mt.chybi?`<div class="warn">⚠ Skupina řeziva této karty už v ceníku není. Cena je dočasně počítána podle „${esc(x.mt.sk.n)}“. Vyber správnou skupinu v úpravě karty.</div>`:'';
   return `<section class="panel cena"><h3>Cena materiálu <small>bez DPH · bez práce a přirážky</small></h3>${varov}
+    <div class="cprice"><label>Cena řeziva za m³ <input type="number" inputmode="decimal" step="100" min="0" value="${x.mt.kcM3}" onchange="cenaM3Set(this.value)"> Kč</label>
+      <small>${x.mt.vlastni?'vlastní cena této karty':`podle skupiny „${esc(x.mt.sk.n)}“`}</small>${x.mt.vlastni?' <button onclick="cenaM3Set(\'\')">Vrátit na skupinu</button>':''}</div>
     <div class="cgrid">${x.rez?'':`<div class="cbig"><small>Dřevo</small><b>${kcF(x.drevo)}</b></div><div class="cbig"><small>Hřebíky</small><b>${kcF(x.hreb)}</b></div>${x.frez?`<div class="cbig"><small>Frézování</small><b>${kcF(x.frez)}</b></div>`:''}`}
       <div class="cbig tot"><small>${x.rez?'Cena kusu':'Celkem'}</small><b>${kcF(x.celkem)}</b><span>/ ks</span></div></div></section>`;
 }
@@ -59,9 +61,56 @@ function cenikHtml(){
     <div style="display:flex;gap:10px;align-items:end;margin-top:10px;flex-wrap:wrap"><button onclick="skAdd()">+ Přidat skupinu</button>
       <label style="margin-left:auto">Hřebík (Kč/ks)<input type="number" step="0.01" data-hreb value="${cenik.hrebik}" style="width:90px"></label>
       <label>Frézování spodních desek (Kč/paleta)<input type="number" step="1" data-frez value="${cenik.frez??10}" style="width:90px"></label></div>
-    <div class="hint">Předvyplněno ukázkovými hodnotami (nejsou to skutečné ceny): stavební 10 000, paletové 6 000, fošny 8 000 Kč/m³; hřebík 0,10 Kč; frézování spodních desek 10 Kč za paletu – připočte se jen u karet s frézovanými spodními deskami. Skupinu si vybírá každá karta produktu; karta může mít i vlastní cenu za m³.</div></div>`;
+    <div class="hint">Předvyplněno ukázkovými hodnotami (nejsou to skutečné ceny): stavební 10 000, paletové 6 000, fošny 8 000 Kč/m³; hřebík 0,10 Kč; frézování spodních desek 10 Kč za paletu – připočte se jen u karet s frézovanými spodními deskami. Skupinu si vybírá každá karta produktu; karta může mít i vlastní cenu za m³.</div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center"><button id="cenExport">Uložit ceník do souboru</button><button id="cenImport">Načíst ceník ze souboru</button>
+      <input type="file" id="cenFile" accept=".json,application/json" hidden><small style="color:var(--muted)">Soubor s ceníkem se posílá mimo internet (e-mailem, AirDropem). Ceny nepatří do veřejného repozitáře.</small></div></div>`;
+}
+/* Rychlá změna ceny za m³ přímo v náhledu karty (zástupkyně ji mění často). Prázdná hodnota = vrátit na cenu skupiny.
+   Cena není rozměr produktu, proto se neukládá jako nová verze karty. */
+function cenaM3Set(v){
+  const n=numCz(v);
+  if(!(n>0))delete cur.p.cenaM3;else cur.p.cenaM3=n;
+  cur.updated=Date.now();save(true);openView();toast(n>0?'Cena za m³ uložena.':'Cena vrácena na skupinu.');
+}
+/* ---------- ceník jako soubor (formát s číslem verze; soubor dostává uživatelka mimo git) ---------- */
+const CENIK_FORMAT='produkty-lite-cenik', CENIK_VERZE=1;
+function cenikSoubor(){return {format:CENIK_FORMAT,verze:CENIK_VERZE,exportovano:new Date().toISOString(),skupiny:cenik.skupiny,hrebik:cenik.hrebik,frez:cenik.frez}}
+/* Z obsahu souboru (samostatný ceník, nebo záloha s klíčem `cenik`) vyrobí ceník, nebo vrátí důvod odmítnutí. */
+function cenikZData(d){
+  const z=d&&d.format===CENIK_FORMAT?d:(d&&d.cenik&&typeof d.cenik==='object'?d.cenik:null);
+  if(!z)return {ok:false,duvod:'V souboru není ceník.'};
+  if(d.format===CENIK_FORMAT&&+d.verze>CENIK_VERZE)return {ok:false,duvod:'Ceník je z novější verze aplikace. Aktualizuj aplikaci.'};
+  if(!Array.isArray(z.skupiny)||!z.skupiny.length)return {ok:false,duvod:'Ceník nemá žádnou skupinu řeziva.'};
+  const ids=new Set();
+  for(const s of z.skupiny){
+    if(!s||typeof s.id!=='string'||!s.id.trim())return {ok:false,duvod:'Skupina řeziva nemá označení (id).'};
+    if(ids.has(s.id))return {ok:false,duvod:`Skupina „${s.id}“ je v ceníku dvakrát.`};
+    ids.add(s.id);
+    if(typeof s.n!=='string'||!s.n.trim())return {ok:false,duvod:`Skupina „${s.id}“ nemá název.`};
+    if(typeof s.kc!=='number'||!isFinite(s.kc)||s.kc<0)return {ok:false,duvod:`Skupina „${s.n}“ nemá platnou cenu za m³.`};
+  }
+  const hr=z.hrebik===undefined?CEN_DEF.hrebik:z.hrebik, fr=z.frez===undefined?CEN_DEF.frez:z.frez;
+  if(typeof hr!=='number'||!isFinite(hr)||hr<0)return {ok:false,duvod:'Cena hřebíku není platné číslo.'};
+  if(typeof fr!=='number'||!isFinite(fr)||fr<0)return {ok:false,duvod:'Cena frézování není platné číslo.'};
+  return {ok:true,cenik:{skupiny:z.skupiny.map(s=>({id:s.id,n:s.n.trim(),kc:s.kc})),hrebik:hr,frez:fr}};
+}
+function cenikExport(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(cenikSoubor(),null,1)],{type:'application/json'}));
+  a.download='cenik-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
+}
+/* nahraje ceník z obsahu souboru; vrací text hlášky */
+function cenikNahraj(d){
+  const r=cenikZData(d);if(!r.ok)return {ok:false,hlaska:r.duvod};
+  cenik=r.cenik;saveCen();
+  const bez=cards.filter(c=>!skupina(skId(c))&&!(c.p&&c.p.cenaM3>0)).length;
+  return {ok:true,hlaska:'Ceník nahrán.'+(bez?` Pozor: ${bez} karet má skupinu řeziva, která v novém ceníku není (cena je u nich označena varováním).`:'')};
 }
 function cenikBind(root){
+  const ex=root.querySelector('#cenExport');if(ex)ex.onclick=cenikExport;
+  const im=root.querySelector('#cenImport'),fi=root.querySelector('#cenFile');
+  if(im&&fi){im.onclick=()=>fi.click();fi.onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    try{const r=cenikNahraj(JSON.parse(await f.text()));renderMain();toast(r.hlaska)}catch(err){toast('Soubor se nepodařilo načíst.')}
+    e.target.value=''}}
   root.querySelectorAll('[data-sk]').forEach(el=>el.addEventListener('change',()=>{const s=cenik.skupiny[+el.dataset.sk];s[el.dataset.f]=el.dataset.f==='kc'?(+el.value||0):el.value.trim();saveCen();toast('Ceník uložen')}));
   const fz=root.querySelector('[data-frez]');if(fz)fz.addEventListener('change',()=>{cenik.frez=+fz.value||0;saveCen();toast('Ceník uložen')});
   const h=root.querySelector('[data-hreb]');if(h)h.addEventListener('change',()=>{cenik.hrebik=+h.value||0;saveCen();toast('Ceník uložen')});

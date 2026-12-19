@@ -210,7 +210,7 @@ function openDetail(id,edit){
 }
 function bindFields(){
   detail.querySelectorAll('[data-k]').forEach(el=>{
-    const v=getPath(cur,el.dataset.k);
+    const v=el.dataset.k==='p.cenSk'?(skupina(skId(cur))?skId(cur):''):getPath(cur,el.dataset.k);
     if(el.type==='checkbox')el.checked=!!v;else el.value=v??'';
     el.addEventListener(el.type==='checkbox'||el.tagName==='SELECT'?'change':'input',()=>onField(el));
   });
@@ -457,7 +457,7 @@ function openDetailRez(){
 `;
   if(!cur.p.jakost)cur.p.jakost=2;
   detail.querySelectorAll('[data-k]').forEach(el=>{
-    const v=getPath(cur,el.dataset.k);el.value=v??'';
+    const v=el.dataset.k==='p.cenSk'?(skupina(skId(cur))?skId(cur):''):getPath(cur,el.dataset.k);el.value=v??'';
     el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
       if(locked())return;
       let v=el.value;if(el.type==='number'||el.dataset.k==='p.jakost'){v=v===''?'':parseFloat(v)}
@@ -507,15 +507,15 @@ document.getElementById('btnImport').onclick=()=>document.getElementById('fileIm
 document.getElementById('fileImport').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{
-    const data=JSON.parse(await f.text());const list=Array.isArray(data)?data:data.karty;
+    const data=JSON.parse(await f.text());
+    if(data&&data.format===CENIK_FORMAT){const r=cenikNahraj(data);renderMain();toast(r.hlaska);e.target.value='';return}   // samostatný ceník
+    const list=Array.isArray(data)?data:data.karty;
     if(!Array.isArray(list))throw new Error();
     let nove=0,akt=0;
     list.forEach(c=>{if(!c||!c.id||!c.p)return;const i=cards.findIndex(x=>x.id===c.id);
       if(i<0){cards.push(c);nove++}else if((c.updated||0)>(cards[i].updated||0)){cards[i]=c;akt++}});
-    let cen='';
-    if(data.cenik&&Array.isArray(data.cenik.skupiny)){cenik={...CEN_DEF,...data.cenik};saveCen();cen=', ceník nahrán'}
-    const bezSk=cards.filter(c=>!skupina(skId(c))&&!(c.p&&c.p.cenaM3>0)).length;
-    save(true);renderMain();toast(`Import: ${nove} nových karet, ${akt} aktualizovaných${cen}${bezSk?`. Pozor: ${bezSk} karet má skupinu řeziva, která v ceníku není`:''}`);
+    const cen=data.cenik?' · '+cenikNahraj(data).hlaska:'';
+    save(true);renderMain();toast(`Import: ${nove} nových karet, ${akt} aktualizovaných${cen}`);
   }catch(err){toast('Soubor se nepodařilo načíst')}
   e.target.value='';
 };
