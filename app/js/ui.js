@@ -258,7 +258,7 @@ function verzeHtml(){
   if(!vs.length)return '';
   return `<details class="panel hist"><summary>Předchozí verze (${vs.length})</summary><table><tbody>${vs.map(v=>{
     const dny=Math.floor((Date.now()-v.ulozeno)/864e5);
-    return `<tr><td>Verze ${v.rev}</td><td>platila do ${fmtD(v.ulozeno)}</td><td>${v.arch?'<span class="pill">archiv</span>':dny>=VERZE_DNY?'<span class="pill st-Ke-schválení">déle než měsíc</span>':`smaže se za ${VERZE_DNY-dny} dní, pokud ji neuložíš do archivu`}</td>
+    return `<tr><td>Verze ${v.rev}</td><td>platila do ${fmtD(v.ulozeno)}${v.zmeny&&v.zmeny.vety.length?`<small class="zm">pak: ${esc(v.zmeny.vety.join(" · "))}</small>`:""}</td><td>${v.arch?'<span class="pill">archiv</span>':dny>=VERZE_DNY?'<span class="pill st-Ke-schválení">déle než měsíc</span>':`smaže se za ${VERZE_DNY-dny} dní, pokud ji neuložíš do archivu`}</td>
       <td class="n"><button onclick="printCard(${v.rev})">Tisk</button> ${v.arch?'':`<button onclick="verzeArch(${v.rev})">Archivovat</button>`} <button class="danger" onclick="verzeDel(${v.rev})">Smazat</button></td></tr>`}).join('')}</tbody></table></details>`;
 }
 function verzeArch(rev){const v=(cur.verze||[]).find(x=>x.rev===rev);if(v){v.arch=true;save(true);openView()}}
@@ -307,12 +307,31 @@ function renderHead(){
   detail.querySelector('#dhead').innerHTML=`<button onclick="${editing?'cancelEdit()':"location.hash='produkty'"}" title="Zpět">←</button>
     <div class="title"><b>${editing?(cur.nova?'Nová karta':'Úprava karty'):esc(cur.nazev||'Bez názvu')}</b><span class="code">${editing?esc(cur.nazev||''):esc(cur.kod||'')}</span></div>${acts}`;
 }
-function saveEdit(){
-  const miss=missing(cur.p);
-  if(miss.length&&!confirm('Karta nemá vyplněné všechny rozměry. Uložit i tak?'))return;
+/* text s výsledkem kontroly a rozdílem oproti předchozí verzi pro potvrzovací okno */
+function zmenyHtml(cmp){
+  if(!cmp)return '';
+  const radky=cmp.pole.map(z=>`<tr><td>${esc(z.popis)}</td><td class="n">${esc(z.pred)} → <b>${esc(z.po)}</b></td></tr>`).join('');
+  return `${cmp.vety.length?`<div class="dlsum" style="text-align:left"><b>${cmp.vety.map(esc).join(' · ')}</b></div>`:''}
+    ${radky?`<table style="width:100%;margin-top:6px"><tbody>${radky}</tbody></table>`:''}`;
+}
+async function saveEdit(){
+  const k=kontrola(cur);
+  if(k.chyby.length){
+    await dialog({title:'Kartu nejde uložit',text:`<ul style="margin:0;padding-left:18px">${k.chyby.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,ok:'Zpět k úpravě'});
+    return;
+  }
+  const zmena=!cur.nova&&cardSig(cur)!==cardSig(editBak);
+  const cmp=zmena?porovnej(editBak,cur):null;
+  if(zmena||k.varovani.length){
+    const text=(k.varovani.length?`<div class="warn">${k.varovani.map(x=>'⚠ '+esc(x)).join('<br>')}</div>`:'')
+      +(zmena?`<p style="margin:0 0 6px">Změny oproti verzi ${editBak.rev||1}:</p>${zmenyHtml(cmp)}`:'');
+    const ok=await dialog({title:zmena?`Uložit jako verzi ${(editBak.rev||1)+1}?`:'Uložit s upozorněním?',text,ok:zmena?`Uložit verzi ${(editBak.rev||1)+1}`:'Uložit'});
+    if(!ok)return;
+  }
   if(cur.nova){delete cur.nova}
-  else if(cardSig(cur)!==cardSig(editBak)){
-    cur.verze=(cur.verze||[]).concat([{rev:editBak.rev,nazev:editBak.nazev,kod:editBak.kod,popis:editBak.popis,poznamka:editBak.poznamka,p:editBak.p,od:editBak.updated,ulozeno:Date.now()}]);
+  else if(zmena){
+    cur.verze=(cur.verze||[]).concat([{rev:editBak.rev,nazev:editBak.nazev,kod:editBak.kod,popis:editBak.popis,poznamka:editBak.poznamka,p:editBak.p,od:editBak.updated,ulozeno:Date.now(),
+      zmeny:{vety:cmp.vety,pole:cmp.pole.map(z=>`${z.popis}: ${z.pred} → ${z.po}`)}}]);
     cur.rev=(editBak.rev||1)+1;
   }else{toast('Beze změny.')}
   cur.updated=Date.now();
@@ -366,7 +385,7 @@ function refresh(){
   const e=eff(p), g=geom(e);g3=g;
   detail.querySelector('#gapHint').textContent=g.m>1?`Mezera mezi deskami: ${fmt(g.gap)} mm (dopočteno).`:'';
   detail.querySelector('#svHint').textContent=`Počet svlaků = kostek na nohu (${g.k}), délka = šířka palety (${fmt(g.W)} mm).`;
-  detail.querySelector('#warns').innerHTML=warnings(e,g).map(x=>`<div class="warn">⚠ ${esc(x)}</div>`).join('');
+  {const kk=kontrola(cur);detail.querySelector('#warns').innerHTML=kk.chyby.map(x=>`<div class="warn err">✖ ${esc(x)}</div>`).join('')+kk.varovani.map(x=>`<div class="warn">⚠ ${esc(x)}</div>`).join('')}
   draw3D();
   detail.querySelector('#views').innerHTML=views(e,g).map(v=>`<div class="panel view"><h3>${v.t}</h3>${v.svg}</div>`).join('');
   const kus=kusovnik(e,g), hr=hrebiky(e,g);

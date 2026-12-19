@@ -169,5 +169,80 @@ function spustitPravidla(Z, E) {
     ok(E.ulozisteVarovani(E.ULOZ_LIMIT * 0.79) === false, '79 %: bez varování');
     ok(E.ulozisteVarovani(E.ULOZ_LIMIT * 0.8) === true, '80 %: varování');
   });
+  /* ---------- krok 7: kontrola karty ---------- */
+  t('Kontrola: všech 23 základních karet je bez chyb a bez varování', ok => {
+    Z.karty.forEach(k => {
+      const r = E.kontrola({ id: 'x', nazev: k.nazev, p: JSON.parse(JSON.stringify(k.p)) });
+      ok(!r.chyby.length && !r.varovani.length, `${k.nazev}: ${JSON.stringify(r)}`);
+    });
+  });
+  t('Kontrola: chyby blokují (chybí název, nulový rozměr, desky se nevejdou, překryv noh a kostek)', ok => {
+    const e = c => E.kontrola(c).chyby;
+    const a = karta('EUR 1200×800'); a.nazev = '  ';
+    ok(e(a).some(x => /název/i.test(x)), 'prázdný název neblokuje');
+    const b = karta('EUR 1200×800', { L: 0 });
+    ok(e(b).some(x => /Chybí rozměry.*délka/.test(x)), 'nulová délka neblokuje: ' + e(b));
+    const c = karta('EUR 1200×800'); c.p.vrch.wS = 300;
+    ok(e(c).some(x => /nevejdou/.test(x)), 'desky se nevejdou: ' + e(c));
+    const d = karta('EUR 1200×800'); d.p.spodni.wOut = 400; d.p.spodni.wIn = 400;
+    ok(e(d).some(x => /Nohy.*překrývají/.test(x)), 'překryv noh: ' + e(d));
+    const f = karta('EUR 1200×800'); f.p.kostka.l = 500;
+    ok(e(f).some(x => /Kostky.*překrývají/.test(x)), 'překryv kostek: ' + e(f));
+    const g = karta('Fošna 50×150×4000', { t: 0 });
+    ok(e(g).some(x => /tloušťka/.test(x)), 'nulová tloušťka řeziva: ' + e(g));
+  });
+  t('Kontrola: neobvyklé věci jsou jen varování, uložit jde', ok => {
+    const a = karta('EUR 1200×800', { L: 120 }); a.p.kostka.l = 30;     // délka palety 120 mm: překlep (chybí nula)
+    const r = E.kontrola(a);
+    ok(!r.chyby.length && r.varovani.some(x => /Délka palety.*mimo obvyklý/.test(x)), JSON.stringify(r));
+    const b = karta('Fošna 50×150×4000', { L: 40000 });
+    const rb = E.kontrola(b);
+    ok(!rb.chyby.length && rb.varovani.some(x => /Délka .*mimo obvyklý/.test(x)), JSON.stringify(rb));
+    const c = karta('EUR 1200×800'); c.p.vrch.wS = 20; c.p.vrch.wU = 20;   // velká mezera mezi deskami
+    const rc = E.kontrola(c);
+    ok(!rc.chyby.length && rc.varovani.some(x => /Mezera/.test(x)), JSON.stringify(rc));
+  });
+  t('Kontrola: každá hláška z warnings() je zařazená (chyba nebo varování), žádná se neztratí', ok => {
+    const c = karta('EUR 1200×800'); c.p.vrch.wS = 300; c.p.kostka.l = 500; c.p.spodni.wOut = 400; c.p.spodni.wIn = 400;
+    const e = E.eff(c.p), g = E.geom(e), w = E.warnings(e, g);
+    const r = E.kontrola(c);
+    w.forEach(h => ok(r.chyby.includes(h) || r.varovani.includes(h), 'hláška zmizela: ' + h));
+  });
+
+  /* ---------- krok 8: rozdíl oproti předchozí verzi ---------- */
+  t('Verze: beze změny je rozdíl prázdný', ok => {
+    const a = karta('EUR 1200×800'), b = JSON.parse(JSON.stringify(a));
+    const r = E.porovnej(a, b);
+    ok(r.beze && !r.pole.length && !r.vety.length, JSON.stringify(r));
+  });
+  t('Verze: prodloužení EUR palety = 1200 → 1300 ukáže změnu pole, desek a ceny s čísly', ok => {
+    const a = karta('EUR 1200×800'), b = karta('EUR 1200×800', { L: 1300 });
+    const r = E.porovnej(a, b);
+    ok(r.pole.length === 1 && r.pole[0].popis === 'Délka' && r.pole[0].pred === '1200' && r.pole[0].po === '1300', JSON.stringify(r.pole));
+    const sp = r.souhrnPred, so = r.souhrnPo;
+    ok(sp.desek === so.desek, 'počet desek se změnit neměl');
+    const kcA = E.cenaKc(a).celkem, kcB = E.cenaKc(b).celkem;
+    ok(r.vety.some(v => v.includes(E.kcF(kcA)) && v.includes(E.kcF(kcB))), 'věta o ceně: ' + r.vety.join(' | '));
+    ok(r.vety.some(v => /rozměr 1200×800×144 → 1300×800×144/.test(v)), 'věta o rozměru: ' + r.vety.join(' | '));
+    ok(kcB > kcA, 'delší paleta musí být dražší');
+  });
+  t('Verze: přidání vrchní desky ukáže „+1 deska“ a víc hřebíků', ok => {
+    const a = karta('Standardka 1200×800'), b = JSON.parse(JSON.stringify(a));
+    b.p.vrch.vzor = 'SSSSS'; b.p.vrch.wS = 100; b.p.vrch.vzor = 'SSSSSS'; b.p.vrch.wS = 100;
+    const r = E.porovnej(a, b);
+    ok(r.vety.some(v => /\+1 deska/.test(v)), r.vety.join(' | '));
+    ok(r.souhrnPo.desek === r.souhrnPred.desek + 1, 'počet desek');
+  });
+  t('Verze: změna jen názvu či poznámky nemění cenu ani rozměr, ale je vidět v polích', ok => {
+    const a = karta('EUR 1200×800'), b = JSON.parse(JSON.stringify(a)); b.nazev = 'EUR nová'; b.poznamka = 'ošetřit';
+    const r = E.porovnej(a, b);
+    ok(r.pole.map(x => x.popis).sort().join() === 'Název,Poznámka', JSON.stringify(r.pole));
+    ok(!r.vety.length, 'věty: ' + r.vety.join(' | '));
+  });
+  t('Verze: změna ceny za m³ a skupiny se projeví v rozdílu', ok => {
+    const a = karta('EUR 1200×800'), b = JSON.parse(JSON.stringify(a)); b.p.cenaM3 = 7000;
+    const r = E.porovnej(a, b);
+    ok(r.pole.some(x => x.popis === 'Vlastní cena za m³' && x.po === '7000') && r.vety.some(v => /279,85 Kč → 323,72 Kč/.test(v)), JSON.stringify(r));
+  });
   return res;
 }
