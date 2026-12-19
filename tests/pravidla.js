@@ -102,5 +102,72 @@ function spustitPravidla(Z, E) {
     ok(!E.cenikZData({ ahoj: 1 }).ok, 'cizí soubor mělo být odmítnuto');
     ok(!E.cenikZData(null).ok, 'prázdný obsah mělo být odmítnuto');
   });
+  /* ---------- záloha, import, úložiště ---------- */
+  const DEN = 864e5, TED = 1e12;
+  const pot = x => E.zalohaPotreba({ now: TED, posledni: 0, prvni: TED - 1 * DEN, odlozeno: 0, pocet: 5, zmenilo: true, ...x });
+  t('Záloha: připomínka až po uplynutí lhůty, jen při změně dat a nikdy bez karet', ok => {
+    ok(pot({ prvni: TED - 2 * DEN }) === false, '2 dny od prvního použití: bez připomínky');
+    ok(pot({ prvni: TED - (E.ZALOHA_DNY + 1) * DEN }) === true, 'po lhůtě bez zálohy: připomínka');
+    ok(pot({ posledni: TED - 3 * DEN, prvni: TED - 30 * DEN }) === false, 'záloha před 3 dny: bez připomínky');
+    ok(pot({ posledni: TED - 6 * DEN, prvni: TED - 30 * DEN }) === true, 'záloha před 6 dny: připomínka');
+    ok(pot({ prvni: TED - 30 * DEN, zmenilo: false }) === false, 'beze změny dat: bez připomínky');
+    ok(pot({ prvni: TED - 30 * DEN, pocet: 0 }) === false, 'bez karet: bez připomínky');
+    ok(pot({ prvni: TED - 30 * DEN, odlozeno: TED + DEN }) === false, 'odloženo: bez připomínky');
+    ok(pot({ prvni: TED - 30 * DEN, odlozeno: TED - 1 }) === true, 'odložení vypršelo: připomínka');
+  });
+  t('Záloha: otisk dat se změní, když se změní karta nebo ceník', ok => {
+    E.setKarty([karta('EUR 1200×800')]);
+    const a = E.zalohaHash();
+    ok(a === E.zalohaHash(), 'otisk není stálý');
+    E.getKarty()[0].p.L = 1300;
+    const b = E.zalohaHash(); ok(a !== b, 'změna karty nezměnila otisk');
+    E.getCenik().skupiny[0].kc += 1;
+    ok(b !== E.zalohaHash(), 'změna ceníku nezměnila otisk');
+  });
+  const protoKarta = (id, extra) => {
+    const p = JSON.parse(JSON.stringify(Z.karty[0].p)); delete p.jakost; p.spodek = 'bez';
+    return Object.assign({ id, kod: 'P-' + id, nazev: 'EUR ' + id, kat: 'paleta', stav: 'Platná', schvalil: 'Vedoucí', revize: [1], hist: [], rev: 1, updated: 100, p }, extra || {});
+  };
+  t('Import: soubor z prototypu (verze 3) se převede, vedlejší data se ignorují', ok => {
+    E.setKarty([]);
+    const r = E.zalohaImport({ verze: 3, karty: [protoKarta('a'), protoKarta('b')], vyroba: [{ id: 'w1' }], dodaci: [{ id: 'd1' }], cenik: JSON.parse(JSON.stringify(Z.cenik)) });
+    const k = E.getKarty();
+    ok(r.ok && r.nove === 2 && k.length === 2, 'výsledek: ' + JSON.stringify(r));
+    ok(!('stav' in k[0]) && !('schvalil' in k[0]) && !('revize' in k[0]) && !('hist' in k[0]), 'staré klíče zůstaly');
+    ok(Array.isArray(k[0].verze) && k[0].p.spodek === 'nohy' && k[0].p.jakost === 1, `převod: verze=${k[0].verze} spodek=${k[0].p.spodek} jakost=${k[0].p.jakost}`);
+    ok(/ceník nahrán/i.test(r.hlaska), 'ceník nebyl načten: ' + r.hlaska);
+  });
+  t('Import: přepíše jen novější kartu a nikdy starší', ok => {
+    E.setKarty([protoKarta('a', { updated: 500, nazev: 'Naše' })]);
+    const starsi = E.zalohaImport({ karty: [protoKarta('a', { updated: 100, nazev: 'Stará' })] });
+    ok(starsi.akt === 0 && E.getKarty()[0].nazev === 'Naše', 'starší karta přepsala novější: ' + E.getKarty()[0].nazev);
+    const novejsi = E.zalohaImport({ karty: [protoKarta('a', { updated: 900, nazev: 'Novější' })] });
+    ok(novejsi.akt === 1 && E.getKarty()[0].nazev === 'Novější', 'novější karta nepřepsala: ' + E.getKarty()[0].nazev);
+    ok(E.getKarty().length === 1, 'vznikl duplikát');
+  });
+  t('Import: neplatné karty se přeskočí a platné se načtou', ok => {
+    E.setKarty([]);
+    const r = E.zalohaImport({ karty: [protoKarta('a'), null, 'text', { id: 'x' }, { p: {} }, { id: '', p: {} }, { id: 'y', p: 'ne' }] });
+    ok(r.ok && r.nove === 1 && r.preskoceno === 6 && E.getKarty().length === 1, JSON.stringify(r));
+  });
+  t('Import: záloha z novější verze aplikace i cizí soubor se odmítnou beze změny dat', ok => {
+    E.setKarty([protoKarta('a')]);
+    const a = E.zalohaImport({ format: 'produkty-lite', verze: 99, karty: [protoKarta('b')] });
+    ok(!a.ok && E.getKarty().length === 1, 'novější verze: ' + JSON.stringify(a));
+    const b = E.zalohaImport({ ahoj: 1 });
+    ok(!b.ok && E.getKarty().length === 1, 'cizí soubor: ' + JSON.stringify(b));
+    const c = E.zalohaImport(null);
+    ok(!c.ok, 'prázdný obsah');
+  });
+  t('Import: samostatný ceník nezmění karty', ok => {
+    E.setKarty([protoKarta('a')]);
+    const r = E.zalohaImport({ format: 'produkty-lite-cenik', verze: 1, skupiny: [{ id: 'jen', n: 'Jediná', kc: 5000 }], hrebik: 0.2, frez: 0 });
+    ok(r.ok && E.getKarty().length === 1 && E.getCenik().skupiny.length === 1, JSON.stringify(r));
+    ok(/Pozor/.test(r.hlaska), 'chybí varování o kartách bez skupiny: ' + r.hlaska);
+  });
+  t('Úložiště: varování od 80 % kapacity', ok => {
+    ok(E.ulozisteVarovani(E.ULOZ_LIMIT * 0.79) === false, '79 %: bez varování');
+    ok(E.ulozisteVarovani(E.ULOZ_LIMIT * 0.8) === true, '80 %: varování');
+  });
   return res;
 }

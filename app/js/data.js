@@ -43,7 +43,7 @@ let cards=load();
 let saveTimer=null;
 function save(now){
   clearTimeout(saveTimer);
-  const doit=()=>{try{localStorage.setItem(LS_KEY,JSON.stringify(cards))}catch(e){memory=cards}};
+  const doit=()=>{try{localStorage.setItem(LS_KEY,JSON.stringify(cards));ulozeniChyba=false}catch(e){memory=cards;oznacChybuUlozeni()}};
   if(now)doit();else saveTimer=setTimeout(doit,250);
 }
 function getAutor(){try{return localStorage.getItem(LS_AUTOR)||''}catch(e){return ''}}

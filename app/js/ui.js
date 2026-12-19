@@ -53,7 +53,7 @@ function renderBoard(keepFocus){
     return;
   }
   const list=filtered(cards).sort((a,b)=>(a.kat||'paleta')===(b.kat||'paleta')?(a.nazev||'').localeCompare(b.nazev||'','cs',{numeric:true}):KAT.findIndex(k=>k.id===(a.kat||'paleta'))-KAT.findIndex(k=>k.id===(b.kat||'paleta')));
-  board.innerHTML=staleBar()+filterBar(cards).replace('</div></div>',`</div><button class="seedbtn" onclick="doSeed()" title="Přidá chybějící základní palety a řezivo">+ Základní produkty</button><button class="seedbtn" onclick="exportProdukty()">Export</button></div>`)+(list.length?list.map(cardHtml).join(''):`<div class="empty">Nic neodpovídá filtru.</div>`);
+  board.innerHTML=zalohaBar()+staleBar()+filterBar(cards).replace('</div></div>',`</div><button class="seedbtn" onclick="doSeed()" title="Přidá chybějící základní palety a řezivo">+ Základní produkty</button><button class="seedbtn" onclick="exportProdukty()">Export</button></div>`)+(list.length?list.map(cardHtml).join(''):`<div class="empty">Nic neodpovídá filtru.</div>`);
   board.querySelectorAll('.card').forEach(el=>el.addEventListener('click',()=>location.hash='karta-'+el.dataset.id));
   bindFilters(board,renderBoard);
   if(keepFocus){const q=board.querySelector('.fq');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
@@ -496,26 +496,34 @@ function route(){
 }
 
 /* ================= Záloha (export) a import ================= */
-const FORMAT='produkty-lite', FORMAT_VERZE=1;
 function zalohuj(){
-  const data={format:FORMAT,verze:FORMAT_VERZE,exportovano:new Date().toISOString(),karty:cards,cenik};
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(zalohaData(),null,1)],{type:'application/json'}));
   a.download='produkty-lite-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
+  zalohaOznac();if(!location.hash.startsWith('#karta'))renderMain();
 }
 document.getElementById('btnExport').onclick=zalohuj;
 document.getElementById('btnImport').onclick=()=>document.getElementById('fileImport').click();
 document.getElementById('fileImport').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{
-    const data=JSON.parse(await f.text());
-    if(data&&data.format===CENIK_FORMAT){const r=cenikNahraj(data);renderMain();toast(r.hlaska);e.target.value='';return}   // samostatný ceník
-    const list=Array.isArray(data)?data:data.karty;
-    if(!Array.isArray(list))throw new Error();
-    let nove=0,akt=0;
-    list.forEach(c=>{if(!c||!c.id||!c.p)return;const i=cards.findIndex(x=>x.id===c.id);
-      if(i<0){cards.push(c);nove++}else if((c.updated||0)>(cards[i].updated||0)){cards[i]=c;akt++}});
-    const cen=data.cenik?' · '+cenikNahraj(data).hlaska:'';
-    save(true);renderMain();toast(`Import: ${nove} nových karet, ${akt} aktualizovaných${cen}`);
+    const r=zalohaImport(JSON.parse(await f.text()));
+    if(r.ok){save(true);renderMain()}
+    toast(r.hlaska);
   }catch(err){toast('Soubor se nepodařilo načíst')}
   e.target.value='';
 };
+
+/* pruh nad seznamem produktů: selhání ukládání, plné úložiště, připomínka zálohy */
+function zalohaBar(){
+  let h='';
+  if(ulozeniChyba)h+=`<div class="stalebar" style="background:#fde8e6;border-color:#e3a39c">⚠ Data se nepodařilo uložit do prohlížeče (málo místa nebo zakázané úložiště). Nezavírej aplikaci a hned udělej zálohu. <button onclick="zalohuj()">Zálohovat teď</button></div>`;
+  else if(ulozisteVarovani(ulozisteZnaky()))h+=`<div class="stalebar">Úložiště prohlížeče je z ${Math.round(ulozisteZnaky()/ULOZ_LIMIT*100)} % plné. Udělej zálohu a smaž, co nepotřebuješ. <button onclick="zalohuj()">Zálohovat teď</button></div>`;
+  if(zalohaPripomenout()){
+    const d=zalohaStav.posledni?Math.floor((Date.now()-zalohaStav.posledni)/864e5):null;
+    h+=`<div class="stalebar">${d===null?'Zatím jsi nezálohoval(a).':`Poslední záloha je ${d} ${d===1?'den':d<5?'dny':'dní'} stará.`} Data jsou jen v tomhle zařízení, prohlížeč je může smazat. <button onclick="zalohuj()">Zálohovat teď</button><button onclick="zalohaOdloz(1);renderMain()">Připomenout zítra</button></div>`;
+  }
+  return h;
+}
+function hlasChybuUlozeni(){try{toast('Data se nepodařilo uložit! Udělej zálohu.')}catch(e){}}
+/* neuložená úprava karty: prohlížeč se před zavřením zeptá */
+window.addEventListener('beforeunload',e=>{if(editing&&editBak&&cur&&cardSig(cur)!==cardSig(editBak)){e.preventDefault();e.returnValue=''}});

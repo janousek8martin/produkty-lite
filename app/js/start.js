@@ -1,11 +1,12 @@
 "use strict";
 /* Start aplikace. */
 window.addEventListener('hashchange',route);
-/* převod starších dat (z prototypu): bez schvalovacích stavů, spodek jen s rámem / bez rámu, verze místo revizí */
-cards.forEach(c=>{['stav','schvalil','schvalenoTs','revize','hist'].forEach(k=>delete c[k]);if(!c.verze)c.verze=[];
-  if(c.p&&c.p.spodek==='bez')c.p.spodek='nohy';if(c.p&&!c.p.jakost)c.p.jakost=isRez(c.p)?2:(c.nazev||'').startsWith('EUR')?1:2});
+cards.forEach(upravKartu);
 /* základní produkty se při prvním spuštění načtou jednou, pak už ne (aby se po smazání nevracely) */
 if(!cards.length&&!ldJ('produkty-lite-zaklad',false)){seedZakladni();svJ('produkty-lite-zaklad',true)}
 save(true);
+zalohaVychozi();   // výchozí stav (základní produkty) se za „změnu od zálohy“ nepočítá
+/* požádá prohlížeč, aby data nemazal (ne všechny prohlížeče vyhoví) */
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 document.getElementById('btnCeny').onclick=()=>{nastavCeny(!vidiCeny());route();navUpd()};
 route();
