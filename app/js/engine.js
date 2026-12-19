@@ -1,3 +1,3 @@
 "use strict";
 /* Rozhraní výpočtů pro zlaté testy (tests/index.html). Bez DOM, jen čisté funkce. */
-window.ENGINE={setCenik:c=>{cenik=c},eff,geom,kusovnik,hrebiky,cenaKarty,warnings};
+window.ENGINE={setCenik:c=>{cenik=c},getCenik:()=>cenik,eff,geom,kusovnik,hrebiky,cenaKarty,warnings,cenaKc,kcF,kcCsv,kcR,material,skId,skSmazat};

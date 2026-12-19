@@ -514,7 +514,8 @@ document.getElementById('fileImport').onchange=async e=>{
       if(i<0){cards.push(c);nove++}else if((c.updated||0)>(cards[i].updated||0)){cards[i]=c;akt++}});
     let cen='';
     if(data.cenik&&Array.isArray(data.cenik.skupiny)){cenik={...CEN_DEF,...data.cenik};saveCen();cen=', ceník nahrán'}
-    save(true);renderMain();toast(`Import: ${nove} nových karet, ${akt} aktualizovaných${cen}`);
+    const bezSk=cards.filter(c=>!skupina(skId(c))&&!(c.p&&c.p.cenaM3>0)).length;
+    save(true);renderMain();toast(`Import: ${nove} nových karet, ${akt} aktualizovaných${cen}${bezSk?`. Pozor: ${bezSk} karet má skupinu řeziva, která v ceníku není`:''}`);
   }catch(err){toast('Soubor se nepodařilo načíst')}
   e.target.value='';
 };
