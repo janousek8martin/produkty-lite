@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Produkty lite</title>
+<link rel="stylesheet" href="css/styl.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#produkty">Produkty lite <small>palety a řezivo</small></a>
+  <nav id="nav" class="nav"></nav>
+  <div class="actions">
+    <button id="btnCeny" title="Zobrazit nebo skrýt ceny">Ceny</button>
+    <button class="primary" id="btnNew">+ Nová karta</button>
+    <button id="btnExport" title="Uložit zálohu do souboru">Záloha</button>
+    <button id="btnImport" title="Načíst zálohu ze souboru">Import</button>
+    <input type="file" id="fileImport" accept=".json,application/json" hidden>
+  </div>
+</header>
+<main id="board" class="board"></main>
+<div id="detail" class="detail" hidden></div>
+<div id="print" class="print"></div>
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/jig.js"></script>
+<script src="js/plan.js"></script>
+<script src="js/cenik.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/start.js"></script>
+</body>
+</html>

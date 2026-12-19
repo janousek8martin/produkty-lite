@@ -4,10 +4,11 @@
 .ok{color:#176b2c}.ko{color:#b3261e;font-weight:600}pre{background:#f4f1ea;padding:.5rem;white-space:pre-wrap}</style></head><body>
 <h1>Zlaté testy</h1><div id="v">Spouštím…</div>
 <script src="zlate.js"></script><script src="runner.js"></script>
-<!-- Až vznikne aplikace (krok 2), sem přibude: <script src="../app/engine.js"></script> a objekt window.ENGINE se stejnými funkcemi. -->
+<!-- výpočty aplikace (bez obrazovek) -->
+<script src="../app/js/util.js"></script><script src="../app/js/data.js"></script><script src="../app/js/core.js"></script><script src="../app/js/cenik.js"></script><script src="../app/js/engine.js"></script>
 <script>
 const v=document.getElementById('v');
-if(!window.ENGINE){v.innerHTML='<p class="ko">Aplikace ještě neexistuje (window.ENGINE chybí). Testy se zapojí v kroku 2.</p>';}
+if(!window.ENGINE){v.innerHTML='<p class="ko">Výpočty aplikace se nenačetly (window.ENGINE chybí).</p>';}
 else{const r=spustitZlate(window.ZLATE,window.ENGINE),ko=r.filter(x=>!x.ok);
 v.innerHTML=`<h2 class="${ko.length?'ko':'ok'}">${r.length-ko.length} / ${r.length} v pořádku</h2>`+r.map(x=>`<div class="${x.ok?'ok':'ko'}">${x.ok?'✓':'✗'} ${x.nazev}${x.ok?'':'<pre>'+x.chyby.join('\n')+'</pre>'}</div>`).join('')}
 </script></body></html>

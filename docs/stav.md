@@ -3,19 +3,29 @@
 ## Kde jsme
 Plán (`docs/plan.md`) je schválený 19. 12. 2026. Rozhodnutí vlastníka: vše ANO kromě nosnosti (nezaručujeme, v aplikaci nebude); cena z ceníku řeziva v Kč/m³; náhled pro zákazníka jen model, rozměry a výkresy; veřejné repo a GitHub Pages.
 
-Milník A, krok 1 hotový: zlaté testy v `tests/`. Obsahují referenční čísla z prototypu pro 23 základních karet (rozměry, kusovník, hřebíky, cena, varování) při ukázkovém ceníku. Ověřeno: spouštěč dává na prototypu 23/23 a při změně ceníku správně selže.
+**Milník A, kroky 1 a 2 hotové.**
+- Krok 1: zlaté testy v `tests/` (referenční čísla z prototypu pro 23 karet).
+- Krok 2: kostra aplikace v `app/` (viz `app/README.md`). Ověřeno: zlaté testy **23/23** na kódu aplikace; ručně projité: seznam karet, náhled, přepínač cen, úprava s uložením nové verze, ceník, plán přípravku, tisk, export a import zálohy (formát `produkty-lite`, verze 1).
+
+Co kostra zatím je jen z prototypu a čeká na další kroky:
+- Tisk (`printCard`) ještě obsahuje kusovník, hřebíky a poznámku pro výrobu. Podle rozhodnutí má mít jen model, rozměry a výkresy (krok 10).
+- CSV export nabízí ceny a jakost, upraví se v kroku 10.
+- `app/css/styl.css` je celé CSS prototypu včetně tříd vynechaných modulů. Vyčistit později.
+- Soubor se ve skutečném prohlížeči (Chrome, Safari) otevře z disku [O: nezkoušeno, vestavěný prohlížeč zakazuje `localStorage` na `file://`]; testováno přes místní server.
+- Uložení: klíče `produkty-lite-*` v `localStorage`. Data z prototypu se nepřebírají automaticky, jdou přes import zálohy.
 
 ## Co dál
-1. Krok 2: kostka aplikace v `app/` (převzít z prototypu `core.js`, `app.js`, `app2.js`, `cenik.js`, `plan.js`, `jig.js`, `head.html`; odpojit výrobu, uživatele a odběratele; vystavit `window.ENGINE` pro testy). Test: 23/23 shoda se zlatými čísly.
-2. Krok 3: opravy chyb (smazání skupiny ceníku, zaokrouhlování haléřů) s čísly před a po.
+1. Krok 3: opravy chyb s čísly před a po: smazání skupiny ceníku (cena skočí o 69 %) a zaokrouhlování haléřů (obrazovka, export, tisk). Oprava nosnosti 1490→1500 kg odpadá (nosnost v lite není).
+2. Krok 4: ceny podle zadání (ceník z řeziva, vlastní cena za m³ na kartě).
 3. Dál podle `docs/plan.md`.
 
 ## Jak spustit testy
-Otevři `tests/index.html` v prohlížeči. Dokud neexistuje aplikace, hlásí, že chybí `window.ENGINE`.
+Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „23 / 23 v pořádku“.
 
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 19. 12. 2026 | Krok 2: kostra aplikace v `app/`, testy 23/23, ruční průchod obrazovek. |
 | 19. 12. 2026 | Zlaté testy (`tests/zlate.js`, `tests/runner.js`, `tests/index.html`), ověřeno na prototypu. |
 | 19. 12. 2026 | Plán schválen; rozhodnutí vlastníka (bez nosnosti, ceník z řeziva). |
 | 19. 12. 2026 | Výběr funkcí; očištění od názvu firmy a reálných cen; repo veřejné; historie přepsána. |
