@@ -1,9 +1,10 @@
 # Stav projektu Produkty lite
 
 ## Kde jsme
-Plán (`docs/plan.md`) je schválený 19. 12. 2026. Rozhodnutí vlastníka: vše ANO kromě nosnosti (nezaručujeme, v aplikaci nebude); cena z ceníku řeziva v Kč/m³; náhled pro zákazníka jen model, rozměry a výkresy; veřejné repo a GitHub Pages.
+Plán (`docs/plan.md`) je schválený 19. 12. 2026. Rozhodnutí vlastníka: vše ANO; nosnost jen jako interní orientační údaj (nezaručujeme ji, zákazníkovi se netiskne); cena z ceníku řeziva v Kč/m³; náhled pro zákazníka jen model, rozměry a výkresy; veřejné repo a GitHub Pages.
 
-**Milník A (kroky 1 až 6) a kroky 7 a 8 z Milníku B hotové. Aplikace běží na https://janousek8martin.github.io/produkty-lite/ (nasazení přes GitHub Actions z `app/`, při každém pushi do `main`, který mění `app/`).**
+**Milník A (kroky 1 až 6) a kroky 7, 8 a 10 z Milníku B hotové, nosnost vrácena jako interní údaj. Aplikace běží na https://janousek8martin.github.io/produkty-lite/ (nasazení přes GitHub Actions z `app/`, při každém pushi do `main`, který mění `app/`).**
+- Krok 10 a nosnost (20. 12. 2026): tisk pro zákazníka má jen název, kód, datum, rozměr, 3D model a výkresy (`app/js/tisk.js`); CSV jen kód, název, kategorii a rozměr. Nosnost je zpět jako interní orientační údaj (formulář v úpravě palety, panel v náhledu s upozorněním, že ji nezaručujeme), v tisku ani CSV není. Převzatý výpočet souhlasí s prototypem v 14 případech, opravena chyba „unese 1490 kg“ na 1500 (čísla v `docs/opravy.md`). Testy 60/60, mj. kontrola zakázaných slov ve výstupu pro zákazníka u všech 23 karet.
 - Kroky 7 a 8: kontrola karty před uložením (chyba zablokuje uložení, varování jen upozorní) a rozdíl oproti předchozí verzi v potvrzovacím okně („rozměr 1260×800×144 → 1300×800×144 mm · cena 238,91 → 243,13 Kč, +4,22 Kč (+1,8 %)“). Rozdíl se ukládá i do historie verzí karty. Chyby se ukazují červeně hned při úpravě. Testy 54/54. Meze „obvyklého rozměru“ jsou odhad [O], viz `docs/format-dat.md`.
 - Krok 6: nasazení na GitHub Pages (`.github/workflows/pages.yml`). Ověřeno v prohlížeči na veřejné adrese: aplikace se načte, uloží změnu ceny a po obnovení stránky ji má; testy, dokumentace a prototyp se nepublikují (404); v kódu není název firmy. Na MacBooku a iPhonu zatím nezkoušeno.
 - Krok 1: zlaté testy v `tests/` (referenční čísla z prototypu pro 23 karet).
@@ -13,21 +14,20 @@ Plán (`docs/plan.md`) je schválený 19. 12. 2026. Rozhodnutí vlastníka: vše
 - Krok 2: kostra aplikace v `app/` (viz `app/README.md`). Ověřeno: zlaté testy **23/23** na kódu aplikace; ručně projité: seznam karet, náhled, přepínač cen, úprava s uložením nové verze, ceník, plán přípravku, tisk, export a import zálohy (formát `produkty-lite`, verze 1).
 
 Co kostra zatím je jen z prototypu a čeká na další kroky:
-- Tisk (`printCard`) ještě obsahuje kusovník, hřebíky a poznámku pro výrobu. Podle rozhodnutí má mít jen model, rozměry a výkresy (krok 10).
-- CSV export nabízí ceny a jakost, upraví se v kroku 10.
 - `app/css/styl.css` je celé CSS prototypu včetně tříd vynechaných modulů. Vyčistit později.
 - Soubor se ve skutečném prohlížeči (Chrome, Safari) otevře z disku [O: nezkoušeno, vestavěný prohlížeč zakazuje `localStorage` na `file://`]; testováno přes místní server.
 - Uložení: klíče `produkty-lite-*` v `localStorage`. Data z prototypu se nepřebírají automaticky, jdou přes import zálohy.
 
 ## Co dál
-1. Vlastník zkusí adresu na MacBooku a iPhonu (Safari). Pak krok 10: tisk pro zákazníka (jen model, rozměry, výkresy) a CSV bez cen a kusovníku.
+1. Vlastník zkusí adresu na MacBooku a iPhonu (Safari). Pak krok 11: PWA (manifest, offline, ikony, přidání na plochu, trvalé úložiště) a krok 12: ověření 3D, přípravku a návodu na iPhonu.
 
 ## Jak spustit testy
-Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „54 / 54 v pořádku“ (23 zlatých čísel + 31 testů pravidel).
+Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „60 / 60 v pořádku“ (23 zlatých čísel + 37 testů pravidel).
 
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 20. 12. 2026 | Krok 10: zákaznický tisk a CSV bez interních údajů; nosnost vrácena jako interní údaj, oprava 1490 → 1500 kg, testy 60/60. |
 | 19. 12. 2026 | Kroky 7 a 8: kontrola karty, rozdíl před uložením, testy 54/54. |
 | 19. 12. 2026 | Krok 6: nasazení na GitHub Pages, ověřeno v prohlížeči na veřejné adrese. |
 | 19. 12. 2026 | Krok 5: záloha s připomínkou, hlídání úložiště, kontrolovaný import, testy 45/45. |

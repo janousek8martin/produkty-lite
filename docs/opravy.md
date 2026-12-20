@@ -32,5 +32,13 @@ Test: `tests/pravidla.js` (smazání bez náhrady odmítnuto; s náhradou 279,85
 
 **Oprava:** jedno pravidlo `kcR` (zaokrouhlení na haléře), jedno zobrazení `kcF`, jeden CSV formát `kcCsv`. Celkem = součet zaokrouhlených částí, takže čísla na obrazovce vždy sedí. Tisk cenu zatím nezobrazuje (ceny v něm nebudou). Test: pro všech 23 karet obrazovka = CSV a součet částí = celkem.
 
-## Odpadá
-Nosnost europalety 1490 → 1500 kg: nosnost v lite není (rozhodnutí vlastníka 19. 12. 2026).
+## Nosnost: „unese 1490 kg“ místo 1500 (20. 12. 2026)
+Rozhodnutí vlastníka 20. 12. 2026: nosnost v aplikaci **je** (jako interní orientační údaj, zákazníkovi se netiskne), takže se vrací i tato oprava.
+
+| Případ | Prototyp | Aplikace |
+|---|---|---|
+| Referenční EUR paleta (EPAL 1) při své jmenovité nosnosti 1 500 kg, na zemi: využití nejvíc zatíženého dílu | 1,0000000000000002 | 1,0000000000000002 (stejně) |
+| totéž: „Tahle paleta unese odhadem“ | **1 490 kg** | **1 500 kg** |
+| EUR v regálu (jmenovitě 1 000 kg), obě uložení | 1 000 kg | 1 000 kg (beze změny) |
+
+**Příčina:** výpočet „unese“ se zaokrouhluje dolů na desítky kg. Využití vyšlo o jednu miliardtinu procenta nad 100 % kvůli zaokrouhlení v počítači (16. desetinné místo), a tak se z 1 500 stalo 1 490. **Oprava:** přidána tolerance 1·10⁻⁹ před zaokrouhlením. Ostatních 14 testovaných případů (různé karty, uložení, zatížení, prostředí) dává stejná čísla jako prototyp, test porovnává využití každého dílu s přesností 10⁻⁹.

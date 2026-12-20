@@ -14,7 +14,7 @@ Obchodní zástupkyně (MacBook + iPhone). Má začít pracovat co nejdřív, i 
 ## Bez
 - Seznam odběratelů a dodavatelů (data by nebyla chráněná). Může se změnit podle praxe.
 
-## Funkce (vlastník 19. 12. 2026: vše ANO kromě nosnosti; kdykoli lze změnit)
+## Funkce (vlastník 19. a 20. 12. 2026: vše ANO, nosnost jen interně; kdykoli lze změnit)
 | Funkce | Co to znamená | Vybráno |
 |---|---|---|
 | Aplikace na ploše (PWA), offline | Otevře se z plochy iPhonu a Macu jako aplikace, funguje bez internetu. | **ANO** |
@@ -23,7 +23,7 @@ Obchodní zástupkyně (MacBook + iPhone). Má začít pracovat co nejdřív, i 
 | Opravy známých chyb prototypu | po smazání skupiny ceníku se potichu použije jiná a cena vyskočí o 69 %; haléře se na obrazovce, v exportu a na tisku zaokrouhlují různě. | **ANO** (bez nosnosti) |
 | Neměnné verze karet | Úprava karty založí novou verzi, stará zůstane. Před uložením se ukáže rozdíl (např. „cena +12 Kč, o 2 desky víc“). | **ANO** |
 | Validace karty | Chyba (překryv desek, nulový rozměr) zablokuje uložení, varování (neobvyklý rozměr) jen upozorní. | **ANO** |
-| Nosnost s označením „orientační“ | Nosnost je odhad, ne závazná hodnota pro zákazníka. | **NE** (nosnost nezaručujeme, v aplikaci nebude) |
+| Nosnost s označením „orientační“ | Nosnost je odhad, ne závazná hodnota. | **ANO, jen interně** (vlastník 20. 12. 2026): v aplikaci pro nás, zákazníkovi se netiskne a není v CSV |
 | 3D náhled, přípravek, návod | Jako v prototypu. | **ANO** |
 | Tisk a CSV bez cen a vybraných detailů | Náhled pro zákazníka nebo výrobu. | **ANO** (jen model, rozměry, výkresy) |
 

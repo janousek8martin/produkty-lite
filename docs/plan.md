@@ -24,7 +24,7 @@ Obchodní zástupkyně má co nejdřív pracovat sama na MacBooku a iPhonu: namo
 ### Rozhodnutí vlastníka 19. 12. 2026
 - **Ceny:** cena se počítá z ceníku řeziva v Kč/m³ (skupiny, např. fošny 7 000, stavební 10 500). Ceník si vlastník i zástupkyně upraví v aplikaci. Zástupkyně může cenu za m³ přepsat i na konkrétní kartě (to prototyp umí). Maximální prodejní cena = cena za m³ řeziva.
 - **Náhled pro zákazníka:** jen model palety, rozměry a výkresy. Žádné ceny, kusovník, hřebíky ani nosnost.
-- **Nosnost:** nezaručujeme ji, proto v lite není vůbec (ani „orientační“). Odpadá i oprava 1490 → 1500 kg. Dá se později přidat zpět.
+- **Nosnost (změna 20. 12. 2026):** v aplikaci je jako interní orientační údaj pro nás. Nezaručujeme ji, proto se nikdy netiskne zákazníkovi ani nejde do CSV. Oprava 1490 → 1500 kg se vrací.
 - **Hosting:** veřejná adresa na GitHub Pages je v pořádku, aby aplikaci mohla používat zástupkyně.
 - **Ceník a karty:** formát souboru navržen níže.
 
@@ -34,7 +34,7 @@ Obchodní zástupkyně má co nejdřív pracovat sama na MacBooku a iPhonu: namo
 1. **Zlaté testy.** Z prototypu zapíšu referenční čísla (rozměry, kusovník, hřebíky, objem, cena) pro základní karty do `tests/zlate.json` a testovací stránku `tests/index.html`, která se otevře v prohlížeči. Node.js tu není, nic se neinstaluje. Bez toho nejde říct, že se výpočty „nezměnily potichu“.
 2. **Kostra aplikace** (`app/`): sestavení z vybraných souborů, odpojení výroby, uživatelů a odběratelů. Test: čísla se shodují se zlatými.
 3. **Opravy známých chyb**, každá zvlášť s čísly před a po:
-   - ~~nosnost europalety 1490 → 1500 kg~~ (odpadá, nosnost v lite není),
+   - nosnost europalety 1490 → 1500 kg (provedeno 20. 12. 2026 spolu s návratem nosnosti),
    - smazání skupiny ceníku: místo tichého použití jiné skupiny (cena +69 %) se smazání zablokuje, dokud ji karty používají, nebo se vyžádá výběr náhrady,
    - jedna sdílená funkce na zaokrouhlení haléřů pro obrazovku, export i tisk.
 4. **Ceny podle zadání:** zástupkyně zadá maximální prodejní cenu za m³ a z ní se spočítá cena produktu. Ceník se načítá ze souboru mimo git.
@@ -44,7 +44,7 @@ Obchodní zástupkyně má co nejdřív pracovat sama na MacBooku a iPhonu: namo
 ### Milník B: „Bezpečné a hotové“ [O: 3–4 relace]
 7. **Validace karty:** chyba (překryv desek, nulový rozměr) zablokuje uložení, varování (neobvyklý rozměr) jen upozorní.
 8. **Neměnné verze karet + rozdíl před uložením** (např. „cena +12 Kč, o 2 desky víc“). Prototyp verze už má, doplní se přehled změn.
-9. ~~Nosnost „orientační“~~ odpadá: nosnost v lite není.
+9. **Nosnost jako interní orientační údaj** (vráceno 20. 12. 2026): výpočet z prototypu, jen na obrazovce, nikdy v tisku a CSV.
 10. **Náhled a tisk pro zákazníka:** model palety, rozměry a výkresy, nic jiného. CSV (seznam produktů) jen s rozměry, bez cen.
 11. **PWA:** `manifest`, `service worker` pro offline, ikona, postup „Přidat na plochu“ pro iPhone a Mac. Požadavek na trvalé úložiště.
 12. **3D náhled, přípravek a návod** převzaté z prototypu včetně kontroly na iPhonu.

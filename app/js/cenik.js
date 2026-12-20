@@ -149,19 +149,18 @@ function materialPole(){
 }
 
 /* ---------- export seznamu produktů ---------- */
+/* CSV pro zákazníka a obchod: jen kód, název, kategorie a rozměr. Žádné ceny, objem, jakost ani skupina řeziva
+   (rozhodnutí vlastníka 20. 12. 2026). Čistá funkce, aby šla testovat. */
+function produktyCsv(seznam){
+  const head=['Kód','Název','Kategorie','Rozměr (mm)'];
+  const rows=seznam.filter(c=>!c.nova).map(c=>{const g=missing(c.p).length?null:geom(eff(c.p));
+    const rozm=!g?'':g.rez?`${g.H}×${g.W}×${g.L}`:`${g.L}×${g.W}×${g.H}`;
+    return [c.kod,c.nazev,katName(c.kat||'paleta'),rozm]});
+  return '﻿'+[head,...rows].map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(';')).join('\r\n');
+}
 function exportProdukty(){
-  const m=document.createElement('div');m.className='modal';
-  m.innerHTML=`<div class="box"><h3>Export produktů (CSV)</h3><p class="hint">Exportují se produkty podle aktuálního filtru (${filtered(cards).filter(c=>!c.nova).length} ks).</p>
-    ${vidiCeny()?`<label class="chk"><input type="checkbox" id="exC"> Včetně cen (dřevo, hřebíky, frézování, celkem)</label>`:''}
-    <div class="row"><button class="ghost" data-a="x">Zrušit</button><button class="primary" data-a="ok">Stáhnout CSV</button></div></div>`;
-  document.body.appendChild(m);
-  m.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(e.target===m||a&&a.dataset.a==='x')return m.remove();if(!a)return;
-    const ceny=!!(m.querySelector('#exC')&&m.querySelector('#exC').checked);
-    const head=['Kód','Název','Kategorie','Rozměr (mm)','Objem dřeva (m³)','Jakost','Skupina řeziva'].concat(ceny?['Dřevo (Kč)','Hřebíky (Kč)','Frézování (Kč)','Celkem (Kč)']:[]);
-    const rows=filtered(cards).filter(c=>!c.nova).map(c=>{const ok=!missing(c.p).length,g=ok?geom(eff(c.p)):null,x=ok?cenaKc(c):null,mt=material(c);
-      const rozm=!g?'':g.rez?`${g.H}×${g.W}×${g.L}`:`${g.L}×${g.W}×${g.H}`;
-      return [c.kod,c.nazev,katName(c.kat||'paleta'),rozm,x?x.m3.toFixed(4).replace('.',','):'',JAKOST[c.p.jakost||2].n,mt.sk.n].concat(ceny?[x?kcCsv(x.drevo):'',x?kcCsv(x.hreb):'',x?kcCsv(x.frez):'',x?kcCsv(x.celkem):'']:[])});
-    const csv='﻿'+[head,...rows].map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(';')).join('\r\n');
-    const b=new Blob([csv],{type:'text/csv'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=`produkty${ceny?'-s-cenami':''}-${new Date().toISOString().slice(0,10)}.csv`;
-    document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);m.remove();toast('Export připraven');});
+  const seznam=filtered(cards).filter(c=>!c.nova);
+  const csv=produktyCsv(seznam);
+  const b=new Blob([csv],{type:'text/csv'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=`produkty-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);toast(`Export připraven (${seznam.length} ks, bez cen)`);
 }

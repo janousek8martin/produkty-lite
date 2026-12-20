@@ -190,6 +190,7 @@ function openDetail(id,edit){
           ${TX('Typ – nad nohou','p.hreb.typNad')}${TX('Typ – mezi nohami','p.hreb.typMimo')}
           ${TX('Typ – spodní','p.hreb.typSpodni')}${TX('Typ – svlak navíc','p.hreb.typSvlak')}
         </div></details></div>
+      ${isRez(cur.p)?'':nosForm()}
     </section>
     <section class="preview">
       <div id="warns"></div>
@@ -214,6 +215,7 @@ function bindFields(){
     if(el.type==='checkbox')el.checked=!!v;else el.value=v??'';
     el.addEventListener(el.type==='checkbox'||el.tagName==='SELECT'?'change':'input',()=>onField(el));
   });
+  bindNos();
 }
 function bindViewBtns(){
   detail.querySelectorAll('.v3dwrap .r button').forEach(b=>b.onclick=e=>{
@@ -248,6 +250,7 @@ function openView(){
     ${ok?(g.rez?`<section class="panel view vrez"><h3>${v[0].t}</h3>${v[0].svg}</section>`
       :`<div class="vviews"><section class="panel view"><h3>${v[0].t}</h3>${v[0].svg}</section><section class="panel view"><h3>${v[1].t}</h3>${v[1].svg}</section></div>
       <div class="tables"><div class="panel"><h3>Kusovník – 1 paleta</h3>${tableKus(kusovnik(e,g))}</div><div class="panel"><h3>Hřebíky – 1 paleta (odhad)</h3>${tableHreb(hrebiky(e,g))}</div></div>`):''}
+    ${nosView(cur)}
     ${cenaHtml(cur)}
     ${verzeHtml()}
   </div>`;
@@ -377,6 +380,7 @@ function refresh(){
     detail.querySelector('#warns').innerHTML='';
     detail.querySelector('#v3dsvg').innerHTML=`<div class="ph">Doplň rozměry v levém sloupci (zvýrazněná pole)<br>a model se vykreslí.</div>`;
     ['#views','#kus','#hreb'].forEach(s=>detail.querySelector(s).innerHTML='');
+    nosRefresh();
     detail.querySelector('.tables').style.display='none';
     detail.querySelector('#gapHint').textContent='';detail.querySelector('#svHint').textContent='';
     return;
@@ -391,6 +395,7 @@ function refresh(){
   const kus=kusovnik(e,g), hr=hrebiky(e,g);
   detail.querySelector('#kus').innerHTML=tableKus(kus);
   detail.querySelector('#hreb').innerHTML=tableHreb(hr);
+  nosRefresh();
 }
 function tableKus(kus){
   return `<table><thead><tr><th>Díl</th><th class="n">D × Š × T (mm)</th><th class="n">ks</th></tr></thead><tbody>${
@@ -422,30 +427,10 @@ window.addEventListener('resize',()=>{if(cur)draw3D()});
 /* ================= Tisk ================= */
 function printCard(rev){
   const snap=rev?(cur.verze||[]).find(v=>v.rev===rev):null;
-  const K=snap?{...cur,...snap}:cur, P=K.p;
-  if(missing(P).length){toast('Karta nemá vyplněné všechny rozměry.');return}
-  const e=eff(P), g=geom(e);
-  const iso=render3D(g.boxes,{w:600,h:330,yaw:g.rez?-0.35:DEF_YAW,pitch:g.rez?0.45:DEF_PITCH,pad:10,sw:0.8});
-  const v=views(e,g);
-  const hdr=`<div class="ph"><div><h1>${esc(K.nazev||'Produkt')}</h1><div>${esc(K.kod||'')} · ${esc(katName(K.kat||'paleta'))}${K.popis?' · '+esc(K.popis):''}</div></div>
-      <div class="rev">verze ${K.rev||1}${snap?' (předchozí)':''}<br><small>vytištěno ${fmtTs(Date.now())}</small></div></div>`;
-  const note=K.poznamka?`<div class="pbox wide"><h3>Poznámka pro výrobu</h3><div class="note">${esc(K.poznamka)}</div></div>`:'';
-  if(g.rez){
-    document.getElementById('print').innerHTML=`${hdr}
-    <div class="meta"><span><b>Průřez:</b> ${fmt(g.H)} × ${fmt(g.W)} mm</span><span><b>Délka:</b> ${fmt(g.L)} mm</span><span><b>Jakost:</b> ${JAKOST[P.jakost||2].n} a lepší</span></div>
-    <div class="pgrid"><div class="pbox"><h3>Model</h3>${iso}</div><div class="pbox"><h3>${v[0].t}</h3>${v[0].svg}</div>${note}</div>`;
-    return setTimeout(()=>window.print(),50);
-  }
-  document.getElementById('print').innerHTML=`${hdr}
-    <div class="meta"><span><b>Rozměr:</b> ${fmt(g.L)} × ${fmt(g.W)} × ${fmt(g.H)} mm</span><span><b>Nohy:</b> ${g.n} × ${g.k} kostky</span><span><b>Vrch:</b> ${[...g.vzor].map(c=>c==='U'?'Ú':'Š').join('-')}, mezera ${fmt(g.gap)} mm</span><span><b>${g.spodek==='ram'?'S rámem':'Bez rámu'}</b></span>${g.fz?'<span><b>Spodní desky frézované</b></span>':''}${g.rz?'<span><b>Zkosené rohy</b></span>':''}<span><b>Jakost:</b> ${JAKOST[P.jakost||2].n} a lepší</span></div>
-    <div class="pgrid">
-      <div class="pbox"><h3>Model</h3>${iso}</div>
-      <div class="pbox"><h3>${v[0].t}</h3>${v[0].svg}</div>
-      <div class="pbox wide"><h3>${v[1].t}</h3>${v[1].svg}</div>
-      <div class="pbox"><h3>Kusovník – 1 paleta</h3>${tableKus(kusovnik(e,g))}</div>
-      <div class="pbox"><h3>Hřebíky – 1 paleta (odhad)</h3>${tableHreb(hrebiky(e,g))}</div>
-      ${note}
-    </div>`;
+  const K=snap?{...cur,...snap}:cur;
+  const h=zakaznickyTisk(K);
+  if(!h){toast('Karta nemá vyplněné všechny rozměry.');return}
+  document.getElementById('print').innerHTML=h;
   setTimeout(()=>window.print(),50);
 }
 

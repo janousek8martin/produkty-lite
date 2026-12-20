@@ -37,7 +37,8 @@ const POPISKY={nazev:'Název',kod:'Kód',popis:'Popis',poznamka:'Poznámka',L:'D
   ruzne:'Vnitřní nohy jiné',spodek:'Spodní rám',rohy:'Zkosené rohy',jakost:'Jakost','spodni.t':'Spodní deska: tloušťka','spodni.wOut':'Spodní deska: šířka krajní',
   'spodni.wIn':'Spodní deska: šířka vnitřní','spodni.wRam':'Spodní rám: šířka','spodni.frez':'Frézované spodní desky','kostka.l':'Kostka: délka','kostka.h':'Kostka: výška',
   'kostka.wOut':'Kostka: šířka krajní','kostka.wIn':'Kostka: šířka vnitřní','svlak.w':'Svlak: šířka','svlak.t':'Svlak: tloušťka','vrch.t':'Vrchní deska: tloušťka',
-  'vrch.wS':'Vrchní deska: široká','vrch.wU':'Vrchní deska: úzká','vrch.vzor':'Vzor vrchních desek',cenSk:'Skupina řeziva',cenaM3:'Vlastní cena za m³'};
+  'vrch.wS':'Vrchní deska: široká','vrch.wU':'Vrchní deska: úzká','vrch.vzor':'Vzor vrchních desek',cenSk:'Skupina řeziva',cenaM3:'Vlastní cena za m³',
+  'nos.kg':'Nosnost (kg)','nos.uloz':'Nosnost: uložení','nos.zat':'Nosnost: zatížení','nos.prost':'Nosnost: prostředí','nos.rez':'Nosnost: rezerva (%)'};
 function plochy(o,pre='',out={}){
   Object.keys(o||{}).forEach(k=>{const v=o[k],cesta=pre+k;
     if(v&&typeof v==='object'&&!Array.isArray(v))plochy(v,cesta+'.',out);else out[cesta]=v});

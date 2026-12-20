@@ -244,5 +244,58 @@ function spustitPravidla(Z, E) {
     const r = E.porovnej(a, b);
     ok(r.pole.some(x => x.popis === 'Vlastní cena za m³' && x.po === '7000') && r.vety.some(v => /279,85 Kč → 323,72 Kč/.test(v)), JSON.stringify(r));
   });
+  /* ---------- nosnost (interní orientační údaj; zlatá čísla z prototypu) ---------- */
+  const ZN = window.ZLATE_NOS, blizko = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+  t(`Nosnost: ${ZN.pripady.length} případů souhlasí s prototypem (využití dílů, dovolené napětí, doporučené tloušťky, unese kg)`, ok => {
+    ZN.pripady.forEach((c, i) => {
+      const k = karta(c.k); k.p.nos = c.N;
+      const v = E.nosVypocet(k.p), id = `${i + 1}. ${c.k}/${c.N.uloz}`;
+      ok(v && v.ok === c.ok && v.maxKg === c.maxKg && blizko(v.sigDov, c.sigDov), `${id}: ok=${v && v.ok} (čekáno ${c.ok}), maxKg=${v && v.maxKg} (čekáno ${c.maxKg})`);
+      ok(v.out.length === c.dily.length, `${id}: počet dílů`);
+      c.dily.forEach((d, j) => {
+        const o = v.out[j];
+        ok(o.dil === d.dil && (o.t ?? null) === d.t && blizko(o.u, d.u) && blizko(o.uOhyb, d.uOhyb) && blizko(o.uPruh, d.uPruh) && (o.doporuc ?? null) === d.doporuc,
+          `${id} / ${d.dil}: u=${o.u} (čekáno ${d.u}), doporučeno=${o.doporuc} (čekáno ${d.doporuc})`);
+      });
+    });
+  });
+  t('Nosnost: oprava 1490 → 1500 kg (referenční EUR paleta unese přesně svou jmenovitou nosnost)', ok => {
+    ['zem', 'regal_d', 'regal_s'].forEach(u => {
+      const p = JSON.parse(JSON.stringify(E.REF_EUR)); p.nos = { kg: E.NOS_REF[u], uloz: u, zat: 'rov', prost: 'kryte', rez: 0 };
+      const v = E.nosVypocet(p);
+      ok(v.ok && v.maxKg === E.NOS_REF[u], `${u}: unese ${v.maxKg}, má ${E.NOS_REF[u]} (prototyp u zem dával ${ZN.ref.zem.maxKg})`);
+    });
+  });
+  t('Nosnost: bez zadané nosnosti, u řeziva a u nedokončené karty se nic nepočítá', ok => {
+    ok(E.nosVypocet(karta('EUR 1200×800').p) === null, 'bez kg');
+    const k = karta('EUR 1200×800', { L: 0 }); k.p.nos = { kg: 1000 };
+    ok(E.nosVypocet(k.p) === null, 'chybí rozměr');
+  });
+  /* ---------- krok 10: výstup pro zákazníka (jen model, rozměry, výkresy) ---------- */
+  const ZAKAZANE = [/Kč/, /Kusovník/i, /Hřebík/i, /Nosnost/i, /\bkg\b/, /Poznámka/i, /výrob/i, /Jakost/i, /m³/, /Cena/i, /verze/i, /Svlak.*ks/i];
+  const nic = (html, kdo, ok) => ZAKAZANE.forEach(r => ok(!r.test(html.replace(/<svg[\s\S]*?<\/svg>/g, m => m.replace(/<text[\s\S]*?<\/text>/g, ''))), `${kdo}: ve výstupu pro zákazníka je zakázaný údaj ${r}`));
+  t('Zákaznický tisk: u všech 23 karet je rozměr, model a výkres a žádný interní údaj', ok => {
+    Z.karty.forEach(k => {
+      const c = { id: 'x', nazev: k.nazev, kod: 'P-1', kat: k.kat, popis: 'INTERNÍ POPIS', poznamka: 'INTERNÍ POZNÁMKA PRO VÝROBU', rev: 4,
+        p: Object.assign(JSON.parse(JSON.stringify(k.p)), { nos: { kg: 1500, uloz: 'zem' }, cenaM3: 9999 }) };
+      const h = E.zakaznickyTisk(c);
+      ok(h && /Model/.test(h) && /<svg/.test(h) && /<b>(Rozměr|Průřez):<\/b>/.test(h), `${k.nazev}: chybí model, rozměr nebo výkres`);
+      ok(!/INTERNÍ/.test(h) && !/1500|9999/.test(h.replace(/<svg[\s\S]*?<\/svg>/g, '')), `${k.nazev}: prosákl popis, poznámka, nosnost nebo cena`);
+      nic(h, k.nazev, ok);
+    });
+  });
+  t('Zákaznický tisk: EUR paleta ukáže rozměr 1200 × 800 × 144 mm; neúplná karta se netiskne', ok => {
+    const h = E.zakaznickyTisk(karta('EUR 1200×800'));
+    ok(/1200 × 800 × 144 mm/.test(h), 'rozměr: ' + h.slice(0, 300));
+    ok(E.zakaznickyTisk(karta('EUR 1200×800', { L: 0 })) === null, 'neúplná karta');
+  });
+  t('CSV: jen kód, název, kategorie a rozměr; žádné ceny, objem, jakost ani skupina', ok => {
+    const csv = E.produktyCsv(Z.karty.map((k, i) => ({ id: 'i' + i, kod: 'P-' + i, nazev: k.nazev, kat: k.kat, p: JSON.parse(JSON.stringify(k.p)) })));
+    const radky = csv.replace('﻿', '').split('\r\n');
+    ok(radky[0] === '"Kód";"Název";"Kategorie";"Rozměr (mm)"', 'hlavička: ' + radky[0]);
+    ok(radky.length === 24, 'počet řádků ' + radky.length);
+    ok(radky[1].endsWith('"1200×800×144"'), 'řádek EUR: ' + radky[1]);
+    ok(!/Kč|m³|Jakost|Skupina|Cena/i.test(csv), 'v CSV je cena nebo interní sloupec');
+  });
   return res;
 }
