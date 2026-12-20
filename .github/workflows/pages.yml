@@ -22,6 +22,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Označit verzi aplikace (podle ní se pozná aktualizace)
+        run: sed -i "s/__VERZE__/${GITHUB_SHA::10}/g" app/sw.js && grep -n "const VERZE" app/sw.js
       - uses: actions/upload-pages-artifact@v4
         with:
           path: app

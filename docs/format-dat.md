@@ -65,3 +65,10 @@ Uložení všech karet (a ceníku) do souboru tlačítkem „Záloha“; načten
 ## Nosnost a výstup pro zákazníka (krok 10)
 - `karty[].p.nos` (volitelné): `{ kg, uloz: "zem"|"regal_d"|"regal_s", zat: "rov"|"nerov", prost: "kryte"|"venku", rez: 0|10|25|50 }`. `kg` je v souboru text (z pole formuláře). Interní údaj, mění se jím verze karty jako jakýmkoli jiným polem.
 - **Zákazník nedostane** ceny, kusovník, hřebíky, nosnost, poznámku pro výrobu, popis, jakost ani číslo verze. Tisk obsahuje jen název, kód, datum, rozměr, 3D model a výkresy (čelní a boční pohled). CSV obsahuje jen kód, název, kategorii a rozměr. Hlídají to testy (zakázaná slova ve výstupu u všech 23 karet).
+
+## Aplikace na ploše a offline (krok 11)
+- Soubory: `app/manifest.webmanifest`, `app/sw.js` (service worker), `app/icons/` (ikony 180, 192, 512 px), `app/js/pwa.js`.
+- **Úložiště se nesdílí.** Aplikace v Safari a aplikace přidaná na plochu iPhonu mají **každá vlastní** `localStorage` [F pro iOS: web na ploše je samostatný kontejner]. Po přidání na plochu je proto potřeba udělat zálohu v Safari a načíst ji tlačítkem Import v aplikaci z plochy. Aplikace to na iPhonu a iPadu říká v pruhu nad seznamem produktů.
+- Klíče `produkty-lite-*` v úložišti se nemění, tj. formát dat zůstává verze 1. Přibyl klíč `produkty-lite-instalace` (zavřená nápověda).
+- **Aktualizace:** service worker má verzi (otisk commitu doplní nasazení do `sw.js` místo `__VERZE__`). Nová verze se stáhne na pozadí a zapne se až po klepnutí na „Obnovit“, aby nikdo nepřišel o rozpracovanou kartu. Aplikace hledá novou verzi při každém otevření a pak každou hodinu.
+- Když přidáš nový soubor do `app/index.html`, přidej ho i do seznamu `SOUBORY` v `app/sw.js`; jinak by offline chyběl. Hlídá to `tests/index.html` (kontroly „PWA“, běží jen přes server).
