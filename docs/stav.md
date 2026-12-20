@@ -15,7 +15,7 @@ Plán (`docs/plan.md`) je schválený 19. 12. 2026. Rozhodnutí vlastníka: vše
 - Krok 2: kostra aplikace v `app/` (viz `app/README.md`). Ověřeno: zlaté testy **23/23** na kódu aplikace; ručně projité: seznam karet, náhled, přepínač cen, úprava s uložením nové verze, ceník, plán přípravku, tisk, export a import zálohy (formát `produkty-lite`, verze 1).
 
 Co kostra zatím je jen z prototypu a čeká na další kroky:
-- `app/css/styl.css` je celé CSS prototypu včetně tříd vynechaných modulů. Vyčistit později.
+- CSS vyčištěno (20. 12. 2026): odstraněno ~180 pravidel pro třídy, které aplikace nikde nepoužívá (soubor 39 → 18 kB). Vzhled ověřen na seznamu, kartě a plánu přípravku.
 - Soubor se ve skutečném prohlížeči (Chrome, Safari) otevře z disku [O: nezkoušeno, vestavěný prohlížeč zakazuje `localStorage` na `file://`]; testováno přes místní server.
 - Uložení: klíče `produkty-lite-*` v `localStorage`. Data z prototypu se nepřebírají automaticky, jdou přes import zálohy.
 
@@ -28,6 +28,7 @@ Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „66
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 20. 12. 2026 | Úklid CSS: odstraněny nepoužité styly z prototypu (39 → 18 kB), testy 66/66, vzhled ověřen. |
 | 20. 12. 2026 | Krok 11: aplikace na plochu a offline (manifest, ikony, service worker, aktualizace, nápověda), testy 66/66. |
 | 20. 12. 2026 | Krok 10: zákaznický tisk a CSV bez interních údajů; nosnost vrácena jako interní údaj, oprava 1490 → 1500 kg, testy 60/60. |
 | 19. 12. 2026 | Kroky 7 a 8: kontrola karty, rozdíl před uložením, testy 54/54. |
