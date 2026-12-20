@@ -20,7 +20,7 @@ Co kostra zatím je jen z prototypu a čeká na další kroky:
 - Uložení: klíče `produkty-lite-*` v `localStorage`. Data z prototypu se nepřebírají automaticky, jdou přes import zálohy.
 
 ## Co dál
-1. Vlastník zkusí adresu na MacBooku a iPhonu (Safari): přidat na plochu, vypnout internet, otevřít, pak zkusit aktualizaci. Potom krok 12: ověření 3D, přípravku a návodu na iPhonu.
+1. Někdo s iPhonem nebo MacBookem projde `docs/zkouska-iphone.md` (asi 15 minut: plocha, letadlo, tisk, přípravek, aktualizace) a pošle výsledek. Potom krok 12: ověření 3D, přípravku a návodu na iPhonu.
 
 ## Jak spustit testy
 Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „66 / 66 v pořádku“ (23 zlatých čísel + 37 testů pravidel + 6 kontrol aplikace na plochu, ty jen přes server).
@@ -28,6 +28,7 @@ Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „66
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 20. 12. 2026 | Ověření v Chromu (offline, aktualizace) a postup zkoušky pro iPhone `docs/zkouska-iphone.md`. |
 | 20. 12. 2026 | Úklid CSS: odstraněny nepoužité styly z prototypu (39 → 18 kB), testy 66/66, vzhled ověřen. |
 | 20. 12. 2026 | Krok 11: aplikace na plochu a offline (manifest, ikony, service worker, aktualizace, nápověda), testy 66/66. |
 | 20. 12. 2026 | Krok 10: zákaznický tisk a CSV bez interních údajů; nosnost vrácena jako interní údaj, oprava 1490 → 1500 kg, testy 60/60. |
