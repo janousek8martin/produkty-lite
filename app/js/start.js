@@ -11,3 +11,4 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
 document.getElementById('btnCeny').onclick=()=>{nastavCeny(!vidiCeny());route();navUpd()};
 route();
 pwaStart();
+// Spuštění aplikace: nejdřív vykreslení, potom registrace service workeru.
