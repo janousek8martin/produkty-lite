@@ -52,3 +52,7 @@ Když bude vydána nová verze, dole se objeví pruh „Je k dispozici nová ver
 - Tabulku ano/ne podle bodů výše.
 - Verzi iOS a zařízení (Nastavení → Obecné → Informace).
 - Fotky všeho, co vypadalo špatně (3D, tisk, přípravek).
+
+## Android (Chrome)
+Postup je stejný, jen místo Sdílet → Přidat na plochu použij nabídku Chromu (tři tečky) → **Přidat na plochu** nebo **Instalovat aplikaci**. Chrome ji navíc sám nabídne pruhem dole. Na Androidu mají aplikace z plochy a Chrome společná data, takže převod přes Zálohu a Import tam obvykle nebývá potřeba [O].
+Ověřeno v emulátoru (Android 14, Chrome): načtení, otevření karty, nabídka instalace a provoz v režimu letadlo. Neověřeno: tisk, 3D dotykem, výrobní plán.
