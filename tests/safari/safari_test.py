@@ -193,11 +193,15 @@ def main():
                 except Exception:
                     time.sleep(2)
             try:
-                b = Safari({"platformName": "iOS", "browserName": "Safari",
-                            "appium:automationName": "XCUITest", "appium:udid": dev["udid"],
-                            "appium:wdaLaunchTimeout": 600000, "appium:wdaConnectionTimeout": 600000,
-                            "appium:webviewConnectTimeout": 60000, "appium:newCommandTimeout": 600},
-                           server=APPIUM, udid=dev["udid"])
+                caps = {"platformName": "iOS", "browserName": "Safari",
+                        "appium:automationName": "XCUITest", "appium:udid": dev["udid"],
+                        "appium:wdaLaunchTimeout": 600000, "appium:wdaConnectionTimeout": 600000,
+                        "appium:webviewConnectTimeout": 60000, "appium:newCommandTimeout": 600}
+                wda = os.environ.get("WDA_APP")
+                if wda:
+                    caps.update({"appium:usePreinstalledWDA": True, "appium:prebuiltWDAPath": wda})
+                log("[iphone] pomocná aplikace:", "hotová" if wda else "sestaví se")
+                b = Safari(caps, server=APPIUM, udid=dev["udid"])
                 selhani += zkousky(b, "iphone")
                 b.konec()
             except Exception as e:

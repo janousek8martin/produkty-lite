@@ -16,7 +16,11 @@ jobs:
       - name: Povolit ovládání Safari
         run: sudo safaridriver --enable
       - name: Appium pro ovládání iPhonu v simulátoru
-        run: npm install -g appium && appium driver install xcuitest
+        run: |
+          npm install -g appium && appium driver install xcuitest
+          # hotová pomocná aplikace (WebDriverAgent), ať se v simulátoru nemusí sestavovat; když stažení nevyjde, Appium ji sestaví sám
+          appium driver run xcuitest download-wda -- --outdir="$RUNNER_TEMP/wda" --platform=ios --kind=sim || echo "hotová WDA není k dispozici"
+          echo "WDA_APP=$(find "$RUNNER_TEMP/wda" -maxdepth 3 -name "*-Runner.app" 2>/dev/null | head -1)" >> "$GITHUB_ENV"
       - name: Zkouška
         run: python3 tests/safari/safari_test.py
       - name: Uložit zprávu a snímky
