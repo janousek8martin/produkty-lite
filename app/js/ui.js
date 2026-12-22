@@ -53,7 +53,8 @@ function renderBoard(keepFocus){
     return;
   }
   const list=filtered(cards).sort((a,b)=>(a.kat||'paleta')===(b.kat||'paleta')?(a.nazev||'').localeCompare(b.nazev||'','cs',{numeric:true}):KAT.findIndex(k=>k.id===(a.kat||'paleta'))-KAT.findIndex(k=>k.id===(b.kat||'paleta')));
-  board.innerHTML=instalaceBar()+zalohaBar()+staleBar()+filterBar(cards).replace('</div></div>',`</div><button class="seedbtn" onclick="doSeed()" title="Přidá chybějící základní palety a řezivo">+ Základní produkty</button><button class="seedbtn" onclick="exportProdukty()">Export</button></div>`)+(list.length?list.map(cardHtml).join(''):`<div class="empty">Nic neodpovídá filtru.</div>`);
+  board.innerHTML=statBar()+instalaceBar()+zalohaBar()+staleBar()+filterBar(cards).replace('</div></div>',`</div><button class="seedbtn" onclick="doSeed()" title="Přidá chybějící základní palety a řezivo">+ Základní produkty</button><button class="seedbtn" onclick="exportProdukty()">Export</button></div>`)+(list.length?list.map(cardHtml).join(''):`<div class="empty">Nic neodpovídá filtru.</div>`);
+  board.insertAdjacentHTML('beforeend',statOdkaz());
   board.querySelectorAll('.card').forEach(el=>el.addEventListener('click',()=>location.hash='karta-'+el.dataset.id));
   bindFilters(board,renderBoard);
   if(keepFocus){const q=board.querySelector('.fq');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
@@ -319,7 +320,9 @@ function zmenyHtml(cmp){
 }
 async function saveEdit(){
   const k=kontrola(cur);
+  statHlasky(k.chyby,k.varovani);
   if(k.chyby.length){
+    statZapis('upravy','uložení odmítnuto kvůli chybě');
     await dialog({title:'Kartu nejde uložit',text:`<ul style="margin:0;padding-left:18px">${k.chyby.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,ok:'Zpět k úpravě'});
     return;
   }
@@ -338,14 +341,17 @@ async function saveEdit(){
     cur.rev=(editBak.rev||1)+1;
   }else{toast('Beze změny.')}
   cur.updated=Date.now();
+  statZapis('upravy','uloženo');
   editing=false;editBak=null;save(true);
   toast('Uloženo'+(cur.verze&&cur.verze.length&&cur.rev>1?` – předchozí verze se drží ${VERZE_DNY} dní`:''));
   location.hash='karta-'+cur.id;
 }
 function cancelEdit(){
   const changed=editBak&&cardSig(cur)!==cardSig(editBak);
+  if(cur.nova||!changed)statZapis('upravy','zrušeno');
   if(cur.nova){const id=cur.id;editing=false;editBak=null;cards=cards.filter(c=>c.id!==id);save(true);location.hash='produkty';return}
   if(changed&&!confirm('Zahodit neuložené změny?'))return;
+  if(changed)statZapis('upravy','zrušeno');
   restoreBak();editing=false;editBak=null;location.hash='karta-'+cur.id;
 }
 function dupCard(){

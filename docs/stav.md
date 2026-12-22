@@ -23,11 +23,12 @@ Co kostra zatím je jen z prototypu a čeká na další kroky:
 1. Někdo s iPhonem nebo MacBookem projde `docs/zkouska-iphone.md` (asi 15 minut: plocha, letadlo, tisk, přípravek, aktualizace) a pošle výsledek. Potom krok 12: ověření 3D, přípravku a návodu na iPhonu.
 
 ## Jak spustit testy
-Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „66 / 66 v pořádku“ (23 zlatých čísel + 37 testů pravidel + 6 kontrol aplikace na plochu, ty jen přes server).
+Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „70 / 70 v pořádku“ (23 zlatých čísel + 41 testů pravidel + 6 kontrol aplikace na plochu, ty jen přes server).
 
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 22. 12. 2026 | Měření používání (jen v zařízení, po potvrzení oznámení, export do souboru), `docs/mereni.md`, testy 70/70. Před nasazením doplnit správce údajů v textu pro zaměstnance a nechat ověřit právně. |
 | 22. 12. 2026 | Zkouška v Safari přes GitHub Actions (`tests/safari/`): macOS vše v pořádku, iPhone v simulátoru seznam a testy. |
 | 20. 12. 2026 | Android: emulátor (Pixel, Android 14, Chrome), aplikace funguje, nabízí instalaci, běží v režimu letadlo. |
 | 20. 12. 2026 | Ověření v Chromu (offline, aktualizace) a postup zkoušky pro iPhone `docs/zkouska-iphone.md`. |
