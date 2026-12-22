@@ -5,7 +5,8 @@ const LS_CEN='produkty-lite-cenik-v1';
 const CEN_DEF={skupiny:[{id:'stavebni',n:'Stavební řezivo',kc:10000},{id:'paletove',n:'Paletové řezivo',kc:6000},{id:'fosny',n:'Fošny',kc:8000}]};
 /* Pevně dané v aplikaci (rozhodnutí vlastníka 22. 12. 2026): mění se jen aktualizací, ne v ceníku. */
 const HREBIK_KC=0.1, FREZ_KC=10;
-let cenik=(()=>{const c=ldJ(LS_CEN,null);return c&&Array.isArray(c.skupiny)?{skupiny:c.skupiny}:clone(CEN_DEF)})();
+const cenikNacti=()=>{const c=ldJ(LS_CEN,null);return c&&Array.isArray(c.skupiny)?{skupiny:c.skupiny}:clone(CEN_DEF)};
+let cenik=cenikNacti();
 const saveCen=()=>svJ(LS_CEN,cenik);
 const katSk=kat=>({paleta:'paletove',paletove:'paletove',fosny:'fosny',ostatni:'paletove'}[kat]||'stavebni');
 /* Skupina řeziva, kterou karta požaduje (výchozí podle kategorie). Může odkazovat na skupinu, která už v ceníku není. */
@@ -90,9 +91,14 @@ function cenikZData(d){
   /* `hrebik` a `frez` ze starších souborů se ignorují */
   return {ok:true,cenik:{skupiny:z.skupiny.map(s=>({id:s.id,n:s.n.trim(),kc:s.kc}))}};
 }
-function cenikExport(){
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(cenikSoubor(),null,1)],{type:'application/json'}));
-  a.download='cenik-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
+/* ceník odchází jen zašifrovaný; s ním i nastavení odesílání, pokud ho správce má */
+async function cenikExport(){
+  const v=await dialog({title:'Heslo k souboru',text:'Bez něj soubor nikdo neotevře.',fields:[{k:'h',label:'Heslo',req:true,pass:true},{k:'h2',label:'Heslo znovu',req:true,pass:true}],ok:'Uložit ceník'});
+  if(!v)return;
+  if(v.h.length<HESLO_MIN){toast(`Heslo musí mít aspoň ${HESLO_MIN} znaků.`);return}
+  if(v.h!==v.h2){toast('Hesla se neshodují.');return}
+  const s=spravaNacti();
+  stahni('cenik',await zasifruj(s?{...cenikSoubor(),sprava:s}:cenikSoubor(),{heslo:v.h,verejny:s&&s.klic,obsah:'cenik'}));
 }
 /* nahraje ceník z obsahu souboru; vrací text hlášky */
 function cenikNahraj(d){
@@ -104,9 +110,7 @@ function cenikNahraj(d){
 function cenikBind(root){
   const ex=root.querySelector('#cenExport');if(ex)ex.onclick=cenikExport;
   const im=root.querySelector('#cenImport'),fi=root.querySelector('#cenFile');
-  if(im&&fi){im.onclick=()=>fi.click();fi.onchange=async e=>{const f=e.target.files[0];if(!f)return;
-    try{const r=cenikNahraj(JSON.parse(await f.text()));renderMain();toast(r.hlaska)}catch(err){toast('Soubor se nepodařilo načíst.')}
-    e.target.value=''}}
+  if(im&&fi){im.onclick=()=>fi.click();fi.onchange=async e=>{const f=e.target.files[0];if(!f)return;await nactiSoubor(f);e.target.value=''}}
   root.querySelectorAll('[data-sk]').forEach(el=>el.addEventListener('change',()=>{const s=cenik.skupiny[+el.dataset.sk], pred=s.kc;s[el.dataset.f]=el.dataset.f==='kc'?(+el.value||0):el.value.trim();if(el.dataset.f==='kc')statCena(`Ceník: ${s.n}`,pred,s.kc);saveCen();toast('Ceník uložen')}));
 }
 async function skAdd(){const v=await dialog({title:'Nová skupina řeziva',fields:[{k:'n',label:'Název',req:true},{k:'kc',label:'Kč/m³ bez DPH',req:true}],ok:'Přidat'});if(!v)return;

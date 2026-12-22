@@ -72,6 +72,14 @@ class Safari:
         self.volej("DELETE", "")
 
 
+def odemkni(b):
+    """Zamykací obrazovka: poprvé nastaví zkušební heslo, potom ho jen zadá."""
+    if b.cekej("document.querySelector('.zamek #zHeslo') || document.querySelectorAll('article').length>0", 60) \
+            and b.js("return !!document.querySelector('.zamek')"):
+        b.js("for(const i of document.querySelectorAll('.zamek input[type=password]')) i.value='zkusebni-heslo';"
+             "document.getElementById('zOk').click()")
+
+
 def zkousky(b, kde):
     """Vrátí seznam nesplněných bodů."""
     chyby = []
@@ -92,6 +100,7 @@ def zkousky(b, kde):
         log("      ", s)
 
     b.jdi(APP)
+    odemkni(b)
     over("načtení seznamu karet", b.cekej("document.querySelectorAll('article').length>0"),
          str(b.js("return document.querySelectorAll('article').length")) + " karet")
     b.snimek(kde + "-1-seznam")
@@ -109,6 +118,7 @@ def zkousky(b, kde):
     over("service worker a uložené soubory", not sw.get("chyba") and sw.get("souboru", 0) > 15, json.dumps(sw))
 
     b.jdi(APP)
+    odemkni(b)
     b.cekej("document.querySelectorAll('article').length>0")
     ze_sw = b.js("return !!navigator.serviceWorker.controller")
     over("po obnovení řídí stránku service worker", ze_sw)

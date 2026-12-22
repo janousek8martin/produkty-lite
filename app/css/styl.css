@@ -282,3 +282,16 @@ table.perm .c{text-align:center}table.perm input[type=checkbox]{width:18px;heigh
 
 /* aktualizace aplikace (krok 11) */
 .pwabar{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;background:#fff;border:1px solid var(--line2);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+/* zamykací obrazovka a odběratelé */
+.zamek{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.zamek .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;width:100%;max-width:360px;grid-template-columns:1fr}
+.zamek h3{margin:0}
+.odbpanel{grid-column:1/-1;justify-self:center;width:100%;max-width:720px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.odbpanel section{width:100%}
+.odbhlava{display:flex;gap:8px;margin-bottom:8px}
+.odbhlava input{flex:1;min-width:0;font-weight:700}
+.odbpanel input,.odbpanel select{border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:#fff;max-width:100%}
+.odbpanel select{width:100%}.odbpanel td input[type=number]{width:110px;text-align:right}
+.odbpanel td small{display:block;color:var(--muted)}
+.odbpanel table{margin-bottom:8px;table-layout:auto}
+@media print{.zamek{display:none}}

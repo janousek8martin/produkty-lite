@@ -48,6 +48,9 @@ Uložení všech karet (a ceníku) do souboru tlačítkem „Záloha“; načten
 - Klíč `cenik` je volitelný a má stejný tvar jako samostatný ceník.
 - Import přijme i soubor z prototypu (verze 3): vezme z něj jen `karty` a `cenik`.
 
+## 3. Šifrování (od 22. 12. 2026)
+Záloha, ceník i měsíční data se ukládají do obálky `produkty-lite-sifra` verze 1: `{"format","verze","obsah","heslo"?:{"salt","iter","iv","data"},"spravce"?,"iv","data"}`. Obsah šifruje náhodný klíč (AES-GCM 256); ten je zabalený heslem (PBKDF2-SHA-256, 600 000 kol) a/nebo veřejným klíčem správce (RSA-OAEP 3072). Uvnitř jsou formáty z bodů 1 a 2, navíc volitelně `odberatele` a `sprava` (adresa a veřejný klíč). Ceník jde načíst jen zašifrovaný; starší nezašifrované zálohy se načtou. V zařízení je vše citlivé v jednom zašifrovaném klíči `produkty-lite-trezor`.
+
 ## Chování importu a zálohy
 - **Kontrola:** karta bez `id` nebo bez objektu `p` se přeskočí a započítá do hlášky. Soubor, který není ani záloha, ani ceník, se odmítne a data zůstanou beze změny. Záloha s vyšší `verze` než aplikace zná se odmítne.
 - **Karty z prototypu** se při importu převedou: odstraní se schvalovací stavy (`stav`, `schvalil`, `revize`, `hist`), doplní se `verze: []`, spodek „bez“ se změní na „nohy“ a doplní se jakost. Vedlejší data (výroba, sklad, doklady, odběratelé) se ignorují.

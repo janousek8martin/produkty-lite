@@ -7,6 +7,9 @@ Adresa: https://janousek8martin.github.io/produkty-lite/
 - Aplikace z plochy má **vlastní data**. Co bylo zadáno v Safari, přeneseš přes **Záloha** (v Safari) a **Import** (v aplikaci).
 - **MacBook a iPhone si data nesdílí.** Zvol jedno hlavní zařízení, kde upravuješ. Do druhého je přeneseš přes **Záloha** a **Import**.
 
+## Heslo
+Při prvním otevření si nastavíš heslo (aspoň 8 znaků). Aplikace se na něj ptá při každém spuštění. Zapiš si ho.
+
 ## 2. Ceny
 - Záložka **Ceník**: cena řeziva v Kč/m³ (bez DPH) po skupinách, hřebíky a frézování jsou pevně v aplikaci. Předvyplněné hodnoty jsou jen ukázka, přepiš je.
 - Jinou cenu za m³ pro jeden výrobek nastavíš přímo na jeho kartě.
@@ -17,6 +20,8 @@ Adresa: https://janousek8martin.github.io/produkty-lite/
 - Úprava: otevři kartu → **Upravit** → **Uložit**. Vznikne nová verze.
 - Červená hláška znamená, že kartu nejde uložit, dokud chybu neopravíš.
 
+- Záložka **Odběratelé**: kdo co bere a za kolik. Do tisku ani CSV se to nedostane.
+
 ## 4. Pro zákazníka
 - Na kartě **Tisk pro odběratele**: název, kód, datum, pohled, výkresy a kusovník. Ceny tam nejsou.
 - **Výrobní plán → Tisk plánu**: zaškrtnutím **Titulní strana** přidáš list s údaji pro výrobu.
@@ -26,14 +31,14 @@ Adresa: https://janousek8martin.github.io/produkty-lite/
 ## 5. Záloha (nejdůležitější)
 - Data jsou **jen ve tvém zařízení**. Nikde jinde kopie není.
 - **Aspoň jednou týdně** a po zadání cen stiskni **Záloha** a soubor ulož mimo telefon (počítač, firemní disk, e-mail).
-- Obnovení: **Import** a vyber soubor. Ceník ze souboru přepíše ten v aplikaci.
+- Obnovení: **Import** a vyber soubor. Záloha je zašifrovaná tvým heslem. Ceník ze souboru přepíše ten v aplikaci.
 - Nemaž v Safari data webových stránek.
 
 ## 6. Nová verze
 Když se objeví „Je k dispozici nová verze aplikace“, ulož rozdělanou kartu a klepni na **Obnovit**. Karty a ceny zůstanou.
 
 ## 7. Měření používání
-Aplikace zaznamenává, které obrazovky, tlačítka a karty používáš, jak dlouho a jak se mění ceny. Záznamy jsou jen v zařízení a v záloze. Vypnout to jde dole v seznamu pod **Měření používání**.
+Aplikace zaznamenává, které obrazovky, tlačítka a karty používáš, jak dlouho a jak se mění ceny. Jednou měsíčně se data zašifrovaně posílají správci. Vypnout to jde dole v seznamu pod **Měření používání**.
 
 ## Když něco nefunguje
 Pošli snímek obrazovky a napiš, co bylo před tím. Data nemaž.

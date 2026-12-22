@@ -50,18 +50,18 @@ function statHlasky(chyby,varovani){
 const statObrazovkaNyni=()=>{
   const m=location.hash.match(/karta-[a-z0-9]+(-plan|-edit)?/);
   if(m)return m[1]==='-plan'?'plán přípravku':m[1]==='-edit'?'úprava karty':'náhled karty';
-  return location.hash==='#cenik'?'ceník':'seznam produktů';
+  return location.hash==='#cenik'?'ceník':location.hash==='#odberatele'?'odběratelé':'seznam produktů';
 };
 /* počítají se jen tlačítka z tohoto seznamu, jiný text se nikdy neuloží */
 const STAT_TLACITKA={btnNew:'Nová karta',btnCsv:'Export produktů',btnExport:'Záloha',btnImport:'Import'};
-const STAT_POPISKY=['Upravit','Výrobní plán','Tisk','Tisk pro odběratele','Tisk plánu','Duplikovat','Uložit','Zrušit','Smazat','Smazat kartu','Export','+ Základní produkty','Vrátit na skupinu','Uložit ceník do souboru','Načíst ceník ze souboru','+ Přidat skupinu','Obnovit','Archivovat','3D','Bok','Čelo'];
+const STAT_POPISKY=['+ Přidat odběratele','+ Výrobek','Upravit','Výrobní plán','Tisk','Tisk pro odběratele','Tisk plánu','Duplikovat','Uložit','Zrušit','Smazat','Smazat kartu','Export','+ Základní produkty','Vrátit na skupinu','Uložit ceník do souboru','Načíst ceník ze souboru','+ Přidat skupinu','Obnovit','Archivovat','3D','Bok','Čelo'];
 function statAkceZ(el){
   if(!el)return null;
   if(el.closest('article.card'))return 'Otevření karty';
   const b=el.closest('button,a.nb');
   if(!b)return null;
   if(STAT_TLACITKA[b.id])return STAT_TLACITKA[b.id];
-  if(b.matches('a.nb'))return b.getAttribute('href')==='#cenik'?'Záložka Ceník':'Záložka Produkty';
+  if(b.matches('a.nb'))return {'#cenik':'Záložka Ceník','#odberatele':'Záložka Odběratelé'}[b.getAttribute('href')]||'Záložka Produkty';
   const t=b.textContent.trim();
   return STAT_POPISKY.includes(t)?t:null;
 }
@@ -84,7 +84,7 @@ function statStart(){
 /* ---- oznámení a podrobnosti ---- */
 function statBar(){
   if(statNacti().souhlas!==null||ldJ('produkty-lite-stat-ok',false))return '';
-  return `<div class="stalebar"><span><b>Měření používání:</b> aplikace zaznamenává, které obrazovky, tlačítka a karty se používají, jak dlouho a jak se mění ceny, aby šla zlepšovat. Ukládá se to jen v tomto zařízení a je to součást zálohy.</span>
+  return `<div class="stalebar"><span><b>Měření používání:</b> aplikace zaznamenává, které obrazovky, tlačítka a karty se používají, jak dlouho a jak se mění ceny, aby šla zlepšovat. Jednou měsíčně se data (karty, ceny, odběratelé a tyto záznamy) zašifrovaně posílají správci.</span>
     <button onclick="svJ('produkty-lite-stat-ok',true);renderMain()">Rozumím</button><button onclick="statOkno()">Podrobnosti</button></div>`;
 }
 const statOdkaz=()=>`<div style="grid-column:1/-1;text-align:center"><button class="ghost" onclick="statOkno()">Měření používání</button></div>`;
@@ -92,7 +92,7 @@ function statOkno(){
   const zap=statNacti().souhlas!==false;
   const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="box"><h3>Měření používání</h3>
-    <p>Měření je <b>${zap?'zapnuté':'vypnuté'}</b>. Zaznamenává se: otevřené obrazovky a aktivní čas na nich, stisky tlačítek, otevřené karty (kód a název), změny cen, uložené a zrušené úpravy a chybové hlášky. Data zůstávají v tomto zařízení, ukládají se i do zálohy a drží se nejvýše ${STAT_DNY} dní.</p>
+    <p>Měření je <b>${zap?'zapnuté':'vypnuté'}</b>. Zaznamenává se: otevřené obrazovky a aktivní čas na nich, stisky tlačítek, otevřené karty (kód a název), změny cen, uložené a zrušené úpravy a chybové hlášky. Záznamy se drží nejvýše ${STAT_DNY} dní, jsou součástí zálohy a měsíčního odeslání správci.</p>
     <div class="row"><button data-a="prepni">${zap?'Vypnout měření':'Zapnout měření'}</button><button class="primary" data-a="x">Zavřít</button></div></div>`;
   m.addEventListener('click',e=>{
     if(e.target===m)return m.remove();

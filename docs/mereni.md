@@ -7,7 +7,7 @@
 > Aplikace Produkty lite počítá, jak se používá, abychom ji mohli zlepšovat.
 > **Zaznamenává se:** které obrazovky se otevírají a jak dlouho se na nich pracuje, stisky tlačítek, otevřené karty (kód a název), změny cen (kdy, z kolika na kolik), uložené a zrušené úpravy a chybové hlášky.
 > **Nezaznamenává se:** pohyb myši ani poloha.
-> Záznamy zůstávají ve vašem zařízení (nejvýše 180 dní) a jsou součástí zálohy. Do firmy se dostanou jen tehdy, když pošlete zálohu. Měření je zapnuté od začátku; vypnout jde přes „Měření používání“ dole v seznamu produktů.
+> Záznamy se drží nejvýše 180 dní. Jednou měsíčně se spolu s kartami, cenami a odběrateli zašifrovaně posílají správci. Měření je zapnuté od začátku; vypnout jde přes „Měření používání“ dole v seznamu produktů.
 > Správce údajů: *(doplnit)*. Dotazy a námitky: *(doplnit)*.
 
 Pozor: jde o sledování zaměstnanců (GDPR, § 316 zákoníku práce). Před nasazením si text a účel nechte potvrdit účetní nebo právníkem; tohle není právní rada.
@@ -22,4 +22,4 @@ Klíč `statistiky`: `{"od":"2026-12-22","dny":{"2026-12-22":{"obrazovky":{},"ak
 
 ## Co to neumí
 - Kolik se vyrobilo (aplikace výrobu neeviduje).
-- Automatické odesílání (zatím neuděláno, čeká na rozhodnutí).
+- Potvrdit, že měsíční e-mail došel (viz `docs/odesilani.md`).

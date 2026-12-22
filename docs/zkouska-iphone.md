@@ -6,6 +6,8 @@ Adresa: https://janousek8martin.github.io/produkty-lite/
 
 U každého bodu napiš **ano / ne / poznámku**. Když něco nefunguje, stačí fotka obrazovky.
 
+**Před začátkem:** aplikace po spuštění chce nastavit heslo (aspoň 8 znaků), potom ho chce při každém otevření. Zkus i to.
+
 ## A. Otevření v Safari (iPhone)
 1. Otevři adresu v Safari (ne v jiném prohlížeči).
 2. Vidíš seznam karet s obrázky palet a řeziva? Dá se listovat?

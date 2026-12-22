@@ -11,7 +11,7 @@ const saveZal=()=>svJ(LS_ZAL,zalohaStav);
 
 /* otisk dat (karty + ceník): podle něj poznáme, jestli se od poslední zálohy něco změnilo */
 function zalohaHash(){
-  const s=JSON.stringify({karty:cards,cenik});let h=2166136261;
+  const s=JSON.stringify({karty:cards,cenik,odberatele:odbNacti()});let h=2166136261;
   for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
   return (h>>>0).toString(16)+':'+s.length;
 }
@@ -26,7 +26,7 @@ const zalohaPripomenout=()=>zalohaPotreba({now:Date.now(),posledni:zalohaStav.po
 function zalohaOznac(){zalohaStav.posledni=Date.now();zalohaStav.hash=zalohaHash();zalohaStav.odlozeno=0;saveZal()}
 function zalohaVychozi(){if(!zalohaStav.hash){zalohaStav.hash=zalohaHash();saveZal()}}
 function zalohaOdloz(dny=1){zalohaStav.odlozeno=Date.now()+dny*864e5;saveZal()}
-const zalohaData=()=>{const s=statNacti();return {format:FORMAT,verze:FORMAT_VERZE,exportovano:new Date().toISOString(),karty:cards,cenik,statistiky:{od:s.od,dny:s.dny}}};
+const zalohaData=()=>{const s=statNacti();return {format:FORMAT,verze:FORMAT_VERZE,exportovano:new Date().toISOString(),karty:cards,cenik,odberatele:odbNacti(),statistiky:{od:s.od,dny:s.dny},...(spravaNacti()?{sprava:spravaNacti()}:{})}};
 /* záznamy o používání ze zálohy: doplní jen dny, které v zařízení nejsou */
 function zalohaStatistiky(z){
   if(!z||!z.dny||typeof z.dny!=='object')return;
@@ -62,6 +62,7 @@ function zalohaImport(data){
     if(i<0){cards.push(k);nove++}else if((k.updated||0)>(cards[i].updated||0)){cards[i]=k;akt++}
   });
   if(data&&data.statistiky)zalohaStatistiky(data.statistiky);
+  if(data&&data.odberatele)odbSlouc(data.odberatele);
   let cen='';if(data&&data.cenik)cen=' '+cenikNahraj(data).hlaska;
   return {ok:true,nove,akt,preskoceno,hlaska:`Import: ${nove} nových karet, ${akt} aktualizovaných${preskoceno?`, ${preskoceno} přeskočeno (neplatné)`:''}.${cen}`};
 }

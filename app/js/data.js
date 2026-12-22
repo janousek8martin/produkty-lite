@@ -38,12 +38,12 @@ const BLANK={L:'',W:'',nohy:3,kostek:3,ruzne:false,spodek:'nohy',rohy:false,
   spodni:{t:'',wOut:'',wIn:'',frez:false},kostka:{l:'',wOut:'',wIn:'',h:''},svlak:{w:'',t:''},
   vrch:{t:'',wS:'',wU:'',vzor:'SSSSS'},hreb:clone(HREB_STD)};
 
-function load(){try{const s=localStorage.getItem(LS_KEY);return s?JSON.parse(s):[]}catch(e){return memory||[]}}
+function load(){try{const s=ldS(LS_KEY);return s?JSON.parse(s):[]}catch(e){return memory||[]}}
 let cards=load();
 let saveTimer=null;
 function save(now){
   clearTimeout(saveTimer);
-  const doit=()=>{try{localStorage.setItem(LS_KEY,JSON.stringify(cards));ulozeniChyba=false}catch(e){memory=cards;oznacChybuUlozeni()}};
+  const doit=()=>{try{zapS(LS_KEY,JSON.stringify(cards));ulozeniChyba=false}catch(e){memory=cards;oznacChybuUlozeni()}};
   if(now)doit();else saveTimer=setTimeout(doit,250);
 }
 function getAutor(){try{return localStorage.getItem(LS_AUTOR)||''}catch(e){return ''}}

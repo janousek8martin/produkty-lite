@@ -5,7 +5,7 @@ function dialog({title,text='',fields=[],ok='OK',danger=false}){
   return new Promise(res=>{
     const m=document.createElement('div');m.className='modal';
     m.innerHTML=`<div class="box"><h3>${esc(title)}</h3>${text?`<p style="margin:0 0 10px">${text}</p>`:''}
-      <div class="fg">${fields.map(f=>`<label>${esc(f.label)}${f.area?`<textarea data-f="${f.k}" rows="3">${esc(f.value||'')}</textarea>`:`<input data-f="${f.k}" value="${esc(f.value||'')}">`}</label>`).join('')}</div>
+      <div class="fg">${fields.map(f=>`<label>${esc(f.label)}${f.area?`<textarea data-f="${f.k}" rows="3">${esc(f.value||'')}</textarea>`:`<input ${f.pass?'type="password" ':''}data-f="${f.k}" value="${esc(f.value||'')}">`}</label>`).join('')}</div>
       <div class="hint" id="dlgErr" style="color:#a32020"></div>
       <div class="row"><button class="ghost" data-a="x">Zrušit</button><button class="${danger?'danger':'primary'}" data-a="ok">${esc(ok)}</button></div></div>`;
     document.body.appendChild(m);
@@ -253,6 +253,7 @@ function openView(){
       <div class="tables"><div class="panel"><h3>Kusovník – 1 paleta</h3>${tableKus(kusovnik(e,g))}</div><div class="panel"><h3>Hřebíky – 1 paleta (odhad)</h3>${tableHreb(hrebiky(e,g))}</div></div>`):''}
     ${nosView(cur)}
     ${cenaHtml(cur)}
+    ${odbKartaHtml(cur)}
     ${verzeHtml()}
   </div>`;
   setup3D();renderHead();setTimeout(draw3D,0);
@@ -482,13 +483,14 @@ function refreshRez(){
 /* ================= Hlavní obrazovky, navigace, směrování ================= */
 function renderMain(){
   navUpd();
-  (location.hash.slice(1)==='cenik'?renderCenik:renderBoard)();
+  ({cenik:renderCenik,odberatele:renderOdberatele}[location.hash.slice(1)]||renderBoard)();
 }
+function renderOdberatele(){board.className='board';board.innerHTML=odberateleHtml();odberateleBind(board)}
 function renderCenik(){board.className='board';board.innerHTML=cenikHtml();cenikBind(board)}
 function navUpd(){
   const nav=document.getElementById('nav');
-  const akt=(location.hash||'#').slice(1)==='cenik'?'cenik':'produkty';
-  nav.innerHTML=`<a href="#produkty" class="nb ${akt==='produkty'?'on':''}"><span>Produkty</span></a><a href="#cenik" class="nb ${akt==='cenik'?'on':''}"><span>Ceník</span></a>`;
+  const h=(location.hash||'#').slice(1), akt=['cenik','odberatele'].includes(h)?h:'produkty';
+  nav.innerHTML=[['produkty','Produkty'],['odberatele','Odběratelé'],['cenik','Ceník']].map(([k,n])=>`<a href="#${k}" class="nb ${akt===k?'on':''}"><span>${n}</span></a>`).join('');
   ['btnNew','btnCsv'].forEach(id=>document.getElementById(id).style.display=akt==='produkty'?'':'none');
 }
 function route(){
@@ -498,20 +500,41 @@ function route(){
 }
 
 /* ================= Záloha (export) a import ================= */
-function zalohuj(){
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(zalohaData(),null,1)],{type:'application/json'}));
-  a.download='produkty-lite-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
+function stahni(jmeno,obsah){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obsah)],{type:'application/json'}));
+  a.download=jmeno+'-'+statDenKlic()+'.json';document.body.appendChild(a);a.click();a.remove();
+}
+/* záloha je zašifrovaná heslem do aplikace (a klíčem správce, když ho aplikace má) */
+async function zalohuj(){
+  const s=spravaNacti();
+  stahni('produkty-lite',await zasifruj(zalohaData(),{heslo:trezor.heslo,verejny:s&&s.klic,obsah:'zaloha'}));
   zalohaOznac();if(!location.hash.startsWith('#karta'))renderMain();
+}
+/* načtení souboru (Import i „Načíst ceník“): zašifrovaný se nejdřív zkusí otevřít heslem do aplikace */
+async function nactiSoubor(f){
+  try{
+    let d=JSON.parse(await f.text());
+    const sifra=d&&d.format===SIFRA_FORMAT;
+    if(sifra){
+      try{d=await rozsifruj(d,{heslo:trezor.heslo})}
+      catch(e){
+        const v=await dialog({title:'Heslo k souboru',fields:[{k:'h',label:'Heslo',req:true,pass:true}],ok:'Načíst'});
+        if(!v)return;
+        try{d=await rozsifruj(d,{heslo:v.h})}catch(x){toast('Heslo k souboru nesedí.');return}
+      }
+    }else if(d&&d.format===CENIK_FORMAT){toast('Ceník jde načíst jen zašifrovaný.');return}
+    const nastavil=sifra&&d.sprava?await spravaUloz(d.sprava):false;
+    let hlaska='Nastavení načteno.';
+    if(d.format!=='produkty-lite-sprava'){const r=zalohaImport(d);hlaska=r.hlaska;if(r.ok)save(true)}
+    renderMain();toast(hlaska);
+    if(nastavil)odesliMesicne();
+  }catch(err){toast('Soubor se nepodařilo načíst.')}
 }
 document.getElementById('btnExport').onclick=zalohuj;
 document.getElementById('btnImport').onclick=()=>document.getElementById('fileImport').click();
 document.getElementById('fileImport').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{
-    const r=zalohaImport(JSON.parse(await f.text()));
-    if(r.ok){save(true);renderMain()}
-    toast(r.hlaska);
-  }catch(err){toast('Soubor se nepodařilo načíst')}
+  await nactiSoubor(f);
   e.target.value='';
 };
 
