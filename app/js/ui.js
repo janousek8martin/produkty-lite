@@ -53,7 +53,7 @@ function renderBoard(keepFocus){
     return;
   }
   const list=filtered(cards).sort((a,b)=>(a.kat||'paleta')===(b.kat||'paleta')?(a.nazev||'').localeCompare(b.nazev||'','cs',{numeric:true}):KAT.findIndex(k=>k.id===(a.kat||'paleta'))-KAT.findIndex(k=>k.id===(b.kat||'paleta')));
-  board.innerHTML=statBar()+instalaceBar()+zalohaBar()+staleBar()+filterBar(cards).replace('</div></div>',`</div><button class="seedbtn" onclick="doSeed()" title="Přidá chybějící základní palety a řezivo">+ Základní produkty</button></div>`)+(list.length?list.map(cardHtml).join(''):`<div class="empty">Nic neodpovídá filtru.</div>`);
+  board.innerHTML=instalaceBar()+zalohaBar()+staleBar()+filterBar(cards).replace('</div></div>',`</div><button class="seedbtn" onclick="doSeed()" title="Přidá chybějící základní palety a řezivo">+ Základní produkty</button></div>`)+(list.length?list.map(cardHtml).join(''):`<div class="empty">Nic neodpovídá filtru.</div>`);
   board.insertAdjacentHTML('beforeend',statOdkaz());
   board.querySelectorAll('.card').forEach(el=>el.addEventListener('click',()=>location.hash='karta-'+el.dataset.id));
   bindFilters(board,renderBoard);

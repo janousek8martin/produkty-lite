@@ -52,7 +52,7 @@ function zamek(){
         <h3 class="full">${obnova?'Obnova hesla':t?'Zadej heslo':'Nastav si heslo'}</h3>
         ${obnova?`<label class="full">Soubor s klíčem správce<input type="file" id="zKlic" accept=".json,application/json"></label><label class="full">Heslo ke klíči<input type="password" id="zKlicHeslo"></label>`:''}
         <div class="full fg" style="grid-template-columns:1fr">${pole('zHeslo',obnova||!t?'Nové heslo':'Heslo')}${obnova||!t?pole('zHeslo2','Heslo znovu'):''}</div>
-        ${t||obnova?'':`<div class="hint full">Aspoň ${HESLO_MIN} znaků. Zapiš si ho, bez něj se k datům nedostaneš.</div>`}
+        ${t||obnova?'':`<div class="hint full">Aspoň ${HESLO_MIN} znaků. Zapiš si ho, bez něj se k datům nedostaneš.</div><div class="hint full">Aplikace zaznamenává, jak se používá, a jednou měsíčně posílá data správci.</div>`}
         <div class="hint full" id="zErr" style="color:#a32020"></div>
         <button class="primary full" id="zOk">${t&&!obnova?'Odemknout':'Uložit heslo'}</button>
         ${t&&t.spravce?`<button type="button" class="ghost full" id="zJinak">${obnova?'Zpět':'Zapomenuté heslo'}</button>`:''}</form>`;

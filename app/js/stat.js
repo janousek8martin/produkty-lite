@@ -82,11 +82,6 @@ function statStart(){
 }
 
 /* ---- oznámení a podrobnosti ---- */
-function statBar(){
-  if(statNacti().souhlas!==null||ldJ('produkty-lite-stat-ok',false))return '';
-  return `<div class="stalebar"><span><b>Měření používání:</b> aplikace zaznamenává, které obrazovky, tlačítka a karty se používají, jak dlouho a jak se mění ceny, aby šla zlepšovat. Jednou měsíčně se data (karty, ceny, odběratelé a tyto záznamy) zašifrovaně posílají správci.</span>
-    <button onclick="svJ('produkty-lite-stat-ok',true);renderMain()">Rozumím</button><button onclick="statOkno()">Podrobnosti</button></div>`;
-}
 const statOdkaz=()=>`<div style="grid-column:1/-1;text-align:center"><button class="ghost" onclick="statOkno()">Měření používání</button></div>`;
 function statOkno(){
   const zap=statNacti().souhlas!==false;

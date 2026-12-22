@@ -13,7 +13,7 @@
 Pozor: jde o sledování zaměstnanců (GDPR, § 316 zákoníku práce). Před nasazením si text a účel nechte potvrdit účetní nebo právníkem; tohle není právní rada.
 
 ## Jak se to chová
-- Měří se od prvního spuštění (rozhodnutí vlastníka 22. 12. 2026), dokud ho uživatel nevypne. „Rozumím“ jen schová oznámení.
+- Měří se od prvního spuštění (rozhodnutí vlastníka 22. 12. 2026), dokud ho uživatel nevypne. Informace o měření a odesílání je na obrazovce, kde se při prvním otevření nastavuje heslo.
 - Aktivní čas se počítá po 5 sekundách, jen když je aplikace vidět a v poslední minutě se s ní pracovalo.
 - Počítají se jen tlačítka ze seznamu v `app/js/stat.js` (`STAT_POPISKY`). Nové tlačítko se musí do seznamu přidat.
 
