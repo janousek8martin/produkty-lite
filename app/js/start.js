@@ -8,7 +8,7 @@ save(true);
 zalohaVychozi();   // výchozí stav (základní produkty) se za „změnu od zálohy“ nepočítá
 /* požádá prohlížeč, aby data nemazal (ne všechny prohlížeče vyhoví) */
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-document.getElementById('btnCeny').onclick=()=>{nastavCeny(!vidiCeny());route();navUpd()};
+document.getElementById('btnCsv').onclick=exportProdukty;
 route();
 statStart();
 pwaStart();

@@ -171,11 +171,22 @@ ul.check{padding-left:4px;list-style:none;margin:0}ul.check li{margin:5px 0}
 /* tisk */
 .print{display:none}
 @media print{
-  @page{size:A4;margin:10mm}
-  body{background:#fff}
+  /* nulový okraj stránky: prohlížeč pak netiskne svoje záhlaví a zápatí (datum, název, adresu); okraj dělá #print */
+  @page{size:A4;margin:0}
+  html,body{background:#fff none}
   body>*:not(#print){display:none!important}
-  #print{display:block;font-size:10.5pt;color:#000;position:relative}
-  #print .ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:6px}
+  #print{display:block;font-size:10.5pt;color:#000;position:relative;padding:10mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  #print:has(.pp){padding:0}
+  #print .titul{padding:10mm;break-after:page;font-size:9.5pt}
+  #print .titul svg{max-height:52mm}
+  #print .titul .pbox.wide svg{max-height:30mm}
+  #print .titul .pgrid.vyroba{margin-top:6px}
+  #print .titul table{font-size:8pt}#print .titul th,#print .titul td{padding:1px 4px}
+  #print .podpis{display:grid;grid-template-columns:1fr 1fr;gap:9mm 12mm;margin-top:9mm}
+  #print .podpis span{border-bottom:1px solid #000;padding-bottom:1px}
+  #print .pgrid.cust{grid-template-columns:2fr 3fr}
+  #print .pgrid.vyroba{display:grid;grid-template-columns:1fr 1fr}
+  #print .ph{position:static;background:none;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:6px}
   #print h1{font-size:18pt;margin:0}
   #print .rev{text-align:right;font-size:10pt}
   #print .rev b{font-size:13pt}
@@ -191,8 +202,8 @@ ul.check{padding-left:4px;list-style:none;margin:0}ul.check li{margin:5px 0}
   #print th,#print td{padding:3px 4px}
   #print td small.kr{display:none}
   #print .note{white-space:pre-wrap}
-  @page plan{size:A4 landscape;margin:8mm}
-  #print .pp{page:plan;break-after:page;display:grid;grid-template-columns:1fr 85mm;gap:6mm}
+  @page plan{size:A4 landscape;margin:0}
+  #print .pp{page:plan;break-after:page;display:grid;grid-template-columns:1fr 85mm;gap:6mm;padding:8mm}
   #print .pp:last-child{break-after:auto}
   #print .pp h2{grid-column:1/-1;margin:0;font-size:15pt}
   #print .pp h2 small{font-weight:400;font-size:10pt;color:#555;margin-left:8px}
@@ -238,7 +249,9 @@ ul.check{padding-left:4px;list-style:none;margin:0}ul.check li{margin:5px 0}
 .pr .del{border:0;background:transparent;color:#b9b2a4;font-size:18px;padding:2px 4px;cursor:pointer}.pr .del:hover{color:#b0501f}
 
 header.top .brand{color:inherit;text-decoration:none;font-weight:700;white-space:nowrap}
-.nav{order:3;flex:1 1 100%;display:flex;gap:2px;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;min-width:0;border-top:1px solid var(--line);margin:2px -16px -9px;padding:5px 12px}
+.nav{display:flex;gap:2px;flex-wrap:nowrap;min-width:0}
+.cenpanel{grid-column:1/-1;justify-self:center;width:100%;max-width:640px}
+.cenpanel table td input:not([type]){max-width:none}
 header.top{flex-wrap:wrap}
 .nb{position:relative;display:flex;align-items:center;gap:6px;padding:6px 9px;white-space:nowrap;border-radius:9px;color:#3a403b;text-decoration:none;font-size:14px;border:1px solid transparent}
 .nb:hover{background:#f1efe9}.nb.on{background:#1E2420;color:#fff}.nb svg{flex:none}

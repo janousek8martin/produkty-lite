@@ -35,7 +35,7 @@ U každého bodu napiš **ano / ne / poznámku**. Když něco nefunguje, stačí
 5. U karty zadej **nosnost**. Zobrazí se v náhledu s upozorněním, že je jen orientační?
 
 ## E. Tisk a export pro zákazníka
-1. Na kartě stiskni **Tisk**. V náhledu má být **jen**: název, kód, datum, rozměr, 3D model a výkresy.
+1. Na kartě stiskni **Tisk pro odběratele**. V náhledu má být **jen**: název, kód, datum, pohled, výkresy a kusovník.
 2. **Nesmí tam být**: ceny, kusovník, hřebíky, nosnost, poznámky. Je něco z toho vidět? (To by byla chyba.)
 3. Dá se výsledek uložit jako PDF nebo poslat (tlačítko Sdílet)?
 4. V seznamu stiskni **Export**: soubor CSV má mít jen kód, název, kategorii a rozměr (bez cen). Otevře se v Excelu nebo Numbers správně, i s češtinou?

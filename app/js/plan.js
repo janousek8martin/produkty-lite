@@ -23,6 +23,7 @@ function openPlan(id){
       <label>Profil jeklu (mm)<input id="jP" type="number" min="10" step="5" value="${o.profil}"></label>
       <label>Tolerance (mm)<input id="jT" type="number" min="0" step="0.5" value="${o.tol}"></label>
     </div>
+    <label class="chk" style="margin:0"><input type="checkbox" id="jTit"${ldJ('produkty-lite-titul',false)?' checked':''}> Titulní strana</label>
     <button class="primary" onclick="printPlan()">Tisk plánu</button>
   </div>
   <div class="plan">
@@ -42,6 +43,7 @@ function openPlan(id){
     if(!(n.roztec>=10)||!(n.profil>=10)||!(n.tol>=0))return;
     setJigOpt(n);calcPlan();
   }));
+  detail.querySelector('#jTit').onchange=e=>svJ('produkty-lite-titul',e.target.checked);
   pKrok=0;calcPlan();
 }
 function calcPlan(){PJ=planJig(cur.p,jigOpt());PJ.opt=jigOpt();renderPlan()}
@@ -121,6 +123,7 @@ function printPlan(){
     return `<div class="pp"><h2>${head} – šablona · Krok ${i+1}: ${K.t} (${list.length} ks) <small>${opt}</small></h2>${draft}<div>${jigSvg(PJ,i)}</div><div><p>${K.txt}</p>${tableFor(list)}</div></div>`;
   });
   pages.push(`<div class="pp"><h2>${head} – šablona · Kontrola a díly <small>${opt}</small></h2>${draft}<div>${jigSvg(PJ,99,{all:true})}</div><div>${planChecks()}${checklist()}<h3>Díly přípravku</h3>${planBom()}</div></div>`);
+  if(detail.querySelector('#jTit').checked)pages.unshift(titulniStrana(cur));
   document.getElementById('print').innerHTML=pages.join('');
   setTimeout(()=>window.print(),50);
 }

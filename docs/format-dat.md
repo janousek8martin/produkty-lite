@@ -13,9 +13,7 @@ Tvoří ho vlastník v aplikaci (Ceník → „Uložit ceník do souboru“) a p
   "skupiny": [
     { "id": "fosny",    "n": "Fošny",           "kc": 7000 },
     { "id": "stavebni", "n": "Stavební řezivo", "kc": 10500 }
-  ],
-  "hrebik": 0.1,
-  "frez": 10
+  ]
 }
 ```
 
@@ -24,8 +22,8 @@ Tvoří ho vlastník v aplikaci (Ceník → „Uložit ceník do souboru“) a p
 | `skupiny[].id` | Stálé označení skupiny (text, v souboru jedinečné). Karty se na skupinu odkazují přes `id`. |
 | `skupiny[].n` | Název pro zobrazení. |
 | `skupiny[].kc` | Cena řeziva v Kč/m³ bez DPH (číslo ≥ 0). |
-| `hrebik` | Cena jednoho hřebíku v Kč (číslo ≥ 0, výchozí 0,10). |
-| `frez` | Příplatek za frézování spodních desek v Kč na paletu (číslo ≥ 0, výchozí 10). |
+
+Cena hřebíku (0,10 Kč) a frézování (10 Kč na paletu) jsou od 22. 12. 2026 pevně v aplikaci; `hrebik` a `frez` ve starších souborech se ignorují.
 
 Načtení **přepíše** celý ceník. Soubor se před načtením zkontroluje (aspoň jedna skupina, jedinečná `id`, neprázdný název, platná čísla). Karty, které odkazují na skupinu, jež v novém ceníku není, se označí varováním; ceny se tiše nemění.
 
@@ -39,7 +37,8 @@ Uložení všech karet (a ceníku) do souboru tlačítkem „Záloha“; načten
   "exportovano": "2026-12-19T10:00:00.000Z",
   "karty": [ { "id": "...", "kod": "P-001", "nazev": "EUR 1200×800", "kat": "paleta",
                "rev": 1, "p": { "...rozměry a parametry...": 0 }, "verze": [], "updated": 0 } ],
-  "cenik": { "skupiny": [ ], "hrebik": 0.1, "frez": 10 }
+  "cenik": { "skupiny": [ ] },
+  "statistiky": { "od": "2026-12-22", "dny": {} }
 }
 ```
 

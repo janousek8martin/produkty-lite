@@ -8,9 +8,9 @@ Adresa: https://janousek8martin.github.io/produkty-lite/
 - **MacBook a iPhone si data nesdílí.** Zvol jedno hlavní zařízení, kde upravuješ. Do druhého je přeneseš přes **Záloha** a **Import**.
 
 ## 2. Ceny
-- Záložka **Ceník**: cena řeziva v Kč/m³ (bez DPH) po skupinách, cena hřebíku a frézování. Předvyplněné hodnoty jsou jen ukázka, přepiš je.
+- Záložka **Ceník**: cena řeziva v Kč/m³ (bez DPH) po skupinách, hřebíky a frézování jsou pevně v aplikaci. Předvyplněné hodnoty jsou jen ukázka, přepiš je.
 - Jinou cenu za m³ pro jeden výrobek nastavíš přímo na jeho kartě.
-- Tlačítkem **Ceny** nahoře ceny skryješ, když se na displej dívá zákazník.
+- Ceny vidíš po otevření karty, v seznamu nejsou.
 
 ## 3. Karty
 - **+ Nová karta** → kategorie → šablona nebo kopie existující karty → rozměry → **Uložit**.
@@ -18,7 +18,8 @@ Adresa: https://janousek8martin.github.io/produkty-lite/
 - Červená hláška znamená, že kartu nejde uložit, dokud chybu neopravíš.
 
 ## 4. Pro zákazníka
-- Na kartě **Tisk**: jen název, kód, datum, rozměr, 3D model a výkresy. Ceny tam nejsou.
+- Na kartě **Tisk pro odběratele**: název, kód, datum, pohled, výkresy a kusovník. Ceny tam nejsou.
+- **Výrobní plán → Tisk plánu**: zaškrtnutím **Titulní strana** přidáš list s údaji pro výrobu.
 - V seznamu **Export**: tabulka s kódem, názvem, kategorií a rozměrem.
 - Nosnost je jen orientační údaj pro nás. Zákazníkovi ji neslibuj.
 
@@ -32,7 +33,7 @@ Adresa: https://janousek8martin.github.io/produkty-lite/
 Když se objeví „Je k dispozici nová verze aplikace“, ulož rozdělanou kartu a klepni na **Obnovit**. Karty a ceny zůstanou.
 
 ## 7. Měření používání
-Po potvrzení tlačítkem **Rozumím** aplikace počítá, které obrazovky a tlačítka používáš a jak dlouho. Přehled a vypnutí najdeš dole v seznamu pod **Statistiky používání**. Ven se dostane jen tehdy, když soubor uložíš a pošleš.
+Aplikace zaznamenává, které obrazovky, tlačítka a karty používáš, jak dlouho a jak se mění ceny. Záznamy jsou jen v zařízení a v záloze. Vypnout to jde dole v seznamu pod **Měření používání**.
 
 ## Když něco nefunguje
 Pošli snímek obrazovky a napiš, co bylo před tím. Data nemaž.

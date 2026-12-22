@@ -53,7 +53,7 @@ function renderBoard(keepFocus){
     return;
   }
   const list=filtered(cards).sort((a,b)=>(a.kat||'paleta')===(b.kat||'paleta')?(a.nazev||'').localeCompare(b.nazev||'','cs',{numeric:true}):KAT.findIndex(k=>k.id===(a.kat||'paleta'))-KAT.findIndex(k=>k.id===(b.kat||'paleta')));
-  board.innerHTML=statBar()+instalaceBar()+zalohaBar()+staleBar()+filterBar(cards).replace('</div></div>',`</div><button class="seedbtn" onclick="doSeed()" title="Přidá chybějící základní palety a řezivo">+ Základní produkty</button><button class="seedbtn" onclick="exportProdukty()">Export</button></div>`)+(list.length?list.map(cardHtml).join(''):`<div class="empty">Nic neodpovídá filtru.</div>`);
+  board.innerHTML=statBar()+instalaceBar()+zalohaBar()+staleBar()+filterBar(cards).replace('</div></div>',`</div><button class="seedbtn" onclick="doSeed()" title="Přidá chybějící základní palety a řezivo">+ Základní produkty</button></div>`)+(list.length?list.map(cardHtml).join(''):`<div class="empty">Nic neodpovídá filtru.</div>`);
   board.insertAdjacentHTML('beforeend',statOdkaz());
   board.querySelectorAll('.card').forEach(el=>el.addEventListener('click',()=>location.hash='karta-'+el.dataset.id));
   bindFilters(board,renderBoard);
@@ -306,7 +306,7 @@ function renderHead(){
     acts=btn('Uložit','saveEdit()','primary')+btn('Zrušit','cancelEdit()')+(cur.nova?'':btn('Smazat kartu','delCard()','danger'));
   }else{
     const plan=isRez(cur.p)?'':btn('Výrobní plán',`location.hash='karta-${cur.id}-plan'`);
-    acts=btn('Upravit',`location.hash='karta-${cur.id}-edit'`,'primary')+plan+btn('Tisk','printCard()')+btn('Duplikovat','dupCard()');
+    acts=btn('Upravit',`location.hash='karta-${cur.id}-edit'`,'primary')+btn('Tisk pro odběratele','printCard()')+btn('Duplikovat','dupCard()')+plan;
   }
   detail.querySelector('#dhead').innerHTML=`<button onclick="${editing?'cancelEdit()':"location.hash='produkty'"}" title="Zpět">←</button>
     <div class="title"><b>${editing?(cur.nova?'Nová karta':'Úprava karty'):esc(cur.nazev||'Bez názvu')}</b><span class="code">${editing?esc(cur.nazev||''):esc(cur.kod||'')}</span></div>${acts}`;
@@ -334,6 +334,8 @@ async function saveEdit(){
     const ok=await dialog({title:zmena?`Uložit jako verzi ${(editBak.rev||1)+1}?`:'Uložit s upozorněním?',text,ok:zmena?`Uložit verzi ${(editBak.rev||1)+1}`:'Uložit'});
     if(!ok)return;
   }
+  {const b=cenaKc(cur), a=cur.nova?null:cenaKc(editBak);
+   if(b&&(!a||a.celkem!==b.celkem))statCena(`${cur.kod} ${cur.nazev}: cena kusu`,a&&a.celkem,b.celkem);}
   if(cur.nova){delete cur.nova}
   else if(zmena){
     cur.verze=(cur.verze||[]).concat([{rev:editBak.rev,nazev:editBak.nazev,kod:editBak.kod,popis:editBak.popis,poznamka:editBak.poznamka,p:editBak.p,od:editBak.updated,ulozeno:Date.now(),
@@ -402,16 +404,6 @@ function refresh(){
   detail.querySelector('#kus').innerHTML=tableKus(kus);
   detail.querySelector('#hreb').innerHTML=tableHreb(hr);
   nosRefresh();
-}
-function tableKus(kus){
-  return `<table><thead><tr><th>Díl</th><th class="n">D × Š × T (mm)</th><th class="n">ks</th></tr></thead><tbody>${
-    kus.map(r=>`<tr><td>${esc(r.dil)}${r.pozn?`<br><small style="color:var(--muted)">${esc(r.pozn)}</small>`:''}</td><td class="n">${fmt(r.d)} × ${fmt(r.s)} × ${fmt(r.t)}</td><td class="n">${r.ks}</td></tr>`).join('')
-  }</tbody><tfoot><tr><td>Celkem dílů</td><td></td><td class="n">${kus.reduce((a,r)=>a+r.ks,0)}</td></tr></tfoot></table>`;
-}
-function tableHreb(hr){
-  return `<table><thead><tr><th>Místo</th><th>Typ</th><th class="n">ks</th></tr></thead><tbody>${
-    hr.map(r=>`<tr><td>${esc(r.misto)}<br><small class="kr" style="color:var(--muted)">${r.kriz} ${r.misto.startsWith('Vrch')?'křížení':'kostek'}</small></td><td>${esc(r.typ||'—')}</td><td class="n">${r.ks}</td></tr>`).join('')
-  }</tbody><tfoot><tr><td>Celkem</td><td></td><td class="n">${hr.reduce((a,r)=>a+r.ks,0)}</td></tr></tfoot></table>`;
 }
 function draw3D(){
   const box=detail.querySelector('#v3dsvg');if(!box||!g3)return;
@@ -497,11 +489,11 @@ function navUpd(){
   const nav=document.getElementById('nav');
   const akt=(location.hash||'#').slice(1)==='cenik'?'cenik':'produkty';
   nav.innerHTML=`<a href="#produkty" class="nb ${akt==='produkty'?'on':''}"><span>Produkty</span></a><a href="#cenik" class="nb ${akt==='cenik'?'on':''}"><span>Ceník</span></a>`;
-  document.getElementById('btnNew').style.display=akt==='produkty'?'':'none';
-  document.getElementById('btnCeny').textContent='Ceny: '+(vidiCeny()?'zobrazené':'skryté');
+  ['btnNew','btnCsv'].forEach(id=>document.getElementById(id).style.display=akt==='produkty'?'':'none');
 }
 function route(){
   const m=location.hash.match(/karta-([a-z0-9]+)(-plan|-edit)?/);
+  if(m&&!m[2]){const k=cards.find(c=>c.id===m[1]);if(k)statZapis('karty',`${k.kod} ${k.nazev}`)}
   if(m&&m[2]==='-plan')openPlan(m[1]);else if(m)openDetail(m[1],m[2]==='-edit');else if(cur||!detail.hidden)closeDetail();else renderMain();
 }
 

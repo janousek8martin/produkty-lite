@@ -20,7 +20,8 @@ Co kostra zatím je jen z prototypu a čeká na další kroky:
 - Uložení: klíče `produkty-lite-*` v `localStorage`. Data z prototypu se nepřebírají automaticky, jdou přes import zálohy.
 
 ## Co dál
-1. Někdo s iPhonem nebo MacBookem projde `docs/zkouska-iphone.md` (asi 15 minut: plocha, letadlo, tisk, přípravek, aktualizace) a pošle výsledek. Potom krok 12: ověření 3D, přípravku a návodu na iPhonu.
+1. Vlastník rozhodne o návrhu z 22. 12. 2026: šifrování dat a ceníku, záložka Odběratelé, měsíční odesílání dat e-mailem, soukromý repozitář. Také doplnit skutečnou cenu hřebíku a frézování.
+2. Zkouška na iPhonu/MacBooku podle `docs/zkouska-iphone.md`, potom krok 12.
 
 ## Jak spustit testy
 Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „70 / 70 v pořádku“ (23 zlatých čísel + 41 testů pravidel + 6 kontrol aplikace na plochu, ty jen přes server).
@@ -28,6 +29,7 @@ Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „70
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 22. 12. 2026 | Úpravy podle vlastníka: jedna horní lišta, bez skrývání cen, pevná cena hřebíku a frézování, „Tisk pro odběratele“ s kusovníkem, titulní strana výrobního plánu, měření zapnuté od začátku (i karty a ceny, součást zálohy). Testy 70/70. |
 | 22. 12. 2026 | Návod pro zástupkyni `docs/navod.md`; upřesněno oznámení o měření (netýká se ukládání cen). |
 | 22. 12. 2026 | Opraven přesah tabulky ceníku na telefonu. |
 | 22. 12. 2026 | Zkouška v Safari prošla i na iPhonu v simulátoru (hotová WebDriverAgent); nalezen přesah tabulky ceníku na úzkém displeji. |

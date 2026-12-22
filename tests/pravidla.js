@@ -84,7 +84,7 @@ function spustitPravidla(Z, E) {
   });
   t('Soubor ceníku: ceník uvnitř zálohy se také načte', ok => {
     const r = E.cenikZData({ format: 'produkty-lite', verze: 1, karty: [], cenik: { skupiny: [{ id: 'a', n: 'A', kc: 1 }], hrebik: 0.2, frez: 5 } });
-    ok(r.ok && r.cenik.hrebik === 0.2, JSON.stringify(r));
+    ok(r.ok && r.cenik.skupiny.length === 1 && !('hrebik' in r.cenik), 'staré ceny hřebíku a frézování se mají ignorovat: ' + JSON.stringify(r));
   });
   t('Soubor ceníku: export a znovu načtení dá stejný ceník', ok => {
     const r = E.cenikZData(E.cenikSoubor());
@@ -97,7 +97,6 @@ function spustitPravidla(Z, E) {
     zly(d => { d.skupiny[0].kc = -5; }, 'záporná cena');
     zly(d => { d.skupiny[0].kc = '7000'; }, 'cena jako text');
     zly(d => { d.skupiny[0].n = ' '; }, 'prázdný název');
-    zly(d => { d.hrebik = -1; }, 'záporný hřebík');
     zly(d => { d.verze = 2; }, 'novější verze');
     ok(!E.cenikZData({ ahoj: 1 }).ok, 'cizí soubor mělo být odmítnuto');
     ok(!E.cenikZData(null).ok, 'prázdný obsah mělo být odmítnuto');
@@ -272,21 +271,21 @@ function spustitPravidla(Z, E) {
     ok(E.nosVypocet(k.p) === null, 'chybí rozměr');
   });
   /* ---------- krok 10: výstup pro zákazníka (jen model, rozměry, výkresy) ---------- */
-  const ZAKAZANE = [/Kč/, /Kusovník/i, /Hřebík/i, /Nosnost/i, /\bkg\b/, /Poznámka/i, /výrob/i, /Jakost/i, /m³/, /Cena/i, /verze/i, /Svlak.*ks/i];
+  const ZAKAZANE = [/Kč/, /Hřebík/i, /Nosnost/i, /\bkg\b/, /Poznámka/i, /výrob/i, /Jakost/i, /m³/, /Cena/i, /verze/i];
   const nic = (html, kdo, ok) => ZAKAZANE.forEach(r => ok(!r.test(html.replace(/<svg[\s\S]*?<\/svg>/g, m => m.replace(/<text[\s\S]*?<\/text>/g, ''))), `${kdo}: ve výstupu pro zákazníka je zakázaný údaj ${r}`));
-  t('Zákaznický tisk: u všech 23 karet je rozměr, model a výkres a žádný interní údaj', ok => {
+  t('Tisk pro odběratele: u všech 23 karet je pohled, výkres a kusovník a žádný interní údaj', ok => {
     Z.karty.forEach(k => {
       const c = { id: 'x', nazev: k.nazev, kod: 'P-1', kat: k.kat, popis: 'INTERNÍ POPIS', poznamka: 'INTERNÍ POZNÁMKA PRO VÝROBU', rev: 4,
         p: Object.assign(JSON.parse(JSON.stringify(k.p)), { nos: { kg: 1500, uloz: 'zem' }, cenaM3: 9999 }) };
       const h = E.zakaznickyTisk(c);
-      ok(h && /Model/.test(h) && /<svg/.test(h) && /<b>(Rozměr|Průřez):<\/b>/.test(h), `${k.nazev}: chybí model, rozměr nebo výkres`);
+      ok(h && /Výchozí pohled/.test(h) && /<svg/.test(h) && /Kusovník/.test(h), `${k.nazev}: chybí pohled, výkres nebo kusovník`);
       ok(!/INTERNÍ/.test(h) && !/1500|9999/.test(h.replace(/<svg[\s\S]*?<\/svg>/g, '')), `${k.nazev}: prosákl popis, poznámka, nosnost nebo cena`);
       nic(h, k.nazev, ok);
     });
   });
-  t('Zákaznický tisk: EUR paleta ukáže rozměr 1200 × 800 × 144 mm; neúplná karta se netiskne', ok => {
+  t('Tisk pro odběratele: EUR paleta má v kusovníku desky 1200 × 140 × 22; neúplná karta se netiskne', ok => {
     const h = E.zakaznickyTisk(karta('EUR 1200×800'));
-    ok(/1200 × 800 × 144 mm/.test(h), 'rozměr: ' + h.slice(0, 300));
+    ok(/1200 × 140 × 22/.test(h), 'kusovník: ' + h.slice(0, 300));
     ok(E.zakaznickyTisk(karta('EUR 1200×800', { L: 0 })) === null, 'neúplná karta');
   });
   t('CSV: jen kód, název, kategorie a rozměr; žádné ceny, objem, jakost ani skupina', ok => {
@@ -299,7 +298,10 @@ function spustitPravidla(Z, E) {
   });
   t('Statistiky: součet po dnech, počty a sekundy', ok => {
     const d = E.statPrazdne();
-    ok(d.souhlas === null, 'bez potvrzení se nesmí měřit');
+    E.statPridej(d, '2026-12-02', 'karty', 'P-001 EUR');
+    E.statPridej(d, '2026-12-02', 'ceny', { co: 'Ceník: Fošny', z: 8000, na: 8500 });
+    const c = E.statSoucet(d);
+    ok(c.karty['P-001 EUR'] === 1 && c.ceny.length === 1 && c.ceny[0].na === 8500, 'karty a ceny: ' + JSON.stringify(c));
     E.statPridej(d, '2026-12-01', 'obrazovky', 'ceník', 1, 0);
     E.statPridej(d, '2026-12-01', 'obrazovky', 'ceník', 0, 5);
     E.statPridej(d, '2026-12-02', 'obrazovky', 'ceník', 1, 10);
