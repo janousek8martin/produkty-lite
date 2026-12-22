@@ -1,10 +1,12 @@
 """Zkouška v Safari (macOS a simulátor iPhonu). Spouští .github/workflows/safari.yml.
-Bez závislostí: mluví se safaridriverem přímo přes protokol WebDriver."""
+macOS ovládá safaridriver, iPhone v simulátoru ovládá Appium.
+S oběma se mluví přímo přes protokol WebDriver, bez knihoven."""
 import base64, json, os, subprocess, sys, time, traceback, urllib.request, urllib.error
 
 APP = os.environ.get("APP_URL", "https://janousek8martin.github.io/produkty-lite/")
 TESTY = "http://localhost:8000/tests/index.html"
 DRIVER = "http://localhost:4444"
+APPIUM = "http://localhost:4723"
 VYSTUP = "vysledky"
 os.makedirs(VYSTUP, exist_ok=True)
 zprava = []
@@ -16,8 +18,8 @@ def log(*a):
     zprava.append(text)
 
 
-def volej(metoda, cesta, data=None, timeout=240):
-    req = urllib.request.Request(DRIVER + cesta, method=metoda,
+def volej(metoda, cesta, data=None, timeout=240, server=DRIVER):
+    req = urllib.request.Request(server + cesta, method=metoda,
                                  data=None if data is None else json.dumps(data).encode(),
                                  headers={"Content-Type": "application/json"})
     try:
@@ -28,23 +30,27 @@ def volej(metoda, cesta, data=None, timeout=240):
 
 
 class Safari:
-    def __init__(self, caps):
-        v = volej("POST", "/session", {"capabilities": {"alwaysMatch": caps}})
+    def __init__(self, caps, server=DRIVER, udid=None):
+        self.server, self.udid = server, udid
+        v = volej("POST", "/session", {"capabilities": {"alwaysMatch": caps}}, timeout=900, server=server)
         self.s = "/session/" + v["sessionId"]
         self.info = v["capabilities"]
-        volej("POST", self.s + "/timeouts", {"script": 60000, "pageLoad": 120000})
+        self.volej("POST", "/timeouts", {"script": 60000, "pageLoad": 120000})
+
+    def volej(self, metoda, cesta, data=None):
+        return volej(metoda, self.s + cesta, data, server=self.server)
 
     def jdi(self, url):
-        volej("POST", self.s + "/url", {"url": url})
+        self.volej("POST", "/url", {"url": url})
 
     def js(self, kod):
-        return volej("POST", self.s + "/execute/sync", {"script": kod, "args": []})
+        return self.volej("POST", "/execute/sync", {"script": kod, "args": []})
 
     def js_async(self, kod):
         """kod je tělo async funkce; vrácená hodnota je výsledek."""
         skript = ("const hotovo=arguments[arguments.length-1];(async()=>{" + kod +
                   "})().then(hotovo,e=>hotovo({chyba:String(e)}))")
-        return volej("POST", self.s + "/execute/async", {"script": skript, "args": []})
+        return self.volej("POST", "/execute/async", {"script": skript, "args": []})
 
     def cekej(self, vyraz, sekund=60):
         konec = time.time() + sekund
@@ -55,14 +61,18 @@ class Safari:
         return False
 
     def snimek(self, jmeno):
-        with open(f"{VYSTUP}/{jmeno}.png", "wb") as f:
-            f.write(base64.b64decode(volej("GET", self.s + "/screenshot")))
+        soubor = f"{VYSTUP}/{jmeno}.png"
+        if self.udid:  # celý displej telefonu včetně lišt Safari
+            subprocess.run(["xcrun", "simctl", "io", self.udid, "screenshot", soubor], check=True, timeout=120)
+        else:
+            with open(soubor, "wb") as f:
+                f.write(base64.b64decode(self.volej("GET", "/screenshot")))
 
     def konec(self):
-        volej("DELETE", self.s)
+        self.volej("DELETE", "")
 
 
-def zkousky(b, kde):
+def zkousky
     """Vrátí seznam nesplněných bodů."""
     chyby = []
 
@@ -163,7 +173,7 @@ def main():
     try:
         try:
             b = Safari({"browserName": "safari"})
-            volej("POST", b.s + "/window/rect", {"x": 0, "y": 0, "width": 1280, "height": 900})
+            b.volej("POST", "/window/rect", {"x": 0, "y": 0, "width": 1280, "height": 900})
             selhani += zkousky(b, "macos")
             b.konec()
         except Exception as e:
@@ -171,20 +181,37 @@ def main():
             traceback.print_exc()
             selhani.append("macos")
 
+        appium = None
         try:
             dev = simulator()
+            appium = subprocess.Popen(["appium", "-p", "4723", "--log-level", "info",
+                                       "--log", f"{VYSTUP}/appium.log"], stdout=subprocess.DEVNULL)
+            for _ in range(60):
+                try:
+                    volej("GET", "/status", timeout=5, server=APPIUM)
+                    break
+                except Exception:
+                    time.sleep(2)
             try:
-                b = Safari({"browserName": "safari", "platformName": "ios", "safari:useSimulator": True,
-                            "safari:deviceUDID": dev["udid"]})
+                b = Safari({"platformName": "iOS", "browserName": "Safari",
+                            "appium:automationName": "XCUITest", "appium:udid": dev["udid"],
+                            "appium:wdaLaunchTimeout": 600000, "appium:wdaConnectionTimeout": 600000,
+                            "appium:webviewConnectTimeout": 60000, "appium:newCommandTimeout": 600},
+                           server=APPIUM, udid=dev["udid"])
                 selhani += zkousky(b, "iphone")
                 b.konec()
             except Exception as e:
-                log("[iphone] ovládání přes safaridriver nevyšlo:", str(e)[:400])
+                log("[iphone] ovládání přes Appium nevyšlo:", str(e)[:400])
+                traceback.print_exc()
+                selhani.append("iphone (ovládání)")
                 jen_snimky(dev)
         except Exception as e:
             log("[iphone] CHYBA:", e)
             traceback.print_exc()
             selhani.append("iphone")
+        finally:
+            if appium:
+                appium.terminate()
     finally:
         driver.terminate()
         server.terminate()
