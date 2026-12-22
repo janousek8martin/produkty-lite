@@ -247,6 +247,8 @@ header.top{flex-wrap:wrap}
 .zm.nova{border-color:#6B4E8C;box-shadow:inset 3px 0 0 #6B4E8C}
 table.perm{width:100%;border-collapse:collapse}table.perm th,table.perm td{padding:6px 8px;border-bottom:1px solid var(--line);font-size:13.5px}table.perm th{font-weight:600;color:var(--muted);vertical-align:bottom}
 table.perm .c{text-align:center}table.perm input[type=checkbox]{width:18px;height:18px}table.perm td input:not([type]){width:100%;min-width:110px}
+/* ceník na telefonu: tabulka se musí vejít na šířku (jinak tlačítko „Smazat“ přečnívá z panelu) */
+@media (max-width:560px){table.cent th,table.cent td{padding:6px 3px}table.cent td input:not([type]){min-width:0}table.cent input[type=number]{width:76px!important}table.cent button{padding:6px 8px;font-size:12.5px}}
 
 .dlsum{text-align:right;margin-top:8px;font-size:15px}
 
