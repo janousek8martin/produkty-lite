@@ -4,10 +4,11 @@
 <link rel="stylesheet" href="css/styl.css">
 <style>main{max-width:520px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}</style></head>
 <body><main>
-<form class="panel fg" id="fNovy" style="grid-template-columns:1fr"><h3>1. Nový klíč a nastavení</h3>
+<form class="panel fg" id="fNovy" style="grid-template-columns:1fr"><h3>1. Klíč a nastavení</h3>
   <label>Adresa Google skriptu<input id="nUrl" required placeholder="https://script.google.com/macros/s/…/exec"></label>
+  <label>Už máš klíč? Vyber ho (nový se nevytvoří)<input type="file" id="nKlic" accept=".json"></label>
   <label>Heslo ke klíči (aspoň 8 znaků)<input type="password" id="nH" required minlength="8"></label>
-  <label>Heslo znovu<input type="password" id="nH2" required></label>
+  <label>Heslo znovu (jen u nového klíče)<input type="password" id="nH2"></label>
   <button class="primary">Vytvořit</button></form>
 <form class="panel fg" id="fOtevri" style="grid-template-columns:1fr"><h3>2. Otevřít zašifrovaná data</h3>
   <label>Soubor s klíčem<input type="file" id="oKlic" required accept=".json"></label>
@@ -23,12 +24,15 @@ function stahni(jmeno,o){const a=document.createElement('a');a.href=URL.createOb
 q('fNovy').onsubmit=async e=>{e.preventDefault();
   const url=q('nUrl').value.trim(), h=q('nH').value.trim();
   if(!url.startsWith('https://script.google.com/'))return hlas('Adresa musí začínat https://script.google.com/');
-  if(h.length<8||h!==q('nH2').value.trim())return hlas('Heslo je krátké nebo se neshoduje.');
+  const soubor=q('nKlic').files[0];
+  if(!soubor&&(h.length<8||h!==q('nH2').value.trim()))return hlas('Heslo je krátké nebo se neshoduje.');
   hlas('Vytvářím…');
-  const k=await noveKlice(h);
-  stahni('klic-spravce.json',k);
+  let k;
+  if(soubor){
+    try{k=JSON.parse(await soubor.text());await nactiSoukromy(k,h)}catch(x){return hlas('Klíč nebo heslo nesedí.')}
+  }else{k=await noveKlice(h);stahni('klic-spravce.json',k)}
   stahni('nastaveni-odesilani.json',await zasifruj({format:'produkty-lite-sprava',verze:1,sprava:{url,klic:k.verejny}},{heslo:h,obsah:'sprava'}));
-  hlas('Staženo. klic-spravce.json si schovej, nikomu ho neposílej. nastaveni-odesilani.json načti v aplikaci tlačítkem Import.');
+  hlas(soubor?'Staženo nastaveni-odesilani.json. Načti ho v aplikaci tlačítkem Import.':'Staženo. klic-spravce.json si schovej, nikomu ho neposílej. nastaveni-odesilani.json načti v aplikaci tlačítkem Import.');
 };
 q('fOtevri').onsubmit=async e=>{e.preventDefault();
   try{

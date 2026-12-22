@@ -26,3 +26,6 @@ Na zamykací obrazovce **Zapomenuté heslo** → vybereš `klic-spravce.json`, z
 - Aplikace nepozná, jestli e-mail opravdu došel. Když v novém měsíci nepřijde, zkontroluj skript.
 - Když se aplikace v měsíci neotevře s internetem, data přijdou až při dalším otevření.
 - Adresa skriptu není v repozitáři; v zařízení je uložená zašifrovaně. Kdo by ji získal, může ti posílat smetí (nejvýše 5 e-mailů denně), data přečíst nemůže.
+
+## Po úpravách aplikace
+Klíč, hesla i nastavení zůstávají. Znovu se nic nedělá. Když se změní Google skript: **Implementovat → Spravovat implementace → upravit → Nová verze** (adresa zůstane). Když se přece změní adresa, na stránce správce vyber stávající klíč a vytvoř jen nové nastavení.
