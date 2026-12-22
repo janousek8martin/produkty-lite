@@ -128,7 +128,8 @@ def zkousky(b, kde):
     b.js("localStorage.removeItem('zkouska')")
 
     b.js("document.querySelector('article').click()")
-    over("otevření karty", b.cekej("location.hash.startsWith('#karta-') && document.querySelector('.v3dwrap svg')"))
+    over("otevření karty", b.cekej("location.hash.startsWith('#karta-') && document.querySelector('.v3dwrap svg')"),
+         str(b.js("return location.hash+' 3D obaly: '+document.querySelectorAll('.v3dwrap').length+', svg: '+document.querySelectorAll('.v3dwrap svg').length")))
     time.sleep(2)
     b.snimek(kde + "-2-karta")
     over("karta se nerozjíždí do šířky",
