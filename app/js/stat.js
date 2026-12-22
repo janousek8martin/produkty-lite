@@ -82,7 +82,7 @@ function statSouhlas(ano){
 }
 function statBar(){
   if(statNacti().souhlas!==null)return '';
-  return `<div class="stalebar"><span><b>Měření používání:</b> aplikace počítá, které obrazovky a tlačítka se používají a jak dlouho, aby šla zlepšovat. Ukládá se to jen v tomto zařízení; neukládá se psaný text, názvy karet ani ceny.</span>
+  return `<div class="stalebar"><span><b>Měření používání:</b> aplikace počítá, které obrazovky a tlačítka se používají a jak dlouho, aby šla zlepšovat. Ukládá se to jen v tomto zařízení. Do statistik nejde psaný text, názvy karet ani ceny; karty a ceník se ukládají jako vždy.</span>
     <button onclick="statSouhlas(true);renderMain()">Rozumím</button><button onclick="statOkno()">Podrobnosti</button></div>`;
 }
 const statOdkaz=()=>`<div style="grid-column:1/-1;text-align:center"><button class="ghost" onclick="statOkno()">Statistiky používání</button></div>`;

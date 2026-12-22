@@ -28,6 +28,7 @@ Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „70
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 22. 12. 2026 | Návod pro zástupkyni `docs/navod.md`; upřesněno oznámení o měření (netýká se ukládání cen). |
 | 22. 12. 2026 | Opraven přesah tabulky ceníku na telefonu. |
 | 22. 12. 2026 | Zkouška v Safari prošla i na iPhonu v simulátoru (hotová WebDriverAgent); nalezen přesah tabulky ceníku na úzkém displeji. |
 | 22. 12. 2026 | Měření používání (jen v zařízení, po potvrzení oznámení, export do souboru), `docs/mereni.md`, testy 70/70. Před nasazením doplnit správce údajů v textu pro zaměstnance a nechat ověřit právně. |
