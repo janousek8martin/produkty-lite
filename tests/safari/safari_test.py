@@ -72,7 +72,7 @@ class Safari:
         self.volej("DELETE", "")
 
 
-def zkousky
+def zkousky(b, kde):
     """Vrátí seznam nesplněných bodů."""
     chyby = []
 
