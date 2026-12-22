@@ -1,0 +1,26 @@
+# Zkouška nasazené aplikace v Safari (macOS a simulátor iPhonu). Spouští se jen ručně.
+name: Zkouška v Safari
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Povolit ovládání Safari
+        run: sudo safaridriver --enable
+      - name: Zkouška
+        run: python3 tests/safari/safari_test.py
+      - name: Uložit zprávu a snímky
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: safari-vysledky
+          path: vysledky
+          retention-days: 14
