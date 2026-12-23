@@ -1,7 +1,7 @@
 """Zkouška v Safari (macOS a simulátor iPhonu). Spouští .github/workflows/safari.yml.
 macOS ovládá safaridriver, iPhone v simulátoru ovládá Appium.
 S oběma se mluví přímo přes protokol WebDriver, bez knihoven."""
-import base64, json, os, subprocess, sys, time, traceback, urllib.request, urllib.error
+import base64, json, os, subprocess, sys, time, traceback, urllib.request, urllib.error, http.client
 
 APP = os.environ.get("APP_URL", "https://janousek8martin.github.io/produkty-lite/")
 TESTY = "http://localhost:8000/tests/index.html"
@@ -76,7 +76,8 @@ def odemkni(b):
     """Zamykací obrazovka: poprvé nastaví zkušební heslo, potom ho jen zadá."""
     if b.cekej("document.querySelector('.zamek #zHeslo') || document.querySelectorAll('article').length>0", 60) \
             and b.js("return !!document.querySelector('.zamek')"):
-        b.js("for(const i of document.querySelectorAll('.zamek input[type=password]')) i.value='zkusebni-heslo';"
+        # pole přepnuté na text, aby iPhone nenabízel uložení hesla (nabídka překryje stránku)
+        b.js("for(const i of document.querySelectorAll('.zamek input[type=password]')){i.type='text';i.value='zkusebni-heslo'};"
              "document.getElementById('zOk').click()")
 
 
@@ -212,9 +213,19 @@ def main():
                 if wda:
                     caps.update({"appium:usePreinstalledWDA": True, "appium:prebuiltWDAPath": wda})
                 log("[iphone] pomocná aplikace:", "hotová" if wda else "sestaví se")
-                b = Safari(caps, server=APPIUM, udid=dev["udid"])
-                selhani += zkousky(b, "iphone")
-                b.konec()
+                # spojení se simulátorem občas spadne; není to chyba aplikace, tak se zkusí znovu
+                for pokus in range(1, 4):
+                    try:
+                        b = Safari(caps, server=APPIUM, udid=dev["udid"])
+                        nesplnene = zkousky(b, "iphone")
+                        b.konec()
+                        break
+                    except (OSError, http.client.HTTPException) as e:
+                        log(f"[iphone] pokus {pokus}: spojení spadlo ({e})")
+                        if pokus == 3:
+                            raise
+                        time.sleep(30)
+                selhani += nesplnene
             except Exception as e:
                 log("[iphone] ovládání přes Appium nevyšlo:", str(e)[:400])
                 traceback.print_exc()
