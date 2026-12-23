@@ -20,7 +20,7 @@ Při prvním otevření si nastavíš heslo (aspoň 8 znaků). Aplikace se na n�
 - Úprava: otevři kartu → **Upravit** → **Uložit**. Vznikne nová verze.
 - Červená hláška znamená, že kartu nejde uložit, dokud chybu neopravíš.
 
-- Záložka **Odběratelé**: kdo co bere a za kolik. Do tisku ani CSV se to nedostane.
+- Záložka **Odběratelé**: vyber jméno v seznamu (nebo **+ Nový**) a vpravo doplň, co bere a za kolik. Zobrazí se vždy jen jeden odběratel. Do tisku ani CSV se to nedostane.
 
 ## 4. Pro zákazníka
 - Na kartě **Tisk pro odběratele**: název, kód, datum, pohled, výkresy a kusovník. Ceny tam nejsou.

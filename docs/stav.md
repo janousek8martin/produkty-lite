@@ -29,6 +29,7 @@ Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „74
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 23. 12. 2026 | Stránka Odběratelé přepracovaná (seznam a detail, netiskne se, nejde kopírovat), zvýraznění odběratelů na kartě, hláška o nové verzi nahoře, tisk bez tlusté čáry, v seznamu bez počtu noh. Testy 74/74. |
 | 22. 12. 2026 | Heslo a šifrování v zařízení, zašifrovaná záloha a ceník, záložka Odběratelé, měsíční odesílání přes Google skript (`nastroje/`), stránka správce `spravce.html`. Testy 74/74. |
 | 22. 12. 2026 | Úpravy podle vlastníka: jedna horní lišta, bez skrývání cen, pevná cena hřebíku a frézování, „Tisk pro odběratele“ s kusovníkem, titulní strana výrobního plánu, měření zapnuté od začátku (i karty a ceny, součást zálohy). Testy 70/70. |
 | 22. 12. 2026 | Návod pro zástupkyni `docs/navod.md`; upřesněno oznámení o měření (netýká se ukládání cen). |

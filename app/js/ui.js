@@ -66,7 +66,7 @@ function cardHtml(c){
     <div class="thumb">${thumb(c.p,260,118)}</div>
     <div class="body">
       <div class="t"><span>${esc(c.nazev||'Bez názvu')}</span><span class="code">${esc(c.kod||'')}</span></div>
-      <div class="m">${esc(katName(c.kat||'paleta'))} · ${g?(g.rez?`${fmt(g.H)} × ${fmt(g.W)} × ${fmt(g.L)} mm`:`${fmt(g.L)} × ${fmt(g.W)} × ${fmt(g.H)} mm · ${g.n} nohy`):'—'}</div>
+      <div class="m">${esc(katName(c.kat||'paleta'))} · ${g?(g.rez?`${fmt(g.H)} × ${fmt(g.W)} × ${fmt(g.L)} mm`:`${fmt(g.L)} × ${fmt(g.W)} × ${fmt(g.H)} mm`):'—'}</div>
     </div></article>`;
 }
 
@@ -238,6 +238,7 @@ function openView(){
   detail.innerHTML=`
   <div class="dhead" id="dhead"></div>
   <div class="vwrap">
+    ${odbKartaHtml(cur)}
     <div class="vtop">
       <section class="panel vinfo"><h4 class="eyeb">Produkt</h4>
         ${row('Název',esc(cur.nazev||'Bez názvu'))}${row('Kód',esc(cur.kod||''))}${row('Kategorie',esc(katName(cur.kat||'paleta')))}
@@ -253,7 +254,6 @@ function openView(){
       <div class="tables"><div class="panel"><h3>Kusovník – 1 paleta</h3>${tableKus(kusovnik(e,g))}</div><div class="panel"><h3>Hřebíky – 1 paleta (odhad)</h3>${tableHreb(hrebiky(e,g))}</div></div>`):''}
     ${nosView(cur)}
     ${cenaHtml(cur)}
-    ${odbKartaHtml(cur)}
     ${verzeHtml()}
   </div>`;
   setup3D();renderHead();setTimeout(draw3D,0);
