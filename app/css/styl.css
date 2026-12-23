@@ -316,3 +316,5 @@ table.perm .c{text-align:center}table.perm input[type=checkbox]{width:18px;heigh
 .odbkarta li{display:flex;gap:10px;align-items:baseline;background:#fff;border-radius:8px;padding:6px 12px}
 .odbkarta a{color:var(--ink);font-weight:700}
 @media print{.zamek{display:none}}
+/* iPhone při klepnutí do pole s písmem menším než 16 px přiblíží stránku a nechá ji tak */
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
