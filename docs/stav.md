@@ -29,6 +29,7 @@ Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „74
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 24. 12. 2026 | Přidán `AGENTS.md`: předávání práce mezi různými AI a počítači (Claude Code). Aplikace beze změny, testy 74/74 na dalším počítači s Windows. |
 | 23. 12. 2026 | Zkouška v Safari (macOS a simulátor iPhonu) prošla celá; opraveno přiblížení stránky na iPhonu po zadání hesla. |
 | 23. 12. 2026 | Stránka Odběratelé přepracovaná (seznam a detail, netiskne se, nejde kopírovat), zvýraznění odběratelů na kartě, hláška o nové verzi nahoře, tisk bez tlusté čáry, v seznamu bez počtu noh. Testy 74/74. |
 | 22. 12. 2026 | Heslo a šifrování v zařízení, zašifrovaná záloha a ceník, záložka Odběratelé, měsíční odesílání přes Google skript (`nastroje/`), stránka správce `spravce.html`. Testy 74/74. |
