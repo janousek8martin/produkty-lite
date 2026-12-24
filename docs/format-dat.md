@@ -37,8 +37,7 @@ Uložení všech karet (a ceníku) do souboru tlačítkem „Záloha“; načten
   "exportovano": "2026-12-19T10:00:00.000Z",
   "karty": [ { "id": "...", "kod": "P-001", "nazev": "EUR 1200×800", "kat": "paleta",
                "rev": 1, "p": { "...rozměry a parametry...": 0 }, "verze": [], "updated": 0 } ],
-  "cenik": { "skupiny": [ ] },
-  "statistiky": { "od": "2026-12-22", "dny": {} }
+  "cenik": { "skupiny": [ ] }
 }
 ```
 
@@ -49,7 +48,7 @@ Uložení všech karet (a ceníku) do souboru tlačítkem „Záloha“; načten
 - Import přijme i soubor z prototypu (verze 3): vezme z něj jen `karty` a `cenik`.
 
 ## 3. Šifrování (od 22. 12. 2026)
-Záloha, ceník i měsíční data se ukládají do obálky `produkty-lite-sifra` verze 1: `{"format","verze","obsah","heslo"?:{"salt","iter","iv","data"},"spravce"?,"iv","data"}`. Obsah šifruje náhodný klíč (AES-GCM 256); ten je zabalený heslem (PBKDF2-SHA-256, 600 000 kol) a/nebo veřejným klíčem správce (RSA-OAEP 3072). Uvnitř jsou formáty z bodů 1 a 2, navíc volitelně `odberatele` a `sprava` (adresa a veřejný klíč). Ceník jde načíst jen zašifrovaný; starší nezašifrované zálohy se načtou. V zařízení je vše citlivé v jednom zašifrovaném klíči `produkty-lite-trezor`.
+Záloha i ceník se ukládají do obálky `produkty-lite-sifra` verze 1: `{"format","verze","obsah","heslo":{"salt","iter","iv","data"},"iv","data"}`. Obsah šifruje náhodný klíč (AES-GCM 256); ten je zabalený heslem (PBKDF2-SHA-256, 600 000 kol). Uvnitř jsou formáty z bodů 1 a 2, navíc volitelně `odberatele`. Ceník jde načíst jen zašifrovaný; starší nezašifrované zálohy se načtou. V zařízení je vše citlivé v jednom zašifrovaném klíči `produkty-lite-trezor`.
 
 ## Chování importu a zálohy
 - **Kontrola:** karta bez `id` nebo bez objektu `p` se přeskočí a započítá do hlášky. Soubor, který není ani záloha, ani ceník, se odmítne a data zůstanou beze změny. Záloha s vyšší `verze` než aplikace zná se odmítne.

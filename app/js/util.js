@@ -7,3 +7,4 @@ function oznacChybuUlozeni(){ulozeniChyba=true;if(typeof hlasChybuUlozeni==='fun
 const svJ=(k,v)=>{try{zapS(k,JSON.stringify(v));return true}catch(e){oznacChybuUlozeni();return false}};
 const n2=(v,d=2)=>(+v).toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});
 const numCz=s=>{s=String(s??'').trim().replace(/\s/g,'').replace(',','.');const v=parseFloat(s);return isFinite(v)?v:NaN};
+const denKlic=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");

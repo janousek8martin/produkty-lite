@@ -296,36 +296,6 @@ function spustitPravidla(Z, E) {
     ok(radky[1].endsWith('"1200×800×144"'), 'řádek EUR: ' + radky[1]);
     ok(!/Kč|m³|Jakost|Skupina|Cena/i.test(csv), 'v CSV je cena nebo interní sloupec');
   });
-  t('Statistiky: součet po dnech, počty a sekundy', ok => {
-    const d = E.statPrazdne();
-    E.statPridej(d, '2026-12-02', 'karty', 'P-001 EUR');
-    E.statPridej(d, '2026-12-02', 'ceny', { co: 'Ceník: Fošny', z: 8000, na: 8500 });
-    const c = E.statSoucet(d);
-    ok(c.karty['P-001 EUR'] === 1 && c.ceny.length === 1 && c.ceny[0].na === 8500, 'karty a ceny: ' + JSON.stringify(c));
-    E.statPridej(d, '2026-12-01', 'obrazovky', 'ceník', 1, 0);
-    E.statPridej(d, '2026-12-01', 'obrazovky', 'ceník', 0, 5);
-    E.statPridej(d, '2026-12-02', 'obrazovky', 'ceník', 1, 10);
-    E.statPridej(d, '2026-12-02', 'akce', 'Tisk');
-    const s = E.statSoucet(d);
-    ok(s.dni === 2 && s.obrazovky['ceník'].n === 2 && s.obrazovky['ceník'].s === 15, JSON.stringify(s.obrazovky));
-    ok(s.akce.Tisk === 1 && d.od === '2026-12-01', 'akce/od');
-  });
-  t('Statistiky: drží se nejvýše 180 dní', ok => {
-    const d = E.statPrazdne();
-    for (let i = 0; i < 200; i++) E.statPridej(d, new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), 'akce', 'Tisk');
-    const dny = Object.keys(d.dny).sort();
-    ok(dny.length === 180 && dny[0] === '2026-01-21', dny.length + ' ' + dny[0]);
-  });
-  t('Statistiky: z hlášek mizí čísla a názvy v uvozovkách', ok => {
-    const a = E.statAnon('Délka 12 000 mm je mimo rozsah, karta „Novák 1200×800“.');
-    ok(!/\d|Novák/.test(a), a);
-  });
-  t('Statistiky: neznámé tlačítko se nezaznamená (text karty se neuloží)', ok => {
-    const e = document.createElement('div');
-    e.innerHTML = '<button id="a">Novák s.r.o.</button><button id="b">Tisk</button><article class="card"><b>Novák</b></article>';
-    ok(E.statAkceZ(e.querySelector('#a')) === null, 'cizí text');
-    ok(E.statAkceZ(e.querySelector('#b')) === 'Tisk', 'Tisk');
-    ok(E.statAkceZ(e.querySelector('article b')) === 'Otevření karty', 'karta');
-  });
+
   return res;
 }

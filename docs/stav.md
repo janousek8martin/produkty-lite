@@ -20,16 +20,17 @@ Co kostra zatím je jen z prototypu a čeká na další kroky:
 - Uložení: klíče `produkty-lite-*` v `localStorage`. Data z prototypu se nepřebírají automaticky, jdou přes import zálohy.
 
 ## Co dál
-1. Vlastník nastaví odesílání podle `docs/odesilani.md` (Google skript, klíč, ceník s heslem). Doplní skutečné ceny; cena hřebíku a frézování je v `app/js/cenik.js` (0,10 a 10 Kč, ukázkové).
+1. Vlastník doplní skutečné ceny a pošle zástupkyni ceník s heslem (záložka Ceník). Cena hřebíku a frézování je v `app/js/cenik.js` (0,10 a 10 Kč, ukázkové).
 2. Zkouška na iPhonu/MacBooku podle `docs/zkouska-iphone.md`, potom krok 12.
 
 ## Jak spustit testy
-Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „74 / 74 v pořádku“ (23 zlatých čísel + 41 testů pravidel + 4 testy šifrování a odběratelů + 6 kontrol aplikace na plochu, ty jen přes server).
+Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „68 / 68 v pořádku“ (23 zlatých čísel + 37 testů pravidel + 2 testy šifrování a odběratelů + 6 kontrol aplikace na plochu, ty jen přes server).
 
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
 | 24. 12. 2026 | Přidán `AGENTS.md`: předávání práce mezi různými AI a počítači (Claude Code). Aplikace beze změny, testy 74/74 na dalším počítači s Windows. |
+| 24. 12. 2026 | Na přání vlastníka odstraněno měření používání, měsíční odesílání, Google skript a stránka správce (tím i obnova zapomenutého hesla). Odběratelé: nejvýš 10 jmen najednou, zakázané kopírování. |
 | 23. 12. 2026 | Zkouška v Safari (macOS a simulátor iPhonu) prošla celá; opraveno přiblížení stránky na iPhonu po zadání hesla. |
 | 23. 12. 2026 | Stránka Odběratelé přepracovaná (seznam a detail, netiskne se, nejde kopírovat), zvýraznění odběratelů na kartě, hláška o nové verzi nahoře, tisk bez tlusté čáry, v seznamu bez počtu noh. Testy 74/74. |
 | 22. 12. 2026 | Heslo a šifrování v zařízení, zašifrovaná záloha a ceník, záložka Odběratelé, měsíční odesílání přes Google skript (`nastroje/`), stránka správce `spravce.html`. Testy 74/74. |

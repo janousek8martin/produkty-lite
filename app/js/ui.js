@@ -54,7 +54,6 @@ function renderBoard(keepFocus){
   }
   const list=filtered(cards).sort((a,b)=>(a.kat||'paleta')===(b.kat||'paleta')?(a.nazev||'').localeCompare(b.nazev||'','cs',{numeric:true}):KAT.findIndex(k=>k.id===(a.kat||'paleta'))-KAT.findIndex(k=>k.id===(b.kat||'paleta')));
   board.innerHTML=instalaceBar()+zalohaBar()+staleBar()+filterBar(cards).replace('</div></div>',`</div><button class="seedbtn" onclick="doSeed()" title="Přidá chybějící základní palety a řezivo">+ Základní produkty</button></div>`)+(list.length?list.map(cardHtml).join(''):`<div class="empty">Nic neodpovídá filtru.</div>`);
-  board.insertAdjacentHTML('beforeend',statOdkaz());
   board.querySelectorAll('.card').forEach(el=>el.addEventListener('click',()=>location.hash='karta-'+el.dataset.id));
   bindFilters(board,renderBoard);
   if(keepFocus){const q=board.querySelector('.fq');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
@@ -321,9 +320,7 @@ function zmenyHtml(cmp){
 }
 async function saveEdit(){
   const k=kontrola(cur);
-  statHlasky(k.chyby,k.varovani);
   if(k.chyby.length){
-    statZapis('upravy','uložení odmítnuto kvůli chybě');
     await dialog({title:'Kartu nejde uložit',text:`<ul style="margin:0;padding-left:18px">${k.chyby.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,ok:'Zpět k úpravě'});
     return;
   }
@@ -335,8 +332,6 @@ async function saveEdit(){
     const ok=await dialog({title:zmena?`Uložit jako verzi ${(editBak.rev||1)+1}?`:'Uložit s upozorněním?',text,ok:zmena?`Uložit verzi ${(editBak.rev||1)+1}`:'Uložit'});
     if(!ok)return;
   }
-  {const b=cenaKc(cur), a=cur.nova?null:cenaKc(editBak);
-   if(b&&(!a||a.celkem!==b.celkem))statCena(`${cur.kod} ${cur.nazev}: cena kusu`,a&&a.celkem,b.celkem);}
   if(cur.nova){delete cur.nova}
   else if(zmena){
     cur.verze=(cur.verze||[]).concat([{rev:editBak.rev,nazev:editBak.nazev,kod:editBak.kod,popis:editBak.popis,poznamka:editBak.poznamka,p:editBak.p,od:editBak.updated,ulozeno:Date.now(),
@@ -344,18 +339,15 @@ async function saveEdit(){
     cur.rev=(editBak.rev||1)+1;
   }else{toast('Beze změny.')}
   cur.updated=Date.now();
-  statZapis('upravy','uloženo');
   editing=false;editBak=null;save(true);
   toast('Uloženo'+(cur.verze&&cur.verze.length&&cur.rev>1?` – předchozí verze se drží ${VERZE_DNY} dní`:''));
   location.hash='karta-'+cur.id;
 }
 function cancelEdit(){
   const changed=editBak&&cardSig(cur)!==cardSig(editBak);
-  if(cur.nova||!changed)statZapis('upravy','zrušeno');
-  if(cur.nova){const id=cur.id;editing=false;editBak=null;cards=cards.filter(c=>c.id!==id);save(true);location.hash='produkty';return}
+  if(cur.nova||!changed)  if(cur.nova){const id=cur.id;editing=false;editBak=null;cards=cards.filter(c=>c.id!==id);save(true);location.hash='produkty';return}
   if(changed&&!confirm('Zahodit neuložené změny?'))return;
-  if(changed)statZapis('upravy','zrušeno');
-  restoreBak();editing=false;editBak=null;location.hash='karta-'+cur.id;
+  if(changed)  restoreBak();editing=false;editBak=null;location.hash='karta-'+cur.id;
 }
 function dupCard(){
   const c=clone(cur);
@@ -495,19 +487,17 @@ function navUpd(){
 }
 function route(){
   const m=location.hash.match(/karta-([a-z0-9]+)(-plan|-edit)?/);
-  if(m&&!m[2]){const k=cards.find(c=>c.id===m[1]);if(k)statZapis('karty',`${k.kod} ${k.nazev}`)}
   if(m&&m[2]==='-plan')openPlan(m[1]);else if(m)openDetail(m[1],m[2]==='-edit');else if(cur||!detail.hidden)closeDetail();else renderMain();
 }
 
 /* ================= Záloha (export) a import ================= */
 function stahni(jmeno,obsah){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obsah)],{type:'application/json'}));
-  a.download=jmeno+'-'+statDenKlic()+'.json';document.body.appendChild(a);a.click();a.remove();
+  a.download=jmeno+'-'+denKlic()+'.json';document.body.appendChild(a);a.click();a.remove();
 }
-/* záloha je zašifrovaná heslem do aplikace (a klíčem správce, když ho aplikace má) */
+/* záloha je zašifrovaná heslem do aplikace */
 async function zalohuj(){
-  const s=spravaNacti();
-  stahni('produkty-lite',await zasifruj(zalohaData(),{heslo:trezor.heslo,verejny:s&&s.klic,obsah:'zaloha'}));
+  stahni('produkty-lite',await zasifruj(zalohaData(),{heslo:trezor.heslo,obsah:'zaloha'}));
   zalohaOznac();if(!location.hash.startsWith('#karta'))renderMain();
 }
 /* načtení souboru (Import i „Načíst ceník“): zašifrovaný se nejdřív zkusí otevřít heslem do aplikace */
@@ -523,11 +513,8 @@ async function nactiSoubor(f){
         try{d=await rozsifruj(d,{heslo:v.h})}catch(x){toast('Heslo k souboru nesedí.');return}
       }
     }else if(d&&d.format===CENIK_FORMAT){toast('Ceník jde načíst jen zašifrovaný.');return}
-    const nastavil=sifra&&d.sprava?await spravaUloz(d.sprava):false;
-    let hlaska='Nastavení načteno.';
-    if(d.format!=='produkty-lite-sprava'){const r=zalohaImport(d);hlaska=r.hlaska;if(r.ok)save(true)}
-    renderMain();toast(hlaska);
-    if(nastavil)odesliMesicne();
+    const r=zalohaImport(d);if(r.ok)save(true);
+    renderMain();toast(r.hlaska);
   }catch(err){toast('Soubor se nepodařilo načíst.')}
 }
 document.getElementById('btnExport').onclick=zalohuj;

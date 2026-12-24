@@ -8,7 +8,7 @@ const DEV=VERZE.startsWith('__');
 const CACHE='produkty-lite-'+VERZE;
 /* Všechny soubory aplikace. Když přidáš nový soubor do index.html, přidej ho i sem (hlídá to tests/index.html). */
 const SOUBORY=['./','index.html','manifest.webmanifest','css/styl.css',
-  'js/util.js','js/sifra.js','js/trezor.js','js/odberatele.js','js/odeslani.js','js/data.js','js/core.js','js/jig.js','js/plan.js','js/cenik.js','js/zaloha.js','js/validace.js','js/nosnost.js','js/tisk.js','js/stat.js','js/ui.js','js/engine.js','js/pwa.js','js/start.js',
+  'js/util.js','js/sifra.js','js/trezor.js','js/odberatele.js','js/data.js','js/core.js','js/jig.js','js/plan.js','js/cenik.js','js/zaloha.js','js/validace.js','js/nosnost.js','js/tisk.js','js/ui.js','js/engine.js','js/pwa.js','js/start.js',
   'icons/apple-touch-icon.png','icons/ikona-192.png','icons/ikona-512.png'];
 
 self.addEventListener('install',e=>{

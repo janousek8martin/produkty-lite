@@ -20,7 +20,7 @@ Při prvním otevření si nastavíš heslo (aspoň 8 znaků). Aplikace se na n�
 - Úprava: otevři kartu → **Upravit** → **Uložit**. Vznikne nová verze.
 - Červená hláška znamená, že kartu nejde uložit, dokud chybu neopravíš.
 
-- Záložka **Odběratelé**: vyber jméno v seznamu (nebo **+ Nový**) a vpravo doplň, co bere a za kolik. Zobrazí se vždy jen jeden odběratel. Do tisku ani CSV se to nedostane.
+- Záložka **Odběratelé**: vyber jméno v seznamu (nebo **+ Nový**) a vpravo doplň, co bere a za kolik. Seznam ukazuje nejvýš 10 jmen najednou, ostatní najdeš hledáním nebo šipkami. Kopírovat z něj nejde. Do tisku ani CSV se to nedostane.
 
 ## 4. Pro zákazníka
 - Na kartě **Tisk pro odběratele**: název, kód, datum, pohled, výkresy a kusovník. Ceny tam nejsou.
@@ -36,9 +36,6 @@ Při prvním otevření si nastavíš heslo (aspoň 8 znaků). Aplikace se na n�
 
 ## 6. Nová verze
 Když se objeví „Je k dispozici nová verze aplikace“, ulož rozdělanou kartu a klepni na **Obnovit**. Karty a ceny zůstanou.
-
-## 7. Měření používání
-Aplikace zaznamenává, které obrazovky, tlačítka a karty používáš, jak dlouho a jak se mění ceny. Jednou měsíčně se data zašifrovaně posílají správci. Vypnout to jde dole v seznamu pod **Měření používání**.
 
 ## Když něco nefunguje
 Pošli snímek obrazovky a napiš, co bylo před tím. Data nemaž.

@@ -293,7 +293,7 @@ table.perm .c{text-align:center}table.perm input[type=checkbox]{width:18px;heigh
 .odb i{flex:none;width:36px;height:36px;border-radius:50%;background:#eef6f0;color:var(--accent);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:13px}
 .odbnahore{display:flex;gap:8px;margin-bottom:8px}.odbnahore input{flex:1;min-width:0}
 .odbradek{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-radius:9px;background:none;padding:8px}
-.odbradek[hidden]{display:none}
+.odbstrany{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--muted);font-size:13px}
 .odbradek.on{background:#eef6f0}
 .odbradek span{min-width:0;display:flex;flex-direction:column}.odbradek b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .odb small{color:var(--muted)}
@@ -310,7 +310,7 @@ table.perm .c{text-align:center}table.perm input[type=checkbox]{width:18px;heigh
 .odbzpet{display:none;margin-bottom:10px}
 @media(max-width:760px){.odb{grid-template-columns:minmax(0,1fr)}.odb.vybrano aside,.odb:not(.vybrano) .odbdetail{display:none}.odbzpet{display:inline-block}.odbdetail li{grid-template-columns:1fr auto}.odbdetail li .odbco{grid-column:1/-1}}
 /* odběratelé v náhledu karty */
-.odbkarta{grid-column:1/-1;border:2px solid var(--accent);background:#eef6f0}
+.odbkarta{grid-column:1/-1;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border:2px solid var(--accent);background:#eef6f0}
 .odbkarta h3{margin:0 0 4px;color:var(--accent)}
 .odbkarta ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .odbkarta li{display:flex;gap:10px;align-items:baseline;background:#fff;border-radius:8px;padding:6px 12px}

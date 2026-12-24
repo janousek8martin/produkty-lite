@@ -66,9 +66,8 @@ function cenikHtml(){
 /* Rychlá změna ceny za m³ přímo v náhledu karty (zástupkyně ji mění často). Prázdná hodnota = vrátit na cenu skupiny.
    Cena není rozměr produktu, proto se neukládá jako nová verze karty. */
 function cenaM3Set(v){
-  const n=numCz(v), pred=material(cur).kcM3;
+  const n=numCz(v);
   if(!(n>0))delete cur.p.cenaM3;else cur.p.cenaM3=n;
-  statCena(`${cur.kod} ${cur.nazev}: cena za m³`,pred,material(cur).kcM3);
   cur.updated=Date.now();save(true);openView();toast(n>0?'Cena za m³ uložena.':'Cena vrácena na skupinu.');
 }
 /* ---------- ceník jako soubor (formát s číslem verze; soubor dostává uživatelka mimo git) ---------- */
@@ -91,14 +90,13 @@ function cenikZData(d){
   /* `hrebik` a `frez` ze starších souborů se ignorují */
   return {ok:true,cenik:{skupiny:z.skupiny.map(s=>({id:s.id,n:s.n.trim(),kc:s.kc}))}};
 }
-/* ceník odchází jen zašifrovaný; s ním i nastavení odesílání, pokud ho správce má */
+/* ceník odchází jen zašifrovaný */
 async function cenikExport(){
   const v=await dialog({title:'Heslo k souboru',text:'Bez něj soubor nikdo neotevře.',fields:[{k:'h',label:'Heslo',req:true,pass:true},{k:'h2',label:'Heslo znovu',req:true,pass:true}],ok:'Uložit ceník'});
   if(!v)return;
   if(v.h.length<HESLO_MIN){toast(`Heslo musí mít aspoň ${HESLO_MIN} znaků.`);return}
   if(v.h!==v.h2){toast('Hesla se neshodují.');return}
-  const s=spravaNacti();
-  stahni('cenik',await zasifruj(s?{...cenikSoubor(),sprava:s}:cenikSoubor(),{heslo:v.h,verejny:s&&s.klic,obsah:'cenik'}));
+  stahni('cenik',await zasifruj(cenikSoubor(),{heslo:v.h,obsah:'cenik'}));
 }
 /* nahraje ceník z obsahu souboru; vrací text hlášky */
 function cenikNahraj(d){
@@ -111,10 +109,10 @@ function cenikBind(root){
   const ex=root.querySelector('#cenExport');if(ex)ex.onclick=cenikExport;
   const im=root.querySelector('#cenImport'),fi=root.querySelector('#cenFile');
   if(im&&fi){im.onclick=()=>fi.click();fi.onchange=async e=>{const f=e.target.files[0];if(!f)return;await nactiSoubor(f);e.target.value=''}}
-  root.querySelectorAll('[data-sk]').forEach(el=>el.addEventListener('change',()=>{const s=cenik.skupiny[+el.dataset.sk], pred=s.kc;s[el.dataset.f]=el.dataset.f==='kc'?(+el.value||0):el.value.trim();if(el.dataset.f==='kc')statCena(`Ceník: ${s.n}`,pred,s.kc);saveCen();toast('Ceník uložen')}));
+  root.querySelectorAll('[data-sk]').forEach(el=>el.addEventListener('change',()=>{const s=cenik.skupiny[+el.dataset.sk];s[el.dataset.f]=el.dataset.f==='kc'?(+el.value||0):el.value.trim();saveCen();toast('Ceník uložen')}));
 }
 async function skAdd(){const v=await dialog({title:'Nová skupina řeziva',fields:[{k:'n',label:'Název',req:true},{k:'kc',label:'Kč/m³ bez DPH',req:true}],ok:'Přidat'});if(!v)return;
-  cenik.skupiny.push({id:uid(),n:v.n.trim(),kc:numCz(v.kc)||0});statCena(`Ceník: ${v.n.trim()}`,null,numCz(v.kc)||0);saveCen();renderMain()}
+  cenik.skupiny.push({id:uid(),n:v.n.trim(),kc:numCz(v.kc)||0});saveCen();renderMain()}
 /* Smazání skupiny: nepoužitou smaže hned, používanou jen po výběru náhrady (s náhledem změny cen). */
 function skDel(i){
   const s=cenik.skupiny[i];if(!s)return;
