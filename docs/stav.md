@@ -29,6 +29,7 @@ Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „68
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 28. 12. 2026 | Claude Code: čelní a boční pohled zvětšeny na úkor 3D modelu; nová volba tepelné úpravy ISPM 15 (karta a výrobní plán, ne tisk pro odběratele). Volitelné pole `p.ispm`, verze formátu beze změny. |
 | 28. 12. 2026 | Claude Code: úprava karty přepracována na číslované oddíly se souhrnem, cena v horní liště, kusovník a hřebíky sbalovací, lepší pořadí na mobilu. Výpočty a formát dat beze změny, testy 68/68. |
 | 24. 12. 2026 | Přidán `AGENTS.md`: předávání práce mezi různými AI a počítači (Claude Code). Aplikace beze změny, testy 74/74 na dalším počítači s Windows. |
 | 24. 12. 2026 | Na přání vlastníka odstraněno měření používání, měsíční odesílání, Google skript a stránka správce (tím i obnova zapomenutého hesla). Odběratelé: nejvýš 10 jmen najednou, zakázané kopírování. |

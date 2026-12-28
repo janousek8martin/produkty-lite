@@ -288,6 +288,12 @@ function spustitPravidla(Z, E) {
     ok(/1200 × 140 × 22/.test(h), 'kusovník: ' + h.slice(0, 300));
     ok(E.zakaznickyTisk(karta('EUR 1200×800', { L: 0 })) === null, 'neúplná karta');
   });
+  t('ISPM 15: zaškrtnutá úprava je na titulní straně výrobního plánu a v porovnání verzí', ok => {
+    const bez = karta('EUR 1200×800'), s = karta('EUR 1200×800', { ispm: true });
+    ok(/ISPM 15/.test(E.titulniStrana(s)), 'chybí na titulní straně');
+    ok(!/ISPM 15/.test(E.titulniStrana(bez)), 'je i u karty bez úpravy');
+    ok(E.porovnej(bez, s).pole.some(p => p.popis === 'Tepelná úprava ISPM 15' && p.po === 'ano'), 'chybí v porovnání verzí');
+  });
   t('CSV: jen kód, název, kategorie a rozměr; žádné ceny, objem, jakost ani skupina', ok => {
     const csv = E.produktyCsv(Z.karty.map((k, i) => ({ id: 'i' + i, kod: 'P-' + i, nazev: k.nazev, kat: k.kat, p: JSON.parse(JSON.stringify(k.p)) })));
     const radky = csv.replace('﻿', '').split('\r\n');

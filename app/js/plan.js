@@ -17,7 +17,7 @@ function openPlan(id){
   detail.innerHTML=`
   <div class="dhead">
     <button onclick="location.hash='karta-${cur.id}'">← Karta</button>
-    <div class="title"><b>Výrobní plán šablony</b><span class="code">${esc(cur.nazev||'Bez názvu')} · ${esc(cur.kod||'')}</span></div>
+    <div class="title"><b>Výrobní plán šablony</b><span class="code">${esc(cur.nazev||'Bez názvu')} · ${esc(cur.kod||'')}</span>${cur.p.ispm?'<span class="ispm">ISPM 15 – tepelná úprava</span>':''}</div>
     <div class="ctrl">
       <label>Rozteč mříže (mm)<input id="jR" type="number" min="10" step="5" value="${o.roztec}"></label>
       <label>Profil jeklu (mm)<input id="jP" type="number" min="10" step="5" value="${o.profil}"></label>
@@ -89,6 +89,7 @@ function checklist(){
     <li>☐ Vnitřní rozměr mezi obrysovými opěrami: <b>${fmt(g.L)} × ${fmt(g.W)} mm</b>.</li>
     <li>☐ Úhlopříčky obrysu stejné: <b>${fmt(Math.hypot(g.L,g.W))} mm</b> (rozdíl max 2 mm).</li>
     <li>☐ Mezery mezi vrchními deskami: <b>${fmt(g.gap)} mm</b>.</li>
+    ${cur.p.ispm?'<li>☐ <b>ISPM 15:</b> dřevo je tepelně upravené.</li>':''}
     <li>☐ Zkušební kus: ${fmt(g.L)} × ${fmt(g.W)} × ${fmt(g.H)} mm odpovídá kartě ${esc(cur.kod||'')} Rev ${cur.rev}.</li>
   </ul>`;
 }
@@ -98,7 +99,8 @@ function seqHtml(){
     `Polož ${g.k} svlaky přes kostky (opírají se o obrysové opěry na bocích).`,
     `Polož ${g.m} vrchních desek mezi distanční kostky (pořadí ${[...g.vzor].map(c=>c==='U'?'Ú':'Š').join('-')}).`,
     'Přibij vrch podle karty produktu (počty hřebíků na kartě).',
-    'Vyjmi, otoč a přibij spodní desky.'].map(x=>`<li>${x}</li>`).join('');
+    'Vyjmi, otoč a přibij spodní desky.',
+    ...(cur.p.ispm?['Tepelná úprava ISPM 15.']:[])].map(x=>`<li>${x}</li>`).join('');
 }
 function renderPlan(){
   const q=s=>detail.querySelector(s);
@@ -115,7 +117,7 @@ function renderPlan(){
   q('#pSeq').innerHTML=seqHtml();
 }
 function printPlan(){
-  const head=`${esc(cur.nazev||'Paleta')} · ${esc(cur.kod||'')} · verze ${cur.rev}`;
+  const head=`${esc(cur.nazev||'Paleta')} · ${esc(cur.kod||'')} · verze ${cur.rev}${cur.p.ispm?' <span class="ispm">ISPM 15 – tepelná úprava</span>':''}`;
   const draft='';
   const opt=`mříž ${PJ.r} mm, profil ${fmt(2*PJ.h)} mm`;
   const pages=KROKY.map((K,i)=>{

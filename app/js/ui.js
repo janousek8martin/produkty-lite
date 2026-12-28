@@ -118,6 +118,7 @@ const TX=(label,path,cls='')=>`<label class="${cls}">${label}<input type="text" 
 const STEP=(label,id)=>`<div class="step"><span>${label}</span><div class="ctl"><button data-st="${id}" data-d="-1">−</button><b id="sv-${id}"></b><button data-st="${id}" data-d="1">+</button></div></div>`;
 const STEPS={nohy:['p.nohy',2,5],kostek:['p.kostek',2,5]};
 const JSEL=()=>`<label class="full">Jakost řeziva (nejhorší přípustná)<select data-k="p.jakost">${[1,2,3].map(j=>`<option value="${j}">${JAKOST[j].n} – ${JAKOST[j].popis}</option>`).join('')}</select></label>`;
+const ISPM=()=>`<label class="chk full"><input type="checkbox" data-k="p.ispm"> Tepelná úprava ISPM 15</label>`;
 const cardSig=c=>JSON.stringify([c.nazev,c.kod,c.popis,c.poznamka,c.p,c.cena||'']);
 
 /* Úprava karty: číslované oddíly, otevřený je vždy jen jeden. Zavřený oddíl ukazuje, co v něm je vyplněné. */
@@ -135,7 +136,7 @@ function souhrn(){
   const p=cur.p, v=x=>x===''||x==null?'?':x, sk=skupina(skId(cur));
   const nos=p.nos&&+p.nos.kg;
   const t={
-    zaklad:[cur.nazev||'bez názvu',cur.kod,sk&&sk.n].filter(Boolean).join(' · '),
+    zaklad:[cur.nazev||'bez názvu',cur.kod,sk&&sk.n,p.ispm&&'ISPM 15'].filter(Boolean).join(' · '),
     rozmer:isRez(p)?`${v(p.t)} × ${v(p.w)} × ${v(p.L)} mm`:`${v(p.L)} × ${v(p.W)} mm${p.rohy?' · zkosené rohy':''}`
   };
   if(!isRez(p))Object.assign(t,{
@@ -177,6 +178,7 @@ function openDetail(id,edit){
         ${TX('Název','nazev','full')}
         ${TX('Kód','kod')}
         ${JSEL()}${materialPole()}
+        ${ISPM()}
         <label class="full">Popis / použití<textarea data-k="popis" placeholder="k čemu paleta slouží, pro koho…"></textarea></label>
         <label class="full">Poznámka pro výrobu<textarea data-k="poznamka" placeholder="ošetření, značení, balení, tolerance…"></textarea></label>
       </div>`,true)}
@@ -233,10 +235,10 @@ function openDetail(id,edit){
     </section>
     <section class="preview">
       <div id="warns"></div>
+      <div class="views" id="views"></div>
       <div class="v3dwrap" id="v3d"><div id="v3dsvg" style="height:100%"></div>
         <div class="r"><button data-v="iso">3D</button><button data-v="front">Čelo</button><button data-v="side">Bok</button></div>
         <div class="h">Táhni pro otočení</div></div>
-      <div class="views" id="views"></div>
       <div class="tables">
         <details class="panel tab"><summary>Kusovník – 1 paleta <small id="kusN"></small></summary><div id="kus"></div></details>
         <details class="panel tab"><summary>Hřebíky – 1 paleta (odhad) <small id="hrebN"></small></summary><div id="hreb"></div></details>
@@ -280,7 +282,7 @@ function openView(){
     <div class="vtop">
       <section class="panel vinfo"><h4 class="eyeb">Produkt</h4>
         ${row('Název',esc(cur.nazev||'Bez názvu'))}${row('Kód',esc(cur.kod||''))}${row('Kategorie',esc(katName(cur.kat||'paleta')))}
-        ${row('Rozměr',rozm)}${row('Provedení',konst)}${row('Jakost řeziva',`${JAKOST[cur.p.jakost||2].n} a lepší`)}${(m=>row('Řezivo',esc(m.sk.n)))(material(cur))}
+        ${row('Rozměr',rozm)}${row('Provedení',konst)}${row('Jakost řeziva',`${JAKOST[cur.p.jakost||2].n} a lepší`)}${(m=>row('Řezivo',esc(m.sk.n)))(material(cur))}${row('Tepelná úprava',cur.p.ispm?'ISPM 15':'')}
         ${cur.popis?`<div class="kv full"><span>Popis</span><div>${esc(cur.popis)}</div></div>`:''}
         ${cur.poznamka?`<div class="kv full note"><span>Poznámka pro výrobu</span><div>${esc(cur.poznamka)}</div></div>`:''}
         ${ok?'':'<div class="warn">Karta nemá vyplněné všechny rozměry – doplň je v úpravě.</div>'}
@@ -331,6 +333,7 @@ function onField(el){
   else if(el.type==='number'||el.dataset.k==='p.jakost'){v=el.value===''?'':parseFloat(el.value);if(v!==''&&!isFinite(v))return}
   else v=el.value;
   setPath(cur,el.dataset.k,v);
+  if(el.dataset.k==='p.ispm'&&!v)delete cur.p.ispm;   // nezaškrtnuté = pole v kartě není
   touch(el.dataset.k.startsWith('p.'));
   if(el.dataset.k==='nazev'||el.dataset.k==='kod')renderHead();
   souhrn();
@@ -486,21 +489,24 @@ function openDetailRez(){
       ${KROK('rozmer',2,'Rozměr a řezivo (mm)',`<div class="fg">
         ${N('Tloušťka','p.t')}${N('Šířka','p.w')}${N('Délka','p.L','full')}
         ${JSEL()}${materialPole()}
+        ${ISPM()}
       </div>`)}
     </section>
     <section class="preview">
-      <div class="v3dwrap" id="v3d" style="height:300px"><div id="v3dsvg" style="height:100%"></div><div class="h">Táhni pro otočení</div></div>
-      <div class="views" id="views" style="grid-template-columns:1fr"></div>
+      <div class="views" id="views"></div>
+      <div class="v3dwrap" id="v3d"><div id="v3dsvg" style="height:100%"></div><div class="h">Táhni pro otočení</div></div>
     </section>
   </div>
 `;
   if(!cur.p.jakost)cur.p.jakost=2;
   detail.querySelectorAll('[data-k]').forEach(el=>{
-    const v=el.dataset.k==='p.cenSk'?(skupina(skId(cur))?skId(cur):''):getPath(cur,el.dataset.k);el.value=v??'';
-    el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
+    const v=el.dataset.k==='p.cenSk'?(skupina(skId(cur))?skId(cur):''):getPath(cur,el.dataset.k);
+    const box=el.type==='checkbox';if(box)el.checked=!!v;else el.value=v??'';
+    el.addEventListener(box||el.tagName==='SELECT'?'change':'input',()=>{
       if(locked())return;
-      let v=el.value;if(el.type==='number'||el.dataset.k==='p.jakost'){v=v===''?'':parseFloat(v)}
+      let v=box?el.checked:el.value;if(el.type==='number'||el.dataset.k==='p.jakost'){v=v===''?'':parseFloat(v)}
       setPath(cur,el.dataset.k,v);
+      if(el.dataset.k==='p.ispm'&&!v)delete cur.p.ispm;
       if(el.dataset.k.startsWith('p.'))refreshRez();
       if(el.dataset.k==='nazev'||el.dataset.k==='kod')renderHead();
       souhrn();

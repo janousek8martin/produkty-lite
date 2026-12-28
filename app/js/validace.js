@@ -34,7 +34,7 @@ const MISS_NAZEV={L:'délka',W:'šířka',t:'tloušťka',w:'šířka','kostka.l'
 
 /* ---------- porovnání dvou verzí karty ---------- */
 const POPISKY={nazev:'Název',kod:'Kód',popis:'Popis',poznamka:'Poznámka',L:'Délka',W:'Šířka',t:'Tloušťka',w:'Šířka',nohy:'Počet noh',kostek:'Kostek na nohu',
-  ruzne:'Vnitřní nohy jiné',spodek:'Spodní rám',rohy:'Zkosené rohy',jakost:'Jakost','spodni.t':'Spodní deska: tloušťka','spodni.wOut':'Spodní deska: šířka krajní',
+  ruzne:'Vnitřní nohy jiné',spodek:'Spodní rám',rohy:'Zkosené rohy',ispm:'Tepelná úprava ISPM 15',jakost:'Jakost','spodni.t':'Spodní deska: tloušťka','spodni.wOut':'Spodní deska: šířka krajní',
   'spodni.wIn':'Spodní deska: šířka vnitřní','spodni.wRam':'Spodní rám: šířka','spodni.frez':'Frézované spodní desky','kostka.l':'Kostka: délka','kostka.h':'Kostka: výška',
   'kostka.wOut':'Kostka: šířka krajní','kostka.wIn':'Kostka: šířka vnitřní','svlak.w':'Svlak: šířka','svlak.t':'Svlak: tloušťka','vrch.t':'Vrchní deska: tloušťka',
   'vrch.wS':'Vrchní deska: široká','vrch.wU':'Vrchní deska: úzká','vrch.vzor':'Vzor vrchních desek',cenSk:'Skupina řeziva',cenaM3:'Vlastní cena za m³',

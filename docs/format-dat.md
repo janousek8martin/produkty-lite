@@ -67,6 +67,8 @@ Záloha i ceník se ukládají do obálky `produkty-lite-sifra` verze 1: `{"form
 - `karty[].p.nos` (volitelné): `{ kg, uloz: "zem"|"regal_d"|"regal_s", zat: "rov"|"nerov", prost: "kryte"|"venku", rez: 0|10|25|50 }`. `kg` je v souboru text (z pole formuláře). Interní údaj, mění se jím verze karty jako jakýmkoli jiným polem.
 - **Zákazník nedostane** ceny, kusovník, hřebíky, nosnost, poznámku pro výrobu, popis, jakost ani číslo verze. Tisk obsahuje jen název, kód, datum, rozměr, 3D model a výkresy (čelní a boční pohled). CSV obsahuje jen kód, název, kategorii a rozměr. Hlídají to testy (zakázaná slova ve výstupu u všech 23 karet).
 
+- `karty[].p.ispm` (volitelné, od 28. 12. 2026): `true` = tepelná úprava ISPM 15; bez úpravy pole v kartě není. Starší karty a zálohy se čtou beze změny (verze formátu zůstává 1).
+
 ## Aplikace na ploše a offline (krok 11)
 - Soubory: `app/manifest.webmanifest`, `app/sw.js` (service worker), `app/icons/` (ikony 180, 192, 512 px), `app/js/pwa.js`.
 - **Úložiště se nesdílí.** Aplikace v Safari a aplikace přidaná na plochu iPhonu mají **každá vlastní** `localStorage` [F pro iOS: web na ploše je samostatný kontejner]. Po přidání na plochu je proto potřeba udělat zálohu v Safari a načíst ji tlačítkem Import v aplikaci z plochy. Aplikace to na iPhonu a iPadu říká v pruhu nad seznamem produktů.
