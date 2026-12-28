@@ -120,7 +120,7 @@ function nosTab(v,edit){
 function nosForm(){
   const N={...NOS_DEF,...(cur.p.nos||{})};
   const sel=(k,o)=>`<select data-nos="${k}">${Object.entries(o).map(([a,b])=>`<option value="${a}" ${String(N[k])===a?'selected':''}>${b}</option>`).join('')}</select>`;
-  return `<div class="sec nossec"><h4>Nosnost – návrh tlouštěk desek</h4><div class="hint">Orientační údaj jen pro nás. Nezaručujeme ho a zákazníkovi se netiskne.</div>
+  return `<div class="nossec"><div class="hint">Orientační údaj jen pro nás. Nezaručujeme ho a zákazníkovi se netiskne.</div>
     <div class="fg"><label>Nosnost (kg)<input type="number" min="0" step="50" data-nos="kg" value="${N.kg}" placeholder="např. 1500"></label>
       <label>Rezerva navíc (nad EUR)<select data-nos="rez">${[0,10,25,50].map(r=>`<option value="${r}" ${+N.rez===r?'selected':''}>${r} %</option>`).join('')}</select></label>
       <label class="full">Uložení${sel('uloz',ULOZ)}</label>

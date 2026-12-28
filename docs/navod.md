@@ -18,6 +18,7 @@ Při prvním otevření si nastavíš heslo (aspoň 8 znaků). Aplikace se na n�
 ## 3. Karty
 - **+ Nová karta** → kategorie → šablona nebo kopie existující karty → rozměry → **Uložit**.
 - Úprava: otevři kartu → **Upravit** → **Uložit**. Vznikne nová verze.
+- Úprava je rozdělená do číslovaných oddílů (Základ, Rozměr, Vrchní desky, Svlaky, Nohy a spodek; pokročilé Hřebíky a Nosnost). Klepnutím oddíl otevřeš. Nápis **doplnit** ukazuje, kde něco chybí. Cena materiálu je vidět nahoře.
 - Červená hláška znamená, že kartu nejde uložit, dokud chybu neopravíš.
 
 - Záložka **Odběratelé**: vyber jméno v seznamu (nebo **+ Nový**) a vpravo doplň, co bere a za kolik. Seznam ukazuje nejvýš 10 jmen najednou, ostatní najdeš hledáním nebo šipkami. Kopírovat z něj nejde. Do tisku ani CSV se to nedostane.

@@ -120,6 +120,44 @@ const STEPS={nohy:['p.nohy',2,5],kostek:['p.kostek',2,5]};
 const JSEL=()=>`<label class="full">Jakost řeziva (nejhorší přípustná)<select data-k="p.jakost">${[1,2,3].map(j=>`<option value="${j}">${JAKOST[j].n} – ${JAKOST[j].popis}</option>`).join('')}</select></label>`;
 const cardSig=c=>JSON.stringify([c.nazev,c.kod,c.popis,c.poznamka,c.p,c.cena||'']);
 
+/* Úprava karty: číslované oddíly, otevřený je vždy jen jeden. Zavřený oddíl ukazuje, co v něm je vyplněné. */
+const KROK=(key,cislo,nazev,telo,open)=>`<details class="krok" data-s="${key}"${open?' open':''}><summary><i>${cislo}</i><span><b>${nazev}</b><small></small></span><em></em></summary><div class="telo">${telo}</div></details>`;
+function bindKroky(){
+  const vse=[...detail.querySelectorAll('details.krok')];
+  vse.forEach(d=>d.addEventListener('toggle',()=>{
+    if(!d.open)return;
+    vse.forEach(o=>{if(o!==d)o.open=false});
+    const nad=d.getBoundingClientRect().top-detail.querySelector('#dhead').offsetHeight-8;
+    if(nad<0)detail.scrollBy(0,nad);
+  }));
+}
+function souhrn(){
+  const p=cur.p, v=x=>x===''||x==null?'?':x, sk=skupina(skId(cur));
+  const nos=p.nos&&+p.nos.kg;
+  const t={
+    zaklad:[cur.nazev||'bez názvu',cur.kod,sk&&sk.n].filter(Boolean).join(' · '),
+    rozmer:isRez(p)?`${v(p.t)} × ${v(p.w)} × ${v(p.L)} mm`:`${v(p.L)} × ${v(p.W)} mm${p.rohy?' · zkosené rohy':''}`
+  };
+  if(!isRez(p))Object.assign(t,{
+    vrch:`desek: ${(p.vrch.vzor||'').length} · tloušťka ${v(p.vrch.t)} · šířky ${v(p.vrch.wS)} / ${v(p.vrch.wU)}`,
+    svlaky:`šířka ${v(p.svlak.w)} · tloušťka ${v(p.svlak.t)}`,
+    nohy:`noh: ${v(p.nohy)} · kostek na nohu: ${v(p.kostek)} · ${p.spodek==='ram'?'s rámem':'bez rámu'}`,
+    hreby:'pravidla výpočtu, běžně se nemění',
+    nosnost:nos?`${nos.toLocaleString('cs-CZ')} kg · jen pro nás`:'nezadána · jen pro nás'
+  });
+  detail.querySelectorAll('details.krok').forEach(d=>{
+    const k=d.dataset.s, chybi=!!d.querySelector('input.miss')||(k==='zaklad'&&!(cur.nazev||'').trim());
+    d.querySelector('small').textContent=t[k]||'';
+    const em=d.querySelector('em');
+    em.textContent=chybi?'doplnit':(k==='hreby'||k==='nosnost')?'':'✓';
+    d.classList.toggle('chybi',chybi);
+  });
+}
+function updCena(){
+  const el=detail.querySelector('#dcena');if(!el)return;
+  const x=cenaKc(cur);
+  el.innerHTML=x?`<small>Materiál bez DPH</small><b>${kcF(x.celkem)} / ks</b>`:'<small>Materiál bez DPH</small><b>–</b>';
+}
 function openDetail(id,edit){
   cur=cards.find(c=>c.id===id);
   if(!cur){closeDetail();return}
@@ -133,19 +171,32 @@ function openDetail(id,edit){
   yaw=DEF_YAW;pitch=DEF_PITCH;
   detail.innerHTML=`
   <div class="dhead" id="dhead"></div>
-  <div class="dgrid">
-    <section class="panel form">
-      <div class="sec"><h4>Produkt</h4><div class="fg">
+  <div class="dgrid edit">
+    <section class="form">
+      ${KROK('zaklad',1,'Základ',`<div class="fg">
         ${TX('Název','nazev','full')}
         ${TX('Kód','kod')}
         ${JSEL()}${materialPole()}
         <label class="full">Popis / použití<textarea data-k="popis" placeholder="k čemu paleta slouží, pro koho…"></textarea></label>
         <label class="full">Poznámka pro výrobu<textarea data-k="poznamka" placeholder="ošetření, značení, balení, tolerance…"></textarea></label>
-      </div></div>
-      <div class="sec"><h4>Rozměr palety (mm)</h4><div class="fg">
+      </div>`,true)}
+      ${KROK('rozmer',2,'Rozměr palety (mm)',`<div class="fg">
         ${N('Délka – podél noh','p.L')}${N('Šířka','p.W')}
-      </div><label class="chk"><input type="checkbox" data-k="p.rohy"> Zkosené rohy palety</label></div>
-      <div class="sec"><h4>Nohy</h4>
+      </div><label class="chk"><input type="checkbox" data-k="p.rohy"> Zkosené rohy palety</label>`)}
+      ${KROK('vrch',3,'Vrchní desky',`
+        ${STEP('Počet desek','desek')}
+        <div class="fg">
+          ${N('Tloušťka','p.vrch.t','full')}
+          ${N('Široká (Š) – šířka','p.vrch.wS')}${N('Úzká (Ú) – šířka','p.vrch.wU')}
+        </div>
+        <div class="hint">Klepnutím přepni desku Š ↔ Ú (pořadí přes šířku palety):</div>
+        <div class="chips" id="chips"></div>
+        <div class="hint" id="gapHint"></div>
+      `)}
+      ${KROK('svlaky',4,'Svlaky (nosné desky)',`<div class="fg">
+        ${N('Šířka','p.svlak.w')}${N('Tloušťka','p.svlak.t')}
+      </div><div class="hint" id="svHint"></div>`)}
+      ${KROK('nohy',5,'Nohy a spodek',`
         ${STEP('Počet noh','nohy')}${STEP('Kostek na nohu','kostek')}
         <div class="fg">
           <label class="full">Spodní rám<select data-k="p.spodek">
@@ -167,21 +218,9 @@ function openDetail(id,edit){
         <div class="fg" id="inner" style="margin-top:8px">
           <span id="innerSp">${N('Vnitřní spodní deska – šířka','p.spodni.wIn')}</span>${N('Vnitřní kostka – šířka','p.kostka.wIn')}
         </div>
-      </div>
-      <div class="sec"><h4>Svlaky (nosné desky)</h4><div class="fg">
-        ${N('Šířka','p.svlak.w')}${N('Tloušťka','p.svlak.t')}
-      </div><div class="hint" id="svHint"></div></div>
-      <div class="sec"><h4>Vrchní desky</h4>
-        ${STEP('Počet desek','desek')}
-        <div class="fg">
-          ${N('Tloušťka','p.vrch.t','full')}
-          ${N('Široká (Š) – šířka','p.vrch.wS')}${N('Úzká (Ú) – šířka','p.vrch.wU')}
-        </div>
-        <div class="hint">Klepnutím přepni desku Š ↔ Ú (pořadí přes šířku palety):</div>
-        <div class="chips" id="chips"></div>
-        <div class="hint" id="gapHint"></div>
-      </div>
-      <div class="sec"><details class="more"><summary>Hřebíky – pravidla výpočtu</summary>
+      `)}
+      <div class="pokroc">Pokročilé</div>
+      ${KROK('hreby',6,'Hřebíky',`
         <div class="hint">Křížení = vrchní deska leží na svlaku. „Nad nohou“ = hřebík prochází i do kostky.</div>
         <div class="fg">
           ${N('Nad nohou – Š (ks/křížení)','p.hreb.nadS')}${N('Nad nohou – Ú','p.hreb.nadU')}
@@ -189,8 +228,8 @@ function openDetail(id,edit){
           ${N('Spodní → kostka (ks/kostka)','p.hreb.spodni')}${N('Svlak → kostka navíc','p.hreb.svlak')}
           ${TX('Typ – nad nohou','p.hreb.typNad')}${TX('Typ – mezi nohami','p.hreb.typMimo')}
           ${TX('Typ – spodní','p.hreb.typSpodni')}${TX('Typ – svlak navíc','p.hreb.typSvlak')}
-        </div></details></div>
-      ${isRez(cur.p)?'':nosForm()}
+        </div>`)}
+      ${KROK('nosnost',7,'Nosnost',nosForm())}
     </section>
     <section class="preview">
       <div id="warns"></div>
@@ -199,12 +238,12 @@ function openDetail(id,edit){
         <div class="h">Táhni pro otočení</div></div>
       <div class="views" id="views"></div>
       <div class="tables">
-        <div class="panel"><h3>Kusovník – 1 paleta</h3><div id="kus"></div></div>
-        <div class="panel"><h3>Hřebíky – 1 paleta (odhad)</h3><div id="hreb"></div></div>
+        <details class="panel tab"><summary>Kusovník – 1 paleta <small id="kusN"></small></summary><div id="kus"></div></details>
+        <details class="panel tab"><summary>Hřebíky – 1 paleta (odhad) <small id="hrebN"></small></summary><div id="hreb"></div></details>
       </div>
     </section>
   </div>`;
-  bindFields();
+  bindFields();bindKroky();
   detail.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>stepper(b.dataset.st,+b.dataset.d));
   setup3D();bindViewBtns();
   renderHead();refresh();
@@ -294,6 +333,7 @@ function onField(el){
   setPath(cur,el.dataset.k,v);
   touch(el.dataset.k.startsWith('p.'));
   if(el.dataset.k==='nazev'||el.dataset.k==='kod')renderHead();
+  souhrn();
 }
 function touch(geomChanged=true){if(geomChanged)refresh()}
 function closeDetail(){if(editing&&editBak)restoreBak();editing=false;editBak=null;detail.hidden=true;detail.innerHTML='';document.body.style.overflow='';cur=null;renderMain()}
@@ -309,7 +349,8 @@ function renderHead(){
     acts=btn('Upravit',`location.hash='karta-${cur.id}-edit'`,'primary')+btn('Tisk pro odběratele','printCard()')+btn('Duplikovat','dupCard()')+plan;
   }
   detail.querySelector('#dhead').innerHTML=`<button onclick="${editing?'cancelEdit()':"location.hash='produkty'"}" title="Zpět">←</button>
-    <div class="title"><b>${editing?(cur.nova?'Nová karta':'Úprava karty'):esc(cur.nazev||'Bez názvu')}</b><span class="code">${editing?esc(cur.nazev||''):esc(cur.kod||'')}</span></div>${acts}`;
+    <div class="title"><b>${editing?(cur.nova?'Nová karta':'Úprava karty'):esc(cur.nazev||'Bez názvu')}</b><span class="code">${editing?esc(cur.nazev||''):esc(cur.kod||'')}</span></div>${editing?'<div class="dcena" id="dcena"></div>':''}${acts}`;
+  if(editing)updCena();
 }
 /* text s výsledkem kontroly a rozdílem oproti předchozí verzi pro potvrzovací okno */
 function zmenyHtml(cmp){
@@ -379,11 +420,12 @@ function refresh(){
   if(miss.length){
     g3=null;
     detail.querySelector('#warns').innerHTML='';
-    detail.querySelector('#v3dsvg').innerHTML=`<div class="ph">Doplň rozměry v levém sloupci (zvýrazněná pole)<br>a model se vykreslí.</div>`;
+    detail.querySelector('#v3dsvg').innerHTML=`<div class="ph">Doplň rozměry v oddílech označených „doplnit“<br>a model se vykreslí.</div>`;
     ['#views','#kus','#hreb'].forEach(s=>detail.querySelector(s).innerHTML='');
     nosRefresh();
     detail.querySelector('.tables').style.display='none';
     detail.querySelector('#gapHint').textContent='';detail.querySelector('#svHint').textContent='';
+    souhrn();updCena();
     return;
   }
   detail.querySelector('.tables').style.display='';
@@ -396,7 +438,9 @@ function refresh(){
   const kus=kusovnik(e,g), hr=hrebiky(e,g);
   detail.querySelector('#kus').innerHTML=tableKus(kus);
   detail.querySelector('#hreb').innerHTML=tableHreb(hr);
-  nosRefresh();
+  detail.querySelector('#kusN').textContent=`dílů: ${kus.reduce((a,r)=>a+r.ks,0)}`;
+  detail.querySelector('#hrebN').textContent=`ks: ${hr.reduce((a,r)=>a+r.ks,0)}`;
+  nosRefresh();souhrn();updCena();
 }
 function draw3D(){
   const box=detail.querySelector('#v3dsvg');if(!box||!g3)return;
@@ -432,17 +476,17 @@ function openDetailRez(){
   detail.hidden=false;document.body.style.overflow='hidden';
   detail.innerHTML=`
   <div class="dhead" id="dhead"></div>
-  <div class="dgrid">
-    <section class="panel form">
-      <div class="sec"><h4>Produkt – ${esc(katName(cur.kat))}</h4><div class="fg">
+  <div class="dgrid edit">
+    <section class="form">
+      ${KROK('zaklad',1,'Základ – '+esc(katName(cur.kat)),`<div class="fg">
         ${TX('Název','nazev','full')}${TX('Kód','kod')}
         <label class="full">Popis / použití<textarea data-k="popis"></textarea></label>
         <label class="full">Poznámka pro výrobu<textarea data-k="poznamka" placeholder="dřevina, vlhkost, hoblování, tolerance…"></textarea></label>
-      </div></div>
-      <div class="sec"><h4>Rozměr (mm)</h4><div class="fg">
+      </div>`,true)}
+      ${KROK('rozmer',2,'Rozměr a řezivo (mm)',`<div class="fg">
         ${N('Tloušťka','p.t')}${N('Šířka','p.w')}${N('Délka','p.L','full')}
         ${JSEL()}${materialPole()}
-      </div></div>
+      </div>`)}
     </section>
     <section class="preview">
       <div class="v3dwrap" id="v3d" style="height:300px"><div id="v3dsvg" style="height:100%"></div><div class="h">Táhni pro otočení</div></div>
@@ -459,16 +503,18 @@ function openDetailRez(){
       setPath(cur,el.dataset.k,v);
       if(el.dataset.k.startsWith('p.'))refreshRez();
       if(el.dataset.k==='nazev'||el.dataset.k==='kod')renderHead();
+      souhrn();
     });
   });
-  setup3D();renderHead();refreshRez();
+  bindKroky();setup3D();renderHead();refreshRez();
 }
 function refreshRez(){
   const miss=missing(cur.p);
   detail.querySelectorAll('.form input[type=number][data-k]').forEach(el=>el.classList.toggle('miss',miss.includes(el.dataset.k.slice(2))));
-  if(miss.length){g3=null;detail.querySelector('#v3dsvg').innerHTML='<div class="ph">Doplň tloušťku, šířku a délku.</div>';detail.querySelector('#views').innerHTML='';return}
+  if(miss.length){g3=null;detail.querySelector('#v3dsvg').innerHTML='<div class="ph">Doplň tloušťku, šířku a délku.</div>';detail.querySelector('#views').innerHTML='';souhrn();updCena();return}
   const g=geom(cur.p);g3=g;draw3D();
   detail.querySelector('#views').innerHTML=views(cur.p,g).map(v=>`<div class="panel view"><h3>${v.t}</h3>${v.svg}</div>`).join('');
+  souhrn();updCena();
 }
 
 
