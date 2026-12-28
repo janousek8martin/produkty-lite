@@ -266,6 +266,14 @@ function bindViewBtns(){
   });
 }
 
+/* Čelní a boční pohled vedle sebe ve stejném měřítku: šířky sloupců podle šířky výkresů v mm. */
+function stejneMeritko(el){
+  if(!el)return;
+  const w=[...el.querySelectorAll('.view svg')].map(s=>s.viewBox.baseVal.width);
+  el.style.setProperty('--sloupce',w.map(x=>`minmax(0,${Math.round(x)}fr)`).join(' '));
+  const max=Math.max(...w);el.querySelectorAll('.view').forEach((v,i)=>v.style.setProperty('--pomer',Math.round(w[i]/max*100)+'%'));
+}
+
 /* ---- náhled karty (jen ke čtení) ---- */
 function openView(){
   const rez=isRez(cur.p), ok=!missing(cur.p).length;
@@ -281,7 +289,7 @@ function openView(){
     ${odbKartaHtml(cur)}
     <div class="vtop">
       <section class="panel vinfo"><h4 class="eyeb">Produkt</h4>
-        ${row('Název',esc(cur.nazev||'Bez názvu'))}${row('Kód',esc(cur.kod||''))}${row('Kategorie',esc(katName(cur.kat||'paleta')))}
+        ${row('Kategorie',esc(katName(cur.kat||'paleta')))}
         ${row('Rozměr',rozm)}${row('Provedení',konst)}${row('Jakost řeziva',`${JAKOST[cur.p.jakost||2].n} a lepší`)}${(m=>row('Řezivo',esc(m.sk.n)))(material(cur))}${row('Tepelná úprava',cur.p.ispm?'ISPM 15':'')}
         ${cur.popis?`<div class="kv full"><span>Popis</span><div>${esc(cur.popis)}</div></div>`:''}
         ${cur.poznamka?`<div class="kv full note"><span>Poznámka pro výrobu</span><div>${esc(cur.poznamka)}</div></div>`:''}
@@ -296,6 +304,7 @@ function openView(){
     ${cenaHtml(cur)}
     ${verzeHtml()}
   </div>`;
+  stejneMeritko(detail.querySelector('.vviews'));
   setup3D();renderHead();setTimeout(draw3D,0);
 }
 function verzeHtml(){
@@ -438,6 +447,7 @@ function refresh(){
   {const kk=kontrola(cur);detail.querySelector('#warns').innerHTML=kk.chyby.map(x=>`<div class="warn err">✖ ${esc(x)}</div>`).join('')+kk.varovani.map(x=>`<div class="warn">⚠ ${esc(x)}</div>`).join('')}
   draw3D();
   detail.querySelector('#views').innerHTML=views(e,g).map(v=>`<div class="panel view"><h3>${v.t}</h3>${v.svg}</div>`).join('');
+  stejneMeritko(detail.querySelector('#views'));
   const kus=kusovnik(e,g), hr=hrebiky(e,g);
   detail.querySelector('#kus').innerHTML=tableKus(kus);
   detail.querySelector('#hreb').innerHTML=tableHreb(hr);
@@ -520,6 +530,7 @@ function refreshRez(){
   if(miss.length){g3=null;detail.querySelector('#v3dsvg').innerHTML='<div class="ph">Doplň tloušťku, šířku a délku.</div>';detail.querySelector('#views').innerHTML='';souhrn();updCena();return}
   const g=geom(cur.p);g3=g;draw3D();
   detail.querySelector('#views').innerHTML=views(cur.p,g).map(v=>`<div class="panel view"><h3>${v.t}</h3>${v.svg}</div>`).join('');
+  stejneMeritko(detail.querySelector('#views'));
   souhrn();updCena();
 }
 
