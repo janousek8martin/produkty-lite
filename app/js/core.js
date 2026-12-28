@@ -261,7 +261,7 @@ function views(p,g){
   const B=k=>g.boxes.filter(b=>b.kind===k);
   const H=g.H, Y=z=>H-z;
   const sp=g.desky.filter(b=>b.kind==='spodni'), ko=B('kostka'), sv=B('svlak'), vr=B('vrch');
-  const d1=fs*1.0;
+  const d1=fs*1.0, d2=fs*1.45;   // d1 kóty nahoře, d2 dole a vpravo (popisek je mezi výkresem a čarou)
 
   // --- Čelní pohled (pohled ze strany kratší hrany – řez nohami)
   let f='';
@@ -277,11 +277,10 @@ function views(p,g){
   const fp=[0,0,0,0]; // ext: vlevo, nahoře, vpravo, dole
   const put=(r,i)=>{f+=r.s;fp[i]=Math.max(fp[i],r.ext);return r.ext};
   put(DL.line([0,g.W,...vr.flatMap(b=>[b.y0,b.y1])],'h',0,d1,-1),1);
-  const eb=put(DL.line([0,g.W,...sp.flatMap(b=>[b.y0,b.y1])],'h',H,d1,1),3);
-  put(DL.line([0,g.W],'h',H,eb+fs*0.5,1),3);
-  const er=put(DL.line([0,g.z1,g.z2,g.z3,g.z4].map(Y),'v',g.W,d1,1),2);
-  put(DL.line([0,H],'v',g.W,er+fs*0.5,1),2);
-  const cel=svg(g.W,H,[fs*0.8,fp[1]+fs*0.3,fp[2]+fs*0.3,fp[3]+fs*0.3],f);
+  const eb=put(DL.line([0,g.W,...sp.flatMap(b=>[b.y0,b.y1])],'h',H,d2,1),3);
+  put(DL.line([0,g.W],'h',H,eb+fs*1.15,1),3);
+  const er=put(DL.line([0,g.z1,g.z2,g.z3,g.z4].map(Y),'v',g.W,d1*0.8,1),2);
+  put(DL.line([0,H],'v',g.W,er+fs*0.35,1),2);
 
   // --- Boční pohled (podél nohy)
   let s='';const sp2=[0,0,0,0];
@@ -293,11 +292,13 @@ function views(p,g){
   s+=R(0,Y(g.z4),g.L,g.z4-g.z3,'w-wood');
   const svDiff=Math.abs(+p.svlak.w-+p.kostka.l)>0.5;
   if(svDiff)put2(DL.line([0,g.L,...sv.flatMap(b=>[b.x0,b.x1])],'h',0,d1,-1),1);
-  const eb2=put2(DL.line([0,g.L,...ko.filter(b=>b.noha===0).flatMap(b=>[b.x0,b.x1])],'h',H,d1,1),3);
-  put2(DL.line([0,g.L],'h',H,eb2+fs*0.5,1),3);
-  const er2=put2(DL.line([0,g.z1,g.z2,g.z3,g.z4].map(Y),'v',g.L,d1,1),2);
-  put2(DL.line([0,H],'v',g.L,er2+fs*0.5,1),2);
-  const bok=svg(g.L,H,[fs*0.8,Math.max(fs*0.8,sp2[1]+fs*0.3),sp2[2]+fs*0.3,sp2[3]+fs*0.3],s);
+  const eb2=put2(DL.line([0,g.L,...ko.filter(b=>b.noha===0).flatMap(b=>[b.x0,b.x1])],'h',H,d2,1),3);
+  put2(DL.line([0,g.L],'h',H,eb2+fs*1.15,1),3);
+  const er2=put2(DL.line([0,g.z1,g.z2,g.z3,g.z4].map(Y),'v',g.L,d1*0.8,1),2);
+  put2(DL.line([0,H],'v',g.L,er2+fs*0.35,1),2);
+  const nahore=Math.max(fp[1],sp2[1])+fs*0.3, dole=Math.max(fp[3],sp2[3])+fs*0.3;
+  const cel=svg(g.W,H,[fs*0.8,nahore,fp[2]+fs*0.3,dole],f);
+  const bok=svg(g.L,H,[fs*0.8,nahore,sp2[2]+fs*0.3,dole],s);
 
   return [
     {t:'Čelní pohled (napříč nohami)',svg:cel},
@@ -309,7 +310,7 @@ function views(p,g){
 /* kóty: popisky vždy vně kótovací čáry (žádné křížení s vynášecími čarami); když se popisky nevejdou vedle sebe, posunou se do další řady */
 function dimKit(fs,tick,gapExt){
   const Ln=(x1,y1,x2,y2,cls='w-dim')=>`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="${cls}"/>`;
-  const rowH=fs*1.1, tw=(t,z)=>String(t).length*fs*z*0.58;
+  const rowH=fs*1.0, gap=fs*0.2, cap=fs*0.74, tw=(t,z)=>String(t).length*fs*z*0.58;
   function line(vals,axis,ref,off,dir){
     vals=[...new Set(vals.map(v=>Math.round(v*10)/10))].sort((a,b)=>a-b);
     if(vals.length<2)return {s:'',ext:off};
@@ -317,18 +318,26 @@ function dimKit(fs,tick,gapExt){
     const L=(a1,b1,a2,b2)=>axis==='h'?Ln(a1,b1,a2,b2):Ln(b1,a1,b2,a2); // (podél, kolmo)
     vals.forEach(v=>{s+=L(v,ref+dir*gapExt,v,pos+dir*tick)+L(v-tick,pos+tick,v+tick,pos-tick)});
     s+=L(vals[0],pos,vals[vals.length-1],pos);
+    if(axis==='v'){   // svislé kóty: čísla vodorovně vedle čáry, písmo se zmenší, aby se vešlo mezi značky
+      let sirka=0;
+      for(let i=1;i<vals.length;i++){
+        const span=vals[i]-vals[i-1], txt=fmt(span), z=Math.max(0.7,Math.min(1,span*0.9/cap));
+        sirka=Math.max(sirka,tw(txt,z));
+        s+=`<text x="${(pos+dir*gap*1.6).toFixed(1)}" y="${((vals[i]+vals[i-1])/2+cap*z/2).toFixed(1)}" class="w-dimt" text-anchor="${dir<0?'end':'start'}" stroke="none" font-size="${(fs*z).toFixed(1)}">${txt}</text>`;
+      }
+      return {s,ext:off+gap*1.6+sirka};
+    }
     const rows=[];let maxR=0;
     for(let i=1;i<vals.length;i++){
       const a=vals[i-1],b=vals[i],span=b-a,txt=fmt(span);
-      const z=span<tw(txt,1)+fs*0.4?0.82:1, w=tw(txt,z), c=(a+b)/2, lo=c-w/2-fs*0.2, hi=c+w/2+fs*0.2;
+      const z=Math.max(0.8,Math.min(1,span*0.85/tw(txt,1))), w=tw(txt,z), c=(a+b)/2, lo=c-w/2-fs*0.15, hi=c+w/2+fs*0.15;
       let r=0;while(rows[r]!==undefined&&rows[r]>lo)r++;rows[r]=hi;maxR=Math.max(maxR,r);
-      const cap=fs*0.74*z, d=tick+fs*0.22+r*rowH;
-      const perp=dir<0?pos-d:pos+d+cap; // účaří
-      const fsz=z<1?` font-size="${(fs*z).toFixed(1)}"`:'';
-      if(axis==='h')s+=`<text x="${c.toFixed(1)}" y="${perp.toFixed(1)}" class="w-dimt" text-anchor="middle" stroke="none"${fsz}>${txt}</text>`;
-      else{const x=dir<0?pos-d:pos+d+cap;s+=`<text x="${x.toFixed(1)}" y="${c.toFixed(1)}" class="w-dimt" text-anchor="middle" stroke="none"${fsz} transform="rotate(-90 ${x.toFixed(1)} ${c.toFixed(1)})">${txt}</text>`}
+      /* účaří: popisek sedí na čáře. Když se nevejde vedle souseda, jde o řadu dál ven: u kót nahoře výš, u kót dole pod čáru. */
+      const y=dir<0?pos-gap-r*rowH:r?pos+gap+cap+(r-1)*rowH:pos-gap;
+      s+=`<text x="${c.toFixed(1)}" y="${y.toFixed(1)}" class="w-dimt" text-anchor="middle" stroke="none"${z<1?` font-size="${(fs*z).toFixed(1)}"`:''}>${txt}</text>`;
     }
-    return {s,ext:off+tick+fs*0.22+maxR*rowH+fs*0.8};
+    const vne=dir<0?gap+cap+maxR*rowH:maxR?gap+cap+(maxR-1)*rowH:tick;
+    return {s,ext:off+vne+fs*0.1};
   }
   return {line};
 }

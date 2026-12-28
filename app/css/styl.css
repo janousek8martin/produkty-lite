@@ -219,7 +219,7 @@ ul.check{padding-left:4px;list-style:none;margin:0}ul.check li{margin:5px 0}
 }
 
 .vwrap{padding:16px;display:flex;flex-direction:column;gap:14px;max-width:1500px;margin:0 auto}
-.vtop{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;align-items:stretch}
+.vtop{display:grid;grid-template-columns:var(--sloupce,minmax(0,2fr) minmax(0,3fr));gap:14px;align-items:stretch}
 @media (max-width:900px){.vtop{grid-template-columns:1fr}}
 .v3dwrap.small{height:auto;min-height:320px}
 .vinfo{display:flex;flex-direction:column;gap:0}

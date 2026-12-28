@@ -142,7 +142,7 @@ function souhrn(){
   if(!isRez(p))Object.assign(t,{
     vrch:`desek: ${(p.vrch.vzor||'').length} · tloušťka ${v(p.vrch.t)} · šířky ${v(p.vrch.wS)} / ${v(p.vrch.wU)}`,
     svlaky:`šířka ${v(p.svlak.w)} · tloušťka ${v(p.svlak.t)}`,
-    nohy:`noh: ${v(p.nohy)} · kostek na nohu: ${v(p.kostek)} · ${p.spodek==='ram'?'s rámem':'bez rámu'}`,
+    nohy:`noh: ${v(p.nohy)} · kostek na nohu: ${v(p.kostek)}${p.spodek==='ram'?' · s rámem':''}`,
     hreby:'pravidla výpočtu, běžně se nemění',
     nosnost:nos?`${nos.toLocaleString('cs-CZ')} kg · jen pro nás`:'nezadána · jen pro nás'
   });
@@ -270,7 +270,8 @@ function bindViewBtns(){
 function stejneMeritko(el){
   if(!el)return;
   const w=[...el.querySelectorAll('.view svg')].map(s=>s.viewBox.baseVal.width);
-  el.style.setProperty('--sloupce',w.map(x=>`minmax(0,${Math.round(x)}fr)`).join(' '));
+  /* 74 px = mezera 14 + vnitřní okraje dvou panelů po 30; bez toho by měřítka nebyla přesně stejná. Horní řada (údaje, 3D) má stejné sloupce. */
+  if(w.length===2)[el,el.parentNode.querySelector('.vtop')].forEach(x=>x&&x.style.setProperty('--sloupce',`calc((100% - 74px) * ${(w[0]/(w[0]+w[1])).toFixed(4)} + 30px) minmax(0,1fr)`));
   const max=Math.max(...w);el.querySelectorAll('.view').forEach((v,i)=>v.style.setProperty('--pomer',Math.round(w[i]/max*100)+'%'));
 }
 
@@ -281,7 +282,7 @@ function openView(){
   const e=ok?eff(cur.p):null, g=ok?geom(e):null;g3=g;
   const row=(k,v)=>v?`<div class="kv"><span>${k}</span><b>${v}</b></div>`:'';
   const rozm=!g?'—':g.rez?`${fmt(g.H)} × ${fmt(g.W)} × ${fmt(g.L)} mm`:`${fmt(g.L)} × ${fmt(g.W)} × ${fmt(g.H)} mm`;
-  const konst=g&&!g.rez?[`${g.n} nohy × ${g.k} kostky`,g.spodek==='ram'?'s rámem':'bez rámu',g.fz?'frézované spodní desky':'',g.rz?'zkosené rohy':''].filter(Boolean).join(' · '):'';
+  const konst=g&&!g.rez?[`${g.n} nohy × ${g.k} kostky`,g.spodek==='ram'?'s rámem':'',g.fz?'frézované spodní desky':'',g.rz?'zkosené rohy':''].filter(Boolean).join(' · '):'';
   const v=ok?views(e,g):[];
   detail.innerHTML=`
   <div class="dhead" id="dhead"></div>
@@ -290,7 +291,7 @@ function openView(){
     <div class="vtop">
       <section class="panel vinfo"><h4 class="eyeb">Produkt</h4>
         ${row('Kategorie',esc(katName(cur.kat||'paleta')))}
-        ${row('Rozměr',rozm)}${row('Provedení',konst)}${row('Jakost řeziva',`${JAKOST[cur.p.jakost||2].n} a lepší`)}${(m=>row('Řezivo',esc(m.sk.n)))(material(cur))}${row('Tepelná úprava',cur.p.ispm?'ISPM 15':'')}
+        ${row('Rozměr',rozm)}${row('Provedení',konst)}${row('Jakost řeziva',`${JAKOST[cur.p.jakost||2].n}`)}${(m=>row('Řezivo',esc(m.sk.n)))(material(cur))}${row('Tepelná úprava',cur.p.ispm?'ISPM 15':'')}
         ${cur.popis?`<div class="kv full"><span>Popis</span><div>${esc(cur.popis)}</div></div>`:''}
         ${cur.poznamka?`<div class="kv full note"><span>Poznámka pro výrobu</span><div>${esc(cur.poznamka)}</div></div>`:''}
         ${ok?'':'<div class="warn">Karta nemá vyplněné všechny rozměry – doplň je v úpravě.</div>'}

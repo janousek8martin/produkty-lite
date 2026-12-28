@@ -23,8 +23,8 @@ function titulniStrana(K){
   const e=eff(K.p), g=geom(e);
   const radky=[['Verze karty',K.rev||1],['Rozměr (D × Š × V)',`${fmt(g.L)} × ${fmt(g.W)} × ${fmt(g.H)} mm`],
     ['Nohy',`${g.n} × ${g.k} kostky`],['Vrchní desky',`${[...g.vzor].map(c=>c==='U'?'Ú':'Š').join('-')}, mezera ${fmt(g.gap)} mm`],
-    ['Rám',g.spodek==='ram'?'s rámem':'bez rámu'],['Spodní desky',g.fz?'frézované':'nefrézované'],['Rohy',g.rz?'zkosené':'nezkosené'],['Tepelná úprava',K.p.ispm?'ISPM 15':'bez úpravy'],
-    ['Jakost řeziva',`${JAKOST[K.p.jakost||2].n} a lepší`],['Řezivo',material(K).sk.n],
+    ...(g.spodek==='ram'?[['Rám','s rámem']]:[]),['Spodní desky',g.fz?'frézované':'nefrézované'],['Rohy',g.rz?'zkosené':'nezkosené'],['Tepelná úprava',K.p.ispm?'ISPM 15':'bez úpravy'],
+    ['Jakost řeziva',`${JAKOST[K.p.jakost||2].n}`],['Řezivo',material(K).sk.n],
     ['Objem dřeva',`${(kusovnik(e,g).reduce((a,r)=>a+r.d*r.s*r.t*r.ks,0)/1e9).toFixed(4).replace('.',',')} m³ / ks`]];
   if(K.popis)radky.push(['Popis',K.popis]);
   if(K.poznamka)radky.push(['Poznámka pro výrobu',K.poznamka]);

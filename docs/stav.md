@@ -29,6 +29,7 @@ Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „68
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 28. 12. 2026 | Claude Code: kóty sedí na čáře a nepřekrývají se, čelní a boční pohled jsou stejně vysoké a zarovnané s horní řadou; „bez rámu“ a „a lepší“ se už nevypisuje. |
 | 28. 12. 2026 | Claude Code: čelní a boční pohled ve stejném měřítku (v náhledu vedle sebe, v úpravě pod sebou), údaje o produktu zhuštěné (bez názvu a kódu, ty jsou v liště), 3D model v náhledu větší. |
 | 28. 12. 2026 | Claude Code: čelní a boční pohled zvětšeny na úkor 3D modelu; nová volba tepelné úpravy ISPM 15 (karta a výrobní plán, ne tisk pro odběratele). Volitelné pole `p.ispm`, verze formátu beze změny. |
 | 28. 12. 2026 | Claude Code: úprava karty přepracována na číslované oddíly se souhrnem, cena v horní liště, kusovník a hřebíky sbalovací, lepší pořadí na mobilu. Výpočty a formát dat beze změny, testy 68/68. |
