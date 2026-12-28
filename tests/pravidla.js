@@ -294,6 +294,16 @@ function spustitPravidla(Z, E) {
     ok(!/ISPM 15/.test(E.titulniStrana(bez)), 'je i u karty bez úpravy');
     ok(E.porovnej(bez, s).pole.some(p => p.popis === 'Tepelná úprava ISPM 15' && p.po === 'ano'), 'chybí v porovnání verzí');
   });
+  t('Výroba: dny práce pily a výroby, pracovní dny a termín dotazu', ok => {
+    const k = { pila: 1.5, vytez: 60, palety: 20 };
+    const c = karta('EUR 1200×800'); c.vyroba = { ks: 30, od: new Date(2026, 0, 2, 12).getTime() };   // pátek
+    const m3 = E.cenaKarty(c).m3, p = E.praceZakazky(c, k);
+    ok(Math.abs(p.pila - m3 * 30 / 0.6 / 1.5) < 1e-9, 'pila ' + p.pila);
+    ok(p.vyroba === 1.5, 'výroba ' + p.vyroba);
+    ok(E.praceZakazky(c, {}).pila === null, 'bez kapacit se nepočítá');
+    ok(new Date(E.pracovniDny(c.vyroba.od, 1)).getDay() === 1, 'po pátku má být pondělí');
+    ok(new Date(E.terminDotazu(c, [c], k)).getDate() === 6, 'dotaz za 2 pracovní dny (úterý 6. 1.)');
+  });
   t('CSV: jen kód, název, kategorie a rozměr; žádné ceny, objem, jakost ani skupina', ok => {
     const csv = E.produktyCsv(Z.karty.map((k, i) => ({ id: 'i' + i, kod: 'P-' + i, nazev: k.nazev, kat: k.kat, p: JSON.parse(JSON.stringify(k.p)) })));
     const radky = csv.replace('﻿', '').split('\r\n');

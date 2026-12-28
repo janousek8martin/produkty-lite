@@ -5,7 +5,7 @@ const LS_CEN='produkty-lite-cenik-v1';
 const CEN_DEF={skupiny:[{id:'stavebni',n:'Stavební řezivo',kc:10000},{id:'paletove',n:'Paletové řezivo',kc:6000},{id:'fosny',n:'Fošny',kc:8000}]};
 /* Pevně dané v aplikaci (rozhodnutí vlastníka 22. 12. 2026): mění se jen aktualizací, ne v ceníku. */
 const HREBIK_KC=0.1, FREZ_KC=10;
-const cenikNacti=()=>{const c=ldJ(LS_CEN,null);return c&&Array.isArray(c.skupiny)?{skupiny:c.skupiny}:clone(CEN_DEF)};
+const cenikNacti=()=>{const c=ldJ(LS_CEN,null);return c&&Array.isArray(c.skupiny)?{skupiny:c.skupiny,...(c.kapacita?{kapacita:c.kapacita}:{})}:clone(CEN_DEF)};
 let cenik=cenikNacti();
 const saveCen=()=>svJ(LS_CEN,cenik);
 const katSk=kat=>({paleta:'paletove',paletove:'paletove',fosny:'fosny',ostatni:'paletove'}[kat]||'stavebni');
@@ -101,7 +101,8 @@ async function cenikExport(){
 /* nahraje ceník z obsahu souboru; vrací text hlášky */
 function cenikNahraj(d){
   const r=cenikZData(d);if(!r.ok)return {ok:false,hlaska:r.duvod};
-  cenik=r.cenik;saveCen();
+  const kapacita=(d.cenik&&d.cenik.kapacita)||cenik.kapacita;   // kapacity jsou v záloze, samostatný soubor ceníku je nemění
+  cenik=r.cenik;if(kapacita)cenik.kapacita=kapacita;saveCen();
   const bez=cards.filter(c=>!skupina(skId(c))&&!(c.p&&c.p.cenaM3>0)).length;
   return {ok:true,hlaska:'Ceník nahrán.'+(bez?` Pozor: ${bez} karet má skupinu řeziva, která v novém ceníku není (cena je u nich označena varováním).`:'')};
 }

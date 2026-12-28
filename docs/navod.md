@@ -20,6 +20,8 @@ Při prvním otevření si nastavíš heslo (aspoň 8 znaků). Aplikace se na n�
 - Úprava: otevři kartu → **Upravit** → **Uložit**. Vznikne nová verze.
 - Úprava je rozdělená do číslovaných oddílů (Základ, Rozměr, Vrchní desky, Svlaky, Nohy a spodek; pokročilé Hřebíky a Nosnost). Klepnutím oddíl otevřeš. Nápis **doplnit** ukazuje, kde něco chybí. Cena materiálu je vidět nahoře.
 - **Tepelná úprava ISPM 15** se zaškrtává v oddílu Základ. Ukáže se v kartě a ve výrobním plánu, na cenu vliv nemá.
+- **+ Odběratel** (na otevřené kartě): vybereš nebo napíšeš odběratele a cenu za kus.
+- **Dát do výroby:** počet kusů a pro koho. Nad seznamem produktů se ukáže, co se vyrábí. Po klepnutí na **Nastavit kapacity** se zobrazí ukazatele pily a výroby (plný pruh = 5 pracovních dní). Když už by zakázka měla být hotová, aplikace se zeptá, jestli se ještě vyrábí.
 - Červená hláška znamená, že kartu nejde uložit, dokud chybu neopravíš.
 
 - Záložka **Odběratelé**: vyber jméno v seznamu (nebo **+ Nový**) a vpravo doplň, co bere a za kolik. Seznam ukazuje nejvýš 10 jmen najednou, ostatní najdeš hledáním nebo šipkami. Kopírovat z něj nejde. Do tisku ani CSV se to nedostane.

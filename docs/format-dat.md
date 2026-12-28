@@ -69,6 +69,11 @@ Záloha i ceník se ukládají do obálky `produkty-lite-sifra` verze 1: `{"form
 
 - `karty[].p.ispm` (volitelné, od 28. 12. 2026): `true` = tepelná úprava ISPM 15; bez úpravy pole v kartě není. Starší karty a zálohy se čtou beze změny (verze formátu zůstává 1).
 
+## Výroba a kapacity (od 28. 12. 2026)
+- `karty[].vyroba` (volitelné): `{ ks, odb, od, dotaz }` – počet kusů, id odběratele, začátek a příští dotaz (ms). Nemění verzi karty.
+- `cenik.kapacita` (volitelné): `{ pila, vytez, palety }` – m³ kulatiny za den, výtěžnost v %, palet za den. Je v záloze, v samostatném souboru ceníku ne.
+- Verze formátu zůstává 1; starší zálohy se čtou beze změny.
+
 ## Aplikace na ploše a offline (krok 11)
 - Soubory: `app/manifest.webmanifest`, `app/sw.js` (service worker), `app/icons/` (ikony 180, 192, 512 px), `app/js/pwa.js`.
 - **Úložiště se nesdílí.** Aplikace v Safari a aplikace přidaná na plochu iPhonu mají **každá vlastní** `localStorage` [F pro iOS: web na ploše je samostatný kontejner]. Po přidání na plochu je proto potřeba udělat zálohu v Safari a načíst ji tlačítkem Import v aplikaci z plochy. Aplikace to na iPhonu a iPadu říká v pruhu nad seznamem produktů.

@@ -5,7 +5,7 @@ function dialog({title,text='',fields=[],ok='OK',danger=false}){
   return new Promise(res=>{
     const m=document.createElement('div');m.className='modal';
     m.innerHTML=`<div class="box"><h3>${esc(title)}</h3>${text?`<p style="margin:0 0 10px">${text}</p>`:''}
-      <div class="fg">${fields.map(f=>`<label>${esc(f.label)}${f.area?`<textarea data-f="${f.k}" rows="3">${esc(f.value||'')}</textarea>`:`<input ${f.pass?'type="password" ':''}data-f="${f.k}" value="${esc(f.value||'')}">`}</label>`).join('')}</div>
+      <div class="fg">${fields.map(f=>`<label>${esc(f.label)}${f.options?`<select data-f="${f.k}">${f.options.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('')}</select>`:f.area?`<textarea data-f="${f.k}" rows="3">${esc(f.value||'')}</textarea>`:`<input ${f.pass?'type="password" ':''}data-f="${f.k}" value="${esc(f.value||'')}">`}</label>`).join('')}</div>
       <div class="hint" id="dlgErr" style="color:#a32020"></div>
       <div class="row"><button class="ghost" data-a="x">Zrušit</button><button class="${danger?'danger':'primary'}" data-a="ok">${esc(ok)}</button></div></div>`;
     document.body.appendChild(m);
@@ -53,7 +53,7 @@ function renderBoard(keepFocus){
     return;
   }
   const list=filtered(cards).sort((a,b)=>(a.kat||'paleta')===(b.kat||'paleta')?(a.nazev||'').localeCompare(b.nazev||'','cs',{numeric:true}):KAT.findIndex(k=>k.id===(a.kat||'paleta'))-KAT.findIndex(k=>k.id===(b.kat||'paleta')));
-  board.innerHTML=instalaceBar()+zalohaBar()+staleBar()+filterBar(cards).replace('</div></div>',`</div><button class="seedbtn" onclick="doSeed()" title="Přidá chybějící základní palety a řezivo">+ Základní produkty</button></div>`)+(list.length?list.map(cardHtml).join(''):`<div class="empty">Nic neodpovídá filtru.</div>`);
+  board.innerHTML=instalaceBar()+zalohaBar()+staleBar()+vyrobaPanel()+filterBar(cards).replace('</div></div>',`</div><button class="seedbtn" onclick="doSeed()" title="Přidá chybějící základní palety a řezivo">+ Základní produkty</button></div>`)+(list.length?list.map(cardHtml).join(''):`<div class="empty">Nic neodpovídá filtru.</div>`);
   board.querySelectorAll('.card').forEach(el=>el.addEventListener('click',()=>location.hash='karta-'+el.dataset.id));
   bindFilters(board,renderBoard);
   if(keepFocus){const q=board.querySelector('.fq');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
@@ -65,7 +65,7 @@ function cardHtml(c){
     <div class="thumb">${thumb(c.p,260,118)}</div>
     <div class="body">
       <div class="t"><span>${esc(c.nazev||'Bez názvu')}</span><span class="code">${esc(c.kod||'')}</span></div>
-      <div class="m">${esc(katName(c.kat||'paleta'))} · ${g?(g.rez?`${fmt(g.H)} × ${fmt(g.W)} × ${fmt(g.L)} mm`:`${fmt(g.L)} × ${fmt(g.W)} × ${fmt(g.H)} mm`):'—'}</div>
+      <div class="m">${esc(katName(c.kat||'paleta'))} · ${g?(g.rez?`${fmt(g.H)} × ${fmt(g.W)} × ${fmt(g.L)} mm`:`${fmt(g.L)} × ${fmt(g.W)} × ${fmt(g.H)} mm`):'—'}</div>${c.vyroba?`<span class="vyrstitek">Vyrábí se · ${c.vyroba.ks} ks</span>`:''}
     </div></article>`;
 }
 
@@ -359,10 +359,10 @@ function renderHead(){
     acts=btn('Uložit','saveEdit()','primary')+btn('Zrušit','cancelEdit()')+(cur.nova?'':btn('Smazat kartu','delCard()','danger'));
   }else{
     const plan=isRez(cur.p)?'':btn('Výrobní plán',`location.hash='karta-${cur.id}-plan'`);
-    acts=btn('Upravit',`location.hash='karta-${cur.id}-edit'`,'primary')+btn('Tisk pro odběratele','printCard()')+btn('Duplikovat','dupCard()')+plan;
+    acts=btn('+ Odběratel','pridejOdberatele()')+(cur.vyroba?btn('Už se nevyrábí',`vyrobaKonec('${cur.id}')`):btn('Dát do výroby','dejDoVyroby()'))+btn('Upravit',`location.hash='karta-${cur.id}-edit'`,'primary')+btn('Tisk pro odběratele','printCard()')+btn('Duplikovat','dupCard()')+plan;
   }
   detail.querySelector('#dhead').innerHTML=`<button onclick="${editing?'cancelEdit()':"location.hash='produkty'"}" title="Zpět">←</button>
-    <div class="title"><b>${editing?(cur.nova?'Nová karta':'Úprava karty'):esc(cur.nazev||'Bez názvu')}</b><span class="code">${editing?esc(cur.nazev||''):esc(cur.kod||'')}</span></div>${editing?'<div class="dcena" id="dcena"></div>':''}${acts}`;
+    <div class="title"><b>${editing?(cur.nova?'Nová karta':'Úprava karty'):esc(cur.nazev||'Bez názvu')}</b><span class="code">${editing?esc(cur.nazev||''):esc(cur.kod||'')}</span>${!editing&&cur.vyroba?`<span class="vyrstitek">Vyrábí se · ${cur.vyroba.ks} ks${odbJmeno(cur.vyroba.odb)?' · '+esc(odbJmeno(cur.vyroba.odb)):''}</span>`:''}</div>${editing?'<div class="dcena" id="dcena"></div>':''}${acts}`;
   if(editing)updCena();
 }
 /* text s výsledkem kontroly a rozdílem oproti předchozí verzi pro potvrzovací okno */
@@ -406,6 +406,7 @@ function cancelEdit(){
 function dupCard(){
   const c=clone(cur);
   Object.assign(c,{id:uid(),kod:nextKod(),nazev:(c.nazev||'')+' (kopie)',rev:1,verze:[],hist:[],nova:true,created:Date.now(),updated:Date.now()});
+  delete c.vyroba;
   cards.unshift(c);save(true);location.hash='karta-'+c.id+'-edit';
 }
 async function delCard(){
