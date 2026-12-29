@@ -18,9 +18,11 @@
   <nav id="nav" class="nav"></nav>
   <div class="actions">
     <button class="primary" id="btnNew">+ Nová karta</button>
-    <button id="btnCsv" title="Seznam produktů do tabulky (bez cen)">Export produktů</button>
-    <button id="btnExport" title="Uložit zálohu do souboru">Záloha</button>
-    <button id="btnImport" title="Načíst zálohu ze souboru">Import</button>
+    <details class="menu" id="menu"><summary>Více</summary><div>
+      <button id="btnCsv" title="Seznam produktů do tabulky (bez cen)">Export produktů</button>
+      <button id="btnExport" title="Uložit zálohu do souboru">Záloha</button>
+      <button id="btnImport" title="Načíst zálohu ze souboru">Import</button>
+    </div></details>
     <input type="file" id="fileImport" accept=".json,application/json" hidden>
   </div>
 </header>

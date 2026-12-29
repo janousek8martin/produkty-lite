@@ -5,7 +5,7 @@ Adresa: https://janousek8martin.github.io/produkty-lite/
 ## 1. Na začátku
 - **iPhone:** otevři adresu v Safari → **Sdílet** → **Přidat na plochu**. Dál pracuj jen s ikonou **Produkty** na ploše.
 - Aplikace z plochy má **vlastní data**. Co bylo zadáno v Safari, přeneseš přes **Záloha** (v Safari) a **Import** (v aplikaci).
-- **MacBook a iPhone si data nesdílí.** Zvol jedno hlavní zařízení, kde upravuješ. Do druhého je přeneseš přes **Záloha** a **Import**.
+- **MacBook a iPhone si data nesdílí.** Zvol jedno hlavní zařízení, kde upravuješ. Do druhého je přeneseš přes **Záloha** a **Import**. **Záloha** a **Import** najdeš nahoře pod **Více**.
 
 ## Heslo
 Při prvním otevření si nastavíš heslo (aspoň 8 znaků). Aplikace se na něj ptá při každém spuštění. Zapiš si ho.
@@ -21,7 +21,7 @@ Při prvním otevření si nastavíš heslo (aspoň 8 znaků). Aplikace se na n�
 - Úprava je rozdělená do číslovaných oddílů (Základ, Rozměr, Vrchní desky, Svlaky, Nohy a spodek; pokročilé Hřebíky a Nosnost). Klepnutím oddíl otevřeš. Nápis **doplnit** ukazuje, kde něco chybí. Cena materiálu je vidět nahoře.
 - **Tepelná úprava ISPM 15** se zaškrtává v oddílu Základ. Ukáže se v kartě a ve výrobním plánu, na cenu vliv nemá.
 - **+ Odběratel** (na otevřené kartě): vybereš nebo napíšeš odběratele a cenu za kus.
-- **Dát do výroby:** počet kusů a pro koho. Nad seznamem produktů se ukáže, co se vyrábí. Po klepnutí na **Nastavit kapacity** se zobrazí ukazatele pily a výroby (plný pruh = 5 pracovních dní). Když už by zakázka měla být hotová, aplikace se zeptá, jestli se ještě vyrábí.
+- **Dát do výroby:** počet kusů a pro koho. Nad seznamem produktů se ukáže, co se vyrábí. Po klepnutí na **Nastavit kapacity** se zobrazí ukazatele pily a výroby (plný pruh = měsíc, tedy 21 pracovních dní). Zakázku odstraníš tlačítkem **Odstranit** v přehledu; řazené jsou od nejstarší. Když už by zakázka měla být hotová, aplikace se zeptá, jestli se ještě vyrábí.
 - Červená hláška znamená, že kartu nejde uložit, dokud chybu neopravíš.
 
 - Záložka **Odběratelé**: vyber jméno v seznamu (nebo **+ Nový**) a vpravo doplň, co bere a za kolik. Seznam ukazuje nejvýš 10 jmen najednou, ostatní najdeš hledáním nebo šipkami. Kopírovat z něj nejde. Do tisku ani CSV se to nedostane.

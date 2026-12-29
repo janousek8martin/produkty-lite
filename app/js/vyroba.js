@@ -2,7 +2,8 @@
 /* Výroba: co se právě vyrábí a jak je vytížená pila a výroba.
    Zakázka je jen údaj na kartě: karta.vyroba = { ks, odb, od, dotaz? }. Kapacity jsou v cenik.kapacita
    = { pila: m³ kulatiny za den, vytez: % řeziva z kulatiny, palety: ks za den }. Obojí jde do zálohy. */
-const TYDEN_DNI=5, BEZ_KAPACIT_DNI=7, ZNOVU_DNI=2;
+const MESIC_DNI=21,   // plný pruh = měsíc pracovních dní
+   BEZ_KAPACIT_DNI=7, ZNOVU_DNI=2;
 
 const kapacity=()=>cenik.kapacita||{};
 const veVyrobe=()=>cards.filter(c=>c.vyroba&&c.vyroba.ks>0).sort((a,b)=>a.vyroba.od-b.vyroba.od);
@@ -36,7 +37,7 @@ function terminDotazu(c,seznam,k){
 const dnyText=d=>{const x=Math.ceil(d*10-1e-9)/10;return `práce na ${x.toLocaleString('cs-CZ')} ${x===1?'den':!Number.isInteger(x)?'dne':x>=2&&x<=4?'dny':'dní'}`};
 const odbJmeno=id=>{const o=id&&odbNacti().find(x=>x.id===id);return o?o.nazev:''};
 function pruh(nazev,dni){
-  return `<div class="vyrr"><span>${nazev}</span><span>${dni>0?dnyText(dni):'volno'}</span></div><div class="vyrt${dni>TYDEN_DNI?' plno':''}"><i style="width:${Math.min(100,dni/TYDEN_DNI*100)}%"></i></div>`;
+  return `<div class="vyrr"><span>${nazev}</span><span>${dni>0?dnyText(dni):'volno'} z ${MESIC_DNI} v měsíci</span></div><div class="vyrt${dni>MESIC_DNI?' plno':''}"><i style="width:${Math.min(100,dni/MESIC_DNI*100)}%"></i></div>`;
 }
 /* panel nad seznamem produktů */
 function vyrobaPanel(){
@@ -46,7 +47,7 @@ function vyrobaPanel(){
   const dotazy=a.filter(c=>terminDotazu(c,a,k)<=ted).map(c=>`<div class="vyrdotaz"><span>Ještě se vyrábí <b>${esc(c.nazev||'Bez názvu')}</b> (${c.vyroba.ks} ks)?</span>
     <button class="primary" onclick="vyrobaTrva('${c.id}')">Ano</button><button onclick="vyrobaKonec('${c.id}')">Ne</button></div>`).join('');
   return `<section class="panel vyr">${pila?pruh('Pila',s.pila):''}${vyr?pruh('Výroba',s.vyroba):''}
-    ${a.length?`<ul>${a.map(c=>`<li><a href="#karta-${c.id}">${esc(c.nazev||'Bez názvu')}</a> · ${c.vyroba.ks} ks${odbJmeno(c.vyroba.odb)?' · '+esc(odbJmeno(c.vyroba.odb)):''}</li>`).join('')}</ul>`:''}
+    ${a.length?`<ul>${a.map(c=>`<li><span>${new Date(c.vyroba.od).toLocaleDateString('cs-CZ')} · <a href="#karta-${c.id}">${esc(c.nazev||'Bez názvu')}</a> · ${c.vyroba.ks} ks${odbJmeno(c.vyroba.odb)?' · '+esc(odbJmeno(c.vyroba.odb)):''}</span><button onclick="vyrobaKonec('${c.id}')">Odstranit</button></li>`).join('')}</ul>`:''}
     <button onclick="nastavKapacity()">${pila||vyr?'Kapacity':'Nastavit kapacity'}</button></section>${dotazy}`;
 }
 function prekresliPoVyrobe(){detail.hidden?renderMain():openView()}

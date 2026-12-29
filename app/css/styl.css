@@ -40,7 +40,15 @@ header.top{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:cen
 .filters{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:2px}
 .filters .fq,.box .fq{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;min-width:220px}
 .chipsf{display:flex;gap:6px;flex-wrap:wrap}
-.seedbtn{margin-left:auto;font-size:13.5px}
+/* horní lišta: všechna tlačítka stejná */
+.top .nb,.top .actions>button,.menu summary{box-sizing:border-box;height:38px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:#fff;color:var(--ink);font-size:15px;white-space:nowrap;cursor:pointer}
+.top .actions{display:flex;gap:8px;align-items:center;margin-left:auto}
+.menu{position:relative}
+.menu summary{list-style:none;gap:6px}.menu summary::-webkit-details-marker{display:none}.menu summary::after{content:'▾';font-size:12px}
+.menu>div{position:absolute;right:0;top:44px;z-index:20;display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.menu>div button{border:0;text-align:left;padding:9px 12px}.menu>div button:hover{background:#f1efe9}
+.top .actions>button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (max-width:600px){.top .nb,.top .actions>button,.menu summary{height:34px;padding:0 10px;font-size:14px}}
 .chipsf button{border-radius:999px;padding:5px 11px;font-size:13.5px}
 .chipsf button span{color:var(--muted);margin-left:3px}
 .chipsf button.on{background:#2b2a26;border-color:#2b2a26;color:#fff}.chipsf button.on span{color:#ccc}
@@ -251,12 +259,12 @@ ul.check{padding-left:4px;list-style:none;margin:0}ul.check li{margin:5px 0}
 .pr .del{border:0;background:transparent;color:#b9b2a4;font-size:18px;padding:2px 4px;cursor:pointer}.pr .del:hover{color:#b0501f}
 
 header.top .brand{color:inherit;text-decoration:none;font-weight:700;white-space:nowrap}
-.nav{display:flex;gap:2px;flex-wrap:nowrap;min-width:0}
+.nav{display:flex;gap:6px;flex-wrap:nowrap;min-width:0}
 .cenpanel{grid-column:1/-1;justify-self:center;width:100%;max-width:640px}
 .cenpanel table td input:not([type]){max-width:none}
 header.top{flex-wrap:wrap}
 .nb{position:relative;display:flex;align-items:center;gap:6px;padding:6px 9px;white-space:nowrap;border-radius:9px;color:#3a403b;text-decoration:none;font-size:14px;border:1px solid transparent}
-.nb:hover{background:#f1efe9}.nb.on{background:#1E2420;color:#fff}.nb svg{flex:none}
+.top .nb:hover{background:#f1efe9}.top .nb.on{background:#1E2420;border-color:#1E2420;color:#fff}
 
 .zm{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;max-width:760px}
 .zm.nova{border-color:#6B4E8C;box-shadow:inset 3px 0 0 #6B4E8C}
@@ -324,7 +332,7 @@ table.perm .c{text-align:center}table.perm input[type=checkbox]{width:18px;heigh
 /* výroba a vytížení */
 .vyr{grid-column:1/-1}
 .vyr ul{list-style:none;margin:0 0 8px;padding:0;font-size:14px}
-.vyr li{padding:3px 0}
+.vyr li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
 .vyr button{font-size:13px}
 .vyrr{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 .vyrt{height:10px;border-radius:5px;background:var(--bg);overflow:hidden;margin:3px 0 10px}

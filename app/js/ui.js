@@ -49,16 +49,15 @@ function bindFilters(root,rerender){
 function renderBoard(keepFocus){
   board.className='board';
   if(!cards.length){
-    board.innerHTML=`<div class="empty">Zatím tu nejsou žádné karty produktů.<br><br><button class="primary" onclick="askNew()">+ Vytvořit první kartu</button> <button onclick="doSeed()">Načíst základní produkty</button></div>`;
+    board.innerHTML=`<div class="empty">Zatím tu nejsou žádné karty produktů.<br><br><button class="primary" onclick="askNew()">+ Vytvořit první kartu</button></div>`;
     return;
   }
   const list=filtered(cards).sort((a,b)=>(a.kat||'paleta')===(b.kat||'paleta')?(a.nazev||'').localeCompare(b.nazev||'','cs',{numeric:true}):KAT.findIndex(k=>k.id===(a.kat||'paleta'))-KAT.findIndex(k=>k.id===(b.kat||'paleta')));
-  board.innerHTML=instalaceBar()+zalohaBar()+staleBar()+vyrobaPanel()+filterBar(cards).replace('</div></div>',`</div><button class="seedbtn" onclick="doSeed()" title="Přidá chybějící základní palety a řezivo">+ Základní produkty</button></div>`)+(list.length?list.map(cardHtml).join(''):`<div class="empty">Nic neodpovídá filtru.</div>`);
+  board.innerHTML=instalaceBar()+zalohaBar()+staleBar()+vyrobaPanel()+filterBar(cards)+(list.length?list.map(cardHtml).join(''):`<div class="empty">Nic neodpovídá filtru.</div>`);
   board.querySelectorAll('.card').forEach(el=>el.addEventListener('click',()=>location.hash='karta-'+el.dataset.id));
   bindFilters(board,renderBoard);
   if(keepFocus){const q=board.querySelector('.fq');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
 }
-function doSeed(){const n=seedZakladni();toast(n?`Přidáno ${n} základních produktů.`:'Základní produkty už v seznamu jsou.');renderMain()}
 function cardHtml(c){
   const ok=!missing(c.p).length, g=ok?geom(eff(c.p)):null;
   return `<article class="card" data-id="${c.id}">
@@ -104,6 +103,8 @@ function askNew2(kat){
   document.body.appendChild(m);
 }
 document.getElementById('btnNew').onclick=askNew;
+/* nabídka „Více“ se zavře po výběru i po klepnutí vedle */
+document.addEventListener('click',e=>{const m=document.getElementById('menu');if(m.open&&!e.target.closest('#menu summary'))m.open=false});
 
 /* ================= Detail ================= */
 /* Karta má dva režimy: náhled (čtení, tisk) a úprava. Uložení úpravy = nová verze; předchozí verze se drží

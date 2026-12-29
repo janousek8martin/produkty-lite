@@ -29,6 +29,7 @@ Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „68
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 29. 12. 2026 | Claude Code: pruhy pily a výroby z měsíční kapacity (21 dní), v přehledu výroby datum a tlačítko Odstranit, v liště jen „+ Nová karta“ a nabídka „Více“, sjednocená tlačítka, zrušeno tlačítko „+ Základní produkty“. |
 | 28. 12. 2026 | Claude Code: na kartě „+ Odběratel“ a „Dát do výroby“, štítek „Vyrábí se“, ukazatele vytížení pily a výroby, dotaz „Ještě se vyrábí?“. Kapacity se zadávají v aplikaci (nejsou v kódu). |
 | 28. 12. 2026 | Claude Code: kóty sedí na čáře a nepřekrývají se, čelní a boční pohled jsou stejně vysoké a zarovnané s horní řadou; „bez rámu“ a „a lepší“ se už nevypisuje. |
 | 28. 12. 2026 | Claude Code: čelní a boční pohled ve stejném měřítku (v náhledu vedle sebe, v úpravě pod sebou), údaje o produktu zhuštěné (bez názvu a kódu, ty jsou v liště), 3D model v náhledu větší. |
