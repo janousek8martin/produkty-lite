@@ -1,5 +1,22 @@
 # Stav projektu Produkty lite
 
+## Předání (29. 12. 2026) – začni tady
+**Živá aplikace:** https://janousek8martin.github.io/produkty-lite/ (v `main` je vše, nic rozdělaného).
+
+**Poslední práce (28. a 29. 12.):**
+- Úprava karty v číslovaných oddílech; čelní a boční pohled ve stejném měřítku, upravené kóty; volba ISPM 15 (karta a výrobní plán, ne tisk pro odběratele).
+- Na kartě „+ Odběratel“ a „Dát do výroby“. V seznamu produktů přehled výroby: pruhy pily a výroby z měsíční kapacity (21 pracovních dní), zakázky od nejstarší s tlačítkem „Odstranit“, dotaz „Ještě se vyrábí?“ (`app/js/vyroba.js`).
+- Horní lišta: „+ Nová karta“ a nabídka „Více“ (Export produktů, Záloha, Import). Tlačítko „+ Základní produkty“ zrušeno.
+
+**Ověřeno:** testy 70/70, průchod v prohlížeči na Windows v šířce počítače i telefonu.
+**Neověřeno:** Safari, skutečný iPhone a MacBook (změny od 24. 12.); tisk pro odběratele po úpravě kót.
+
+**Jak pokračovat na jiném počítači:** `git clone https://github.com/janousek8martin/produkty-lite` (nebo `git pull`), otevřít složku v Claude Code, AI si přečte `AGENTS.md`. Před prvním commitem nastavit neutrálního autora (viz `AGENTS.md`). Heslo, karty, ceny a kapacity gitem nechodí: v aplikaci **Více → Záloha** a na druhém zařízení **Více → Import**.
+
+**Jak vlastník chce pracovat:** česky, stručně a prakticky; návrh vzhledu nebo varianty před větší změnou; nasazení až po jeho schválení; žádná zbytečná upozornění v aplikaci.
+
+**Už rozhodnuto, znovu nenavrhovat:** měření používání a odesílání dat (odstraněno 24. 12.); blokování snímků obrazovky (necháno být).
+
 ## Kde jsme
 Plán (`docs/plan.md`) je schválený 19. 12. 2026. Rozhodnutí vlastníka: vše ANO; nosnost jen jako interní orientační údaj (nezaručujeme ji, zákazníkovi se netiskne); cena z ceníku řeziva v Kč/m³; náhled pro zákazníka jen model, rozměry a výkresy; veřejné repo a GitHub Pages.
 
@@ -20,15 +37,18 @@ Co kostra zatím je jen z prototypu a čeká na další kroky:
 - Uložení: klíče `produkty-lite-*` v `localStorage`. Data z prototypu se nepřebírají automaticky, jdou přes import zálohy.
 
 ## Co dál
-1. Vlastník doplní skutečné ceny a pošle zástupkyni ceník s heslem (záložka Ceník). Cena hřebíku a frézování je v `app/js/cenik.js` (0,10 a 10 Kč, ukázkové).
-2. Zkouška na iPhonu/MacBooku podle `docs/zkouska-iphone.md`, potom krok 12.
+1. Zástupkyně nebo vlastník vyzkouší výrobu: v aplikaci „Obnovit“, v přehledu výroby „Nastavit kapacity“ (kulatina za den, výtěžnost, palety za den).
+2. Vlastník doplní skutečné ceny a pošle zástupkyni ceník s heslem (záložka Ceník). Cena hřebíku a frézování je v `app/js/cenik.js` (0,10 a 10 Kč, ukázkové).
+3. Zkouška na iPhonu/MacBooku podle `docs/zkouska-iphone.md`, potom krok 12.
+4. Odloženo, čeká na vlastníka: posílání nabídky e-mailem (návrh: koncept zprávy s PDF, šablona „Dobrý den…“, popis a cena produktu, u ISPM 15 věta o úpravě, podpis) a klíč pro obnovu zapomenutého hesla.
 
 ## Jak spustit testy
-Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „68 / 68 v pořádku“ (23 zlatých čísel + 37 testů pravidel + 2 testy šifrování a odběratelů + 6 kontrol aplikace na plochu, ty jen přes server).
+Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „70 / 70 v pořádku“ (23 zlatých čísel + 39 testů pravidel + 2 testy šifrování a odběratelů + 6 kontrol aplikace na plochu, ty jen přes server).
 
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 29. 12. 2026 | Claude Code: nasazeno a doplněn předávací zápis. Neověřeno v Safari a na skutečných zařízeních. |
 | 29. 12. 2026 | Claude Code: pruhy pily a výroby z měsíční kapacity (21 dní), v přehledu výroby datum a tlačítko Odstranit, v liště jen „+ Nová karta“ a nabídka „Více“, sjednocená tlačítka, zrušeno tlačítko „+ Základní produkty“. |
 | 28. 12. 2026 | Claude Code: na kartě „+ Odběratel“ a „Dát do výroby“, štítek „Vyrábí se“, ukazatele vytížení pily a výroby, dotaz „Ještě se vyrábí?“. Kapacity se zadávají v aplikaci (nejsou v kódu). |
 | 28. 12. 2026 | Claude Code: kóty sedí na čáře a nepřekrývají se, čelní a boční pohled jsou stejně vysoké a zarovnané s horní řadou; „bez rámu“ a „a lepší“ se už nevypisuje. |
