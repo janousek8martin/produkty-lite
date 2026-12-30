@@ -37,6 +37,8 @@ Co kostra zatím je jen z prototypu a čeká na další kroky:
 - Uložení: klíče `produkty-lite-*` v `localStorage`. Data z prototypu se nepřebírají automaticky, jdou přes import zálohy.
 
 ## Co dál
+**Nejdřív rozhodnout:** revize návrhu v `docs/revize.md` (návrhy, zatím neschválené; otázky pro vlastníka jsou v oddílu 8).
+
 1. Zástupkyně nebo vlastník vyzkouší výrobu: v aplikaci „Obnovit“, v přehledu výroby „Nastavit kapacity“ (kulatina za den, výtěžnost, palety za den).
 2. Vlastník doplní skutečné ceny a pošle zástupkyni ceník s heslem (záložka Ceník). Cena hřebíku a frézování je v `app/js/cenik.js` (0,10 a 10 Kč, ukázkové).
 3. Zkouška na iPhonu/MacBooku podle `docs/zkouska-iphone.md`, potom krok 12.
@@ -48,6 +50,7 @@ Otevři `tests/index.html` (vedle složky `app/`). Očekávaný výsledek: „70
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 30. 12. 2026 | Claude Code: revize architektury, použitelnosti a zabezpečení, závěry v `docs/revize.md`. Kód beze změny, testy 70/70. Neověřeno v Safari a na skutečných zařízeních. |
 | 29. 12. 2026 | Claude Code: nasazeno a doplněn předávací zápis. Neověřeno v Safari a na skutečných zařízeních. |
 | 29. 12. 2026 | Claude Code: pruhy pily a výroby z měsíční kapacity (21 dní), v přehledu výroby datum a tlačítko Odstranit, v liště jen „+ Nová karta“ a nabídka „Více“, sjednocená tlačítka, zrušeno tlačítko „+ Základní produkty“. |
 | 28. 12. 2026 | Claude Code: na kartě „+ Odběratel“ a „Dát do výroby“, štítek „Vyrábí se“, ukazatele vytížení pily a výroby, dotaz „Ještě se vyrábí?“. Kapacity se zadávají v aplikaci (nejsou v kódu). |
