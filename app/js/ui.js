@@ -50,7 +50,7 @@ function bindFilters(root,rerender){
 function renderBoard(keepFocus){
   board.className='board';
   if(!cards.length){
-    board.innerHTML=`<div class="empty">Zatím tu nejsou žádné karty produktů.<br><br><button class="primary" data-klik="askNew">+ Vytvořit první kartu</button></div>`;
+    board.innerHTML=`<div class="empty">Zatím tu nejsou žádné karty produktů.<br><br><button class="primary" data-klik="askNew">Vytvořit první kartu</button></div>`;
     return;
   }
   const list=filtered(cards).sort((a,b)=>(a.kat||'paleta')===(b.kat||'paleta')?(a.nazev||'').localeCompare(b.nazev||'','cs',{numeric:true}):KAT.findIndex(k=>k.id===(a.kat||'paleta'))-KAT.findIndex(k=>k.id===(b.kat||'paleta')));
@@ -359,7 +359,7 @@ function renderHead(){
     acts=btn('Uložit','saveEdit','primary')+btn('Zrušit','cancelEdit')+(cur.nova?'':btn('Smazat kartu','delCard','danger'));
   }else{
     const plan=isRez(cur.p)?'':btn('Výrobní plán','jdi','',`karta-${cur.id}-plan`);
-    acts=btn('+ Odběratel','pridejOdberatele')+btn('Dát do výroby','dejDoVyroby')+btn('Upravit','jdi','primary',`karta-${cur.id}-edit`)+btn('Tisk pro odběratele','tiskKarty')+btn('Duplikovat','dupCard')+plan;
+    acts=btn('Přidat odběratele','pridejOdberatele')+btn('Dát do výroby','dejDoVyroby')+btn('Upravit','jdi','primary',`karta-${cur.id}-edit`)+btn('Tisk pro odběratele','tiskKarty')+btn('Duplikovat','dupCard')+plan;
   }
   detail.querySelector('#dhead').innerHTML=`<button data-klik="${editing?'cancelEdit':'jdi'}" data-a="produkty" title="Zpět">←</button>
     <div class="title"><b>${editing?(cur.nova?'Nová karta':'Úprava karty'):esc(cur.nazev||'Bez názvu')}</b><span class="code">${editing?esc(cur.nazev||''):esc(cur.kod||'')}</span>${!editing&&ksKarty(cur.id)?`<span class="vyrstitek">Vyrábí se · ${ksKarty(cur.id)} ks</span>`:''}</div>${editing?'<div class="dcena" id="dcena"></div>':''}${acts}`;

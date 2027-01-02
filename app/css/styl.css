@@ -45,14 +45,14 @@ header.top{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:cen
 .filters .fq,.box .fq{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;min-width:220px}
 .chipsf{display:flex;gap:6px;flex-wrap:wrap}
 /* horní lišta: všechna tlačítka stejná */
-.top .nb,.top .actions>button,.menu summary{box-sizing:border-box;height:38px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:#fff;color:var(--ink);font-size:15px;white-space:nowrap;cursor:pointer}
+.top .nb,.top .actions>button,.menu summary{box-sizing:border-box;height:36px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:#fff;color:var(--ink);font-size:14px;white-space:nowrap;cursor:pointer}
 .top .actions{display:flex;gap:8px;align-items:center;margin-left:auto}
 .menu{position:relative}
 .menu summary{list-style:none;gap:6px}.menu summary::-webkit-details-marker{display:none}.menu summary::after{content:'▾';font-size:12px}
 .menu>div{position:absolute;right:0;top:44px;z-index:20;display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
-.menu>div button{border:0;text-align:left;padding:9px 12px}.menu>div button:hover{background:#f1efe9}
+.menu>div button{border:0;text-align:left;padding:6px 12px}.menu>div button:hover{background:#f1efe9}
 .top .actions>button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-@media (max-width:600px){.top .nb,.top .actions>button,.menu summary{height:34px;padding:0 10px;font-size:14px}}
+@media (max-width:600px){.top .nb,.top .actions>button,.menu summary{padding:0 10px}}
 .chipsf button{border-radius:999px;padding:5px 11px;font-size:13.5px}
 .chipsf button span{color:var(--muted);margin-left:3px}
 .chipsf button.on{background:var(--accent);border-color:var(--accent);color:#fff}.chipsf button.on span{color:#dce8df}
@@ -298,7 +298,7 @@ table.perm .c{text-align:center}table.perm input[type=checkbox]{width:18px;heigh
 .odb input{-webkit-user-select:text;user-select:text}
 .odb input,.odb select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;max-width:100%}
 .odb #odbProdukt{width:100%;margin-bottom:8px}
-.odbnahore{display:flex;gap:8px;margin-bottom:8px}.odbnahore input{flex:1;min-width:0}
+.odbnahore{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}.odbnahore input{width:100%;min-width:0}
 .odbradek{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-radius:9px;background:none;padding:8px}
 .odbstrany{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--muted);font-size:13px}
 .odbradek.on{background:#eef6f0}
@@ -330,7 +330,7 @@ table.perm .c{text-align:center}table.perm input[type=checkbox]{width:18px;heigh
 .vyr{grid-column:1/-1}
 .vyr ul{list-style:none;margin:0 0 8px;padding:0;font-size:14px}
 .vyr li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
-.vyr button{min-height:30px;padding:3px 10px;font-size:13px}
+
 .vyr h3{margin:0 0 8px}.vyr h3 small,.odhad small{font-weight:400;color:var(--muted)}
 .vyr{padding-top:10px;padding-bottom:10px}.vyrhl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.vyrhl h3{margin:0}
 .vyrpruhy{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 20px}
@@ -374,7 +374,7 @@ details.tab[open] summary{margin-bottom:8px}
   .dgrid.edit #warns{order:-2}
   .dgrid.edit #warns:empty{display:none}
 }
-@media (max-width:600px){.dhead{gap:6px;padding:7px 12px}.dhead button{padding:5px 9px;font-size:13.5px}}
+@media (max-width:600px){.dhead{gap:6px;padding:7px 12px}.dhead button{padding:6px 10px}}
 .sloupec{display:flex;flex-direction:column;gap:8px}
 .odbdetail h2 small{font-size:13px;font-weight:400;color:var(--muted)}
 .odbhist{margin-top:16px}.odbhist summary{cursor:pointer;color:var(--muted)}.odbhist table{width:100%;margin-top:6px}

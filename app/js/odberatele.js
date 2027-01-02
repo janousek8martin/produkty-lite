@@ -73,7 +73,7 @@ function odberateleHtml(){
   const o=odbNacti().find(x=>x.id===odbVyber);
   return `<div class="odb${o?' vybrano':''}">
     <aside class="panel">
-      <div class="odbnahore"><input type="search" id="odbQ" placeholder="Jméno nebo výrobek…" value="${esc(odbHledej)}" autocomplete="off"><button class="primary" id="odbNovy">+ Nový</button></div>
+      <div class="odbnahore"><input type="search" id="odbQ" placeholder="Jméno nebo výrobek…" value="${esc(odbHledej)}" autocomplete="off"><button class="primary" id="odbNovy">Přidat odběratele</button></div>
       ${odbFiltrHtml()}
       <div id="odbSeznam">${odbSeznamHtml()}</div>
     </aside>
@@ -94,7 +94,7 @@ function odbDetailHtml(o){
     <header><h2>${esc(o.nazev)} <small>${esc(o.zkratka)}</small></h2><button data-prejmenuj>Upravit</button></header>
     <h3>Odebírá · ceny bez DPH</h3>
     ${o.polozky.length?`<ul>${o.polozky.map(polozka).join('')}</ul>`:'<p class="odbnic">Zatím nic.</p>'}
-    <select class="odbpridat" data-pridat><option value="">+ Přidat výrobek…</option>${volby(null)}</select>
+    <select class="odbpridat" data-pridat><option value="">Přidat výrobek…</option>${volby(null)}</select>
     ${odbHistorieHtml(o)}
     <div class="odbdole"><button class="danger" data-zrus>Smazat odběratele</button></div>`;
 }

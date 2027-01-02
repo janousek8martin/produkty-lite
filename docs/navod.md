@@ -20,18 +20,18 @@ Když heslo zapomeneš, nové ti nastaví správce.
 - Ceny vidíš po otevření karty, v seznamu nejsou.
 
 ## 3. Karty
-- **+ Nová karta** → kategorie → šablona nebo kopie existující karty → rozměry → **Uložit**.
+- **Nová karta** → kategorie → šablona nebo kopie existující karty → rozměry → **Uložit**.
 - Úprava: otevři kartu → **Upravit** → **Uložit**. Vznikne nová verze.
 - Úprava je rozdělená do číslovaných oddílů (Základ, Rozměr, Vrchní desky, Svlaky, Nohy a spodek; pokročilé Hřebíky a Nosnost). Klepnutím oddíl otevřeš. Nápis **doplnit** ukazuje, kde něco chybí. Cena materiálu je vidět nahoře.
 - **Tepelná úprava ISPM 15** se zaškrtává v oddílu Základ. Ukáže se v kartě a ve výrobním plánu, na cenu vliv nemá.
-- **+ Odběratel** (na otevřené kartě): vybereš nebo napíšeš odběratele a cenu za kus.
+- **Přidat odběratele** (na otevřené kartě): vybereš nebo napíšeš odběratele a cenu za kus.
 - **Dát do výroby:** počet kusů a pro koho. Na jeden výrobek můžeš zadat víc zakázek. Nad seznamem produktů se ukáže, co se vyrábí.
 - Hotovou zakázku odstraníš v přehledu tlačítkem **Hotovo**. Průběžně nic přepisovat nemusíš. Když už by měla být hotová, aplikace se zeptá, jestli se ještě vyrábí.
 - **Vytížení pily a výroby** je jen odhad podle zadaných zakázek. Kapacity zadáš tlačítkem **Nastavit kapacity** (plný pruh = měsíc, tedy 21 pracovních dní).
 - **Za jak dlouho to bude:** na kartě u ceny napiš **Počet kusů** a uvidíš, za kolik pracovních dní by bylo asi hotovo. Zakázka tím nevznikne.
 - Červená hláška znamená, že kartu nejde uložit, dokud chybu neopravíš.
 
-- Záložka **Odběratelé**: v seznamu jsou jen zkratky, celé jméno se ukáže po klepnutí. Nového přidáš přes **+ Nový**, vpravo doplň, co bere a za kolik. Hledat můžeš i podle celého jména, seznam ukazuje nejvýš 10 zkratek najednou. Každá nová cena se sama zapíše do **Historie nabídek**. Kopírovat z něj nejde. Do tisku ani CSV se to nedostane.
+- Záložka **Odběratelé**: v seznamu jsou jen zkratky, celé jméno se ukáže po klepnutí. Nového přidáš přes **Přidat odběratele**, vpravo doplň, co bere a za kolik. Hledat můžeš i podle celého jména, seznam ukazuje nejvýš 10 zkratek najednou. Každá nová cena se sama zapíše do **Historie nabídek**. Kopírovat z něj nejde. Do tisku ani CSV se to nedostane.
 
 ## 4. Pro zákazníka
 - Na kartě **Tisk pro odběratele**: název, kód, datum, pohled, výkresy a kusovník. Ceny tam nejsou.

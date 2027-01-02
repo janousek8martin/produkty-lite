@@ -60,7 +60,7 @@ function cenikHtml(){
     ${cenik.skupiny.map((s,i)=>{const n=skPouziva(s.id).length;
       return `<tr><td><input data-sk="${i}" data-f="n" value="${esc(s.n)}"></td><td class="n"><input type="number" step="100" data-sk="${i}" data-f="kc" value="${s.kc}" style="width:110px;text-align:right"></td><td class="n">${n}</td>
       <td class="n"><button data-klik="skDel" data-a="${i}">Smazat</button></td></tr>`}).join('')}</tbody></table>
-    <div style="margin-top:10px"><button data-klik="skAdd">+ Přidat skupinu</button></div>
+    <div style="margin-top:10px"><button data-klik="skAdd">Přidat skupinu</button></div>
     <div class="hint">Předvyplněné ceny jsou jen ukázkové, nahraď je skutečnými.</div>
     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button id="cenExport">Uložit ceník do souboru</button><button id="cenImport">Načíst ceník ze souboru</button>
       <input type="file" id="cenFile" accept=".json,application/json" hidden></div></div>`;

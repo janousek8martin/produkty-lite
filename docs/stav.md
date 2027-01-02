@@ -57,6 +57,7 @@ Otevři `tests/index.html` (vedle složky `app/`). Všechny testy včetně průc
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 2. 1. 2027 | Claude Code: sjednocená velikost a popisky tlačítek (Přidat odběratele, bez plusů), hledání u odběratelů na celou šířku. Testy 101/101 (po nich už jen úprava CSS), typy v pořádku. Nasazeno po schválení vlastníka. |
 | 2. 1. 2027 | Claude Code: přihlášení po F5 prodlouženo z 5 na 30 minut; místo přepínače všechny tři pohledy najednou. Testy 101/101, typy v pořádku. Neověřeno: Safari, MacBook. Nasazeno po schválení vlastníka. |
 | 2. 1. 2027 | Claude Code: přihlášení přežije F5 (5 minut), cena nad kusovníkem, jednotná tlačítka, jeden náhled s přepínačem 3D/Čelo/Bok. Testy 101/101, typy v pořádku. Neověřeno: Safari, MacBook. Nasazeno po schválení vlastníka. |
 | 2. 1. 2027 | Claude Code: vytížení vždy viditelné a kompaktní, filtr odběratelů podle výrobku, menší pohledy v kartě, větší cena materiálu. Testy 100/100, typy v pořádku. Neověřeno: Safari, MacBook. Nasazeno po schválení vlastníka. |
