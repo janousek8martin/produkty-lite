@@ -43,7 +43,7 @@ Co kostra zatím je jen z prototypu a čeká na další kroky:
 2. Vlastník doplní skutečné ceny a pošle zástupkyni ceník s heslem (záložka Ceník). Cena hřebíku a frézování je v `app/js/cenik.js` (0,10 a 10 Kč, ukázkové).
 3. Zkouška na MacBooku, potom krok 12. iPhone se používat nebude (vlastník 2. 1. 2027), nezkoušet a neopravovat pro něj nic.
 4. Odloženo, čeká na vlastníka: posílání nabídky e-mailem (návrh: koncept zprávy s PDF, šablona „Dobrý den…“, popis a cena produktu, u ISPM 15 věta o úpravě, podpis) a klíč pro obnovu zapomenutého hesla.
-5. Automatické zálohy přes Google: správce skript nastavil ve svém současném účtu Google, adresa je v aplikaci, zatím nenasazeno. Po schválení nasadit, pak zkusit s kódem uložení na Disk (ukázková data) a Safari. Zapínají se v **Více → Heslo a správce → Automatické zálohy** po nastavení klíče správce.
+5. Automatické zálohy přes Google: správce skript nastavil ve svém současném účtu Google, adresa je v nasazené aplikaci. Teď zkusit s kódem uložení na Disk (ukázková data) a Safari. Zapínají se v **Více → Heslo a správce → Automatické zálohy** po nastavení klíče správce.
 
 ## Jak spustit testy
 Otevři `tests/index.html` (vedle složky `app/`). Všechny testy včetně průchodu obrazovkami spustí `node tests/spust.mjs` (v Chromu bez okna; když Chrome není, vypíše adresu k otevření). Očekávaný výsledek: „100 / 100 v pořádku“. Kontrola typů: `npm ci --ignore-scripts` a `npm run typy`. Při otevření stránky bez spouštěče se testy obrazovek přeskočí. Stejné testy běží před každým nasazením, při chybě se nic nenasadí.
@@ -51,7 +51,7 @@ Otevři `tests/index.html` (vedle složky `app/`). Všechny testy včetně průc
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
-| 2. 1. 2027 | Claude Code: doplněna adresa Google skriptu. Skript z aplikace odpovídá a špatný kód odmítá, jiné skripty a adresy aplikace blokuje (vestavěný prohlížeč, Windows). Testy 100/100. Neověřeno: uložení na Disk se správným kódem, noční úklid, Safari. Nenasazeno. |
+| 2. 1. 2027 | Claude Code: doplněna adresa Google skriptu. Skript z aplikace odpovídá a špatný kód odmítá, jiné skripty a adresy aplikace blokuje (vestavěný prohlížeč, Windows). Testy 100/100. Neověřeno: uložení na Disk se správným kódem, noční úklid, Safari. Nasazeno po schválení vlastníka. |
 | 2. 1. 2027 | Claude Code: Google skript omezen přes `appsscript.json` jen na soubory, které sám vytvořil, bez přístupu k cizím adresám; návod ke kontrole. První nasazení správce pouštělo jen přihlášené (401), nastaví se znovu. |
 | 2. 1. 2027 | Claude Code: připraven Google skript pro automatické zálohy (příjem, úklid 30 denních a měsíční, e-mail při výpadku) a odesílání z aplikace, vypnuté a nenasazené. Testy 99/99 ve vestavěném prohlížeči na Windows, služby Googlu v nich jen napodobené. Neověřeno na skutečném účtu Google ani v Safari. |
 | 2. 1. 2027 | Claude Code: automatické zálohy přes Cloudflare na přání vlastníka odstraněny ještě před nasazením, zálohuje se ručně do souboru. Zkouška nasazené verze v Safari na macOS bez chyby (77/77). |
