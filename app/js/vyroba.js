@@ -66,7 +66,7 @@ const dnyText=d=>{const x=Math.ceil(d*10-1e-9)/10;return `práce na ${x.toLocale
 const odbJmeno=id=>{const o=id&&odbNacti().find(x=>x.id===id);return o?o.zkratka:''};   // jen zkratka
 function pruh(nazev,dni){
   const volno=Math.floor(MESIC_DNI-dni+1e-9);
-  return `<div class="vyrr"><span>${nazev}: ${dni>0?dnyText(dni):'bez práce'}</span><span>${volno>0?`volno asi ${volno} z ${MESIC_DNI} dní v měsíci`:'měsíc je plný'}</span></div><div class="vyrt${dni>MESIC_DNI?' plno':''}"><i style="width:${Math.min(100,dni/MESIC_DNI*100)}%"></i></div>`;
+  return `<div class="vyrp"><div class="vyrr"><span><b>${nazev}</b> · ${dni>0?dnyText(dni):'bez práce'}</span><span>${volno>0?`volno ${volno} z ${MESIC_DNI} dní`:'měsíc je plný'}</span></div><div class="vyrt${dni>MESIC_DNI?' plno':''}"><i style="width:${Math.min(100,dni/MESIC_DNI*100)}%"></i></div></div>`;
 }
 /* řádek zakázky: v přehledu i s názvem produktu, na kartě bez něj */
 function zakRadek(z,sNazvem){
@@ -77,14 +77,13 @@ function zakRadek(z,sNazvem){
 /* panel nad seznamem produktů */
 function vyrobaPanel(){
   const k=kapacity(), a=veVyrobe(), pila=k.pila>0&&k.vytez>0, vyr=k.palety>0;
-  if(!a.length&&!pila&&!vyr)return '';
   const s=vytizeni(a,k), ted=Date.now();
   const dotazy=a.filter(z=>terminDotazu(z,a,k)<=ted).map(z=>{const odb=odbJmeno(z.odb);
     return `<div class="vyrdotaz"><span>Ještě se vyrábí <b>${esc(kartaZak(z).nazev||'Bez názvu')}</b>${odb?' · '+esc(odb):''} (${z.ks} ks)?</span>
     <button class="primary" data-klik="zakTrva" data-a="${z.id}">Ano</button><button data-klik="zakHotovo" data-a="${z.id}">Ne, hotovo</button></div>`}).join('');
-  return `${dotazy}<section class="panel vyr"><h3>Vytížení <small>odhad podle zadaných zakázek</small></h3>${pila?pruh('Pila',s.pila):''}${vyr?pruh('Výroba',s.vyroba):''}
-    ${a.length?`<ul>${a.map(z=>zakRadek(z,true)).join('')}</ul>`:''}
-    <button data-klik="nastavKapacity">${pila||vyr?'Kapacity':'Nastavit kapacity'}</button></section>`;
+  return `${dotazy}<section class="panel vyr"><div class="vyrhl"><h3>Vytížení <small>odhad podle zadaných zakázek</small></h3><button data-klik="nastavKapacity">${pila||vyr?'Kapacity':'Nastavit kapacity'}</button></div>
+    ${pila||vyr||!a.length?`<div class="vyrpruhy">${pila||!a.length?pruh('Pila',s.pila):''}${vyr||!a.length?pruh('Výroba',s.vyroba):''}</div>`:''}
+    ${a.length?`<ul>${a.map(z=>zakRadek(z,true)).join('')}</ul>`:''}</section>`;
 }
 /* panel na kartě: zakázky jen na tento produkt */
 function zakKartaHtml(c){

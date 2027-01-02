@@ -8,6 +8,8 @@
 - Na kartě „+ Odběratel“ a „Dát do výroby“. V seznamu produktů přehled výroby: pruhy pily a výroby z měsíční kapacity (21 pracovních dní), zakázky od nejstarší s tlačítkem „Odstranit“, dotaz „Ještě se vyrábí?“ (`app/js/vyroba.js`).
 - Horní lišta: „+ Nová karta“ a nabídka „Více“ (Export produktů, Záloha, Import). Tlačítko „+ Základní produkty“ zrušeno.
 
+**Poslední úpravy (2. 1. 2027):** vytížení se ukazuje i bez zakázek a je nižší; odběratele jde filtrovat podle výrobku a hledat i podle jeho názvu a kódu (výsledky dál jen zkratky, po 10); pohledy v kartě menší; cena materiálu v úpravě karty větší. Testy 100/100, typy v pořádku; vzhled ověřen jen na Windows.
+
 **Ověřeno:** testy 70/70, průchod v prohlížeči na Windows v šířce počítače i telefonu.
 **Neověřeno:** Safari, skutečný iPhone a MacBook (změny od 24. 12.); tisk pro odběratele po úpravě kót.
 
@@ -51,6 +53,7 @@ Otevři `tests/index.html` (vedle složky `app/`). Všechny testy včetně průc
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 2. 1. 2027 | Claude Code: vytížení vždy viditelné a kompaktní, filtr odběratelů podle výrobku, menší pohledy v kartě, větší cena materiálu. Testy 100/100, typy v pořádku. Neověřeno: Safari, MacBook. Nasazeno po schválení vlastníka. |
 | 2. 1. 2027 | Claude Code: doplněna adresa Google skriptu. Skript z aplikace odpovídá a špatný kód odmítá, jiné skripty a adresy aplikace blokuje (vestavěný prohlížeč, Windows). Testy 100/100. Neověřeno: uložení na Disk se správným kódem, noční úklid, Safari. Nasazeno po schválení vlastníka. |
 | 2. 1. 2027 | Claude Code: Google skript omezen přes `appsscript.json` jen na soubory, které sám vytvořil, bez přístupu k cizím adresám; návod ke kontrole. První nasazení správce pouštělo jen přihlášené (401), nastaví se znovu. |
 | 2. 1. 2027 | Claude Code: připraven Google skript pro automatické zálohy (příjem, úklid 30 denních a měsíční, e-mail při výpadku) a odesílání z aplikace, vypnuté a nenasazené. Testy 99/99 ve vestavěném prohlížeči na Windows, služby Googlu v nich jen napodobené. Neověřeno na skutečném účtu Google ani v Safari. |

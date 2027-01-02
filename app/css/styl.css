@@ -226,7 +226,7 @@ ul.check{padding-left:4px;list-style:none;margin:0}ul.check li{margin:5px 0}
   #print .pp table{font-size:8.5pt}
 }
 
-.vwrap{padding:16px;display:flex;flex-direction:column;gap:14px;max-width:1500px;margin:0 auto}
+.vwrap{padding:16px;display:flex;flex-direction:column;gap:14px;max-width:1000px;margin:0 auto}
 .vtop{display:grid;grid-template-columns:var(--sloupce,minmax(0,2fr) minmax(0,3fr));gap:14px;align-items:stretch}
 @media (max-width:900px){.vtop{grid-template-columns:1fr}}
 .v3dwrap.small{height:auto;min-height:320px}
@@ -300,6 +300,7 @@ table.perm .c{text-align:center}table.perm input[type=checkbox]{width:18px;heigh
 .odb{grid-column:1/-1;justify-self:center;width:100%;max-width:980px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:start;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .odb input{-webkit-user-select:text;user-select:text}
 .odb input,.odb select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;max-width:100%}
+.odb #odbProdukt{width:100%;margin-bottom:8px}
 .odbnahore{display:flex;gap:8px;margin-bottom:8px}.odbnahore input{flex:1;min-width:0}
 .odbradek{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-radius:9px;background:none;padding:8px}
 .odbstrany{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--muted);font-size:13px}
@@ -334,9 +335,12 @@ table.perm .c{text-align:center}table.perm input[type=checkbox]{width:18px;heigh
 .vyr li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
 .vyr button{font-size:13px}
 .vyr h3{margin:0 0 8px}.vyr h3 small,.odhad small{font-weight:400;color:var(--muted)}
+.vyr{padding-top:10px;padding-bottom:10px}.vyrhl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.vyrhl h3{margin:0}
+.vyrpruhy{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 20px}
+.vyr ul:last-child{margin-bottom:0}
 .vyr li{flex-wrap:wrap}.vyr .kusu{white-space:nowrap}.vyr .kusu button{margin-left:8px}
 .vyrr{display:flex;justify-content:space-between;gap:8px;font-size:14px}
-.vyrt{height:10px;border-radius:5px;background:var(--bg);overflow:hidden;margin:3px 0 10px}
+.vyrt{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin:3px 0}
 .vyrt i{display:block;height:100%;background:var(--accent)}
 .vyrt.plno i{background:#c0392b}
 .vyrdotaz{grid-column:1/-1;background:var(--warn-bg);color:var(--warn);border:2px solid #e39a3b;font-size:16px;border-radius:10px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -357,10 +361,11 @@ table.perm .c{text-align:center}table.perm input[type=checkbox]{width:18px;heigh
 .krok .telo{padding:2px 12px 12px}
 .pokroc{font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:14px 2px 6px}
 .dcena{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;margin-right:6px}
-.dcena small{font-size:11.5px;color:var(--muted)}
+.dcena small{font-size:12px;color:var(--muted)}
+.dcena b{font-size:24px;white-space:nowrap}
 .dgrid.edit{grid-template-columns:390px 1fr}
 .dgrid.edit .v3dwrap{height:270px;margin-top:12px}
-.dgrid.edit .views{grid-template-columns:minmax(0,1fr);justify-items:center}
+.dgrid.edit .views{grid-template-columns:minmax(0,1fr);justify-items:center;width:100%;max-width:640px;justify-self:center}
 .dgrid.edit .views .view{width:var(--pomer,100%)}
 @media (max-width:900px){.dgrid.edit .views .view{width:100%}}
 .ispm{display:inline-block;border:1.5px solid currentColor;border-radius:6px;padding:1px 8px;font-size:12.5px;font-weight:700;white-space:nowrap}
