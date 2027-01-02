@@ -39,7 +39,7 @@ Ověřeno: přečtený kód, testy 70/70, krajní situace vyzkoušené na místn
 - **Správce jako držitel druhého klíče**, ne jako uživatelský účet. Data otevře uživatel svým heslem, nebo správce svým klíčem.
 - [F] Šifrovací část už existovala (commit `96005d1`) a zmizela spolu s měřením (`03272ce`). Jde vrátit **bez měření a odesílání dat**. Místo uložení nezašifrovaných dat má správce nastavit nové heslo.
 - **Zálohu otevře jen správce.** Klíč nenahrazuje zálohu, při ztrátě notebooku jsou potřeba obě věci.
-- CSV omezit nebo zrušit. Neukládat údaje, které k práci nejsou nutné.
+- Neukládat údaje, které k práci nejsou nutné.
 - Úplně zabránit vynesení údajů, které člověk při práci vidí, žádná aplikace neumí.
 
 ### Kde jsou data (rozhodnutí vlastníka 2. 1. 2027)
@@ -51,7 +51,7 @@ Správce je vlastník. Kód: `app/js/trezor.js`, `sifra.js`, `zabezpeceni.js`.
 2. **Data vázaná na prohlížeč:** po nastavení správce je k odemčení potřeba heslo i klíč zařízení, který nejde z prohlížeče vyexportovat. Chrání proti zkopírování uložených dat. Nechrání, když někdo zkopíruje celý profil prohlížeče nebo počítač [O]. Bez správce se nezapíná, aby ztráta klíče neznamenala ztrátu dat.
 3. **Automatický zámek** po 30 minutách bez práce (rozepsaná karta se vrátí), tlačítko „Zamknout“ a změna hesla.
 4. **Zákaz spojení na cizí adresy** a kódu zapsaného v HTML (CSP). Nezabrání člověku, který ovládá prohlížeč.
-5. **CSV** zatím zůstává, vlastník rozhodne. Obsahuje kód, název, kategorii a rozměr, žádné ceny ani odběratele.
+5. **CSV** zůstává (vlastník 2. 1. 2027). Obsahuje kód, název, kategorii a rozměr, žádné ceny ani odběratele.
 6. **Zkratky odběratelů:** v seznamu, na kartě i ve výrobě je jen zkratka, celé jméno až po rozkliknutí odběratele. Hledat jde i podle jména. Chrání před pohledem a fotkou seznamu, v datech jména zůstávají.
 
 Meze: kdo zná heslo a má odemčenou aplikaci, data uvidí a může je vyfotit. Umělá inteligence z fotek udělá tabulku a poradí i laikovi, jak data z otevřené stránky vytáhnout. Další zákazy kopírování proto nemají cenu. MacBook není firemní, tuhle část vlastník neřeší (2. 1. 2027).
@@ -132,7 +132,6 @@ Cílem je, aby zástupkyně začala pracovat co nejdřív. Kroky 1 až 4 jsou na
 **Zbývá rozhodnout:**
 | Otázka | Doporučení |
 |---|---|
-| CSV seznam produktů? | Zrušit, pokud ho nikdo nepotřebuje. |
 | Vlastní adresa místo GitHub Pages? | Rozhodnout před ostrými daty, data se s adresou nepřenesou. |
 
 **Může počkat na praxi:** React, práce a marže v ceně.

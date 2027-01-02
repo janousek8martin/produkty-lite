@@ -37,7 +37,7 @@ Co kostra zatím je jen z prototypu a čeká na další kroky:
 - Uložení: klíče `produkty-lite-*` v `localStorage`. Data z prototypu se nepřebírají automaticky, jdou přes import zálohy.
 
 ## Co dál
-**Nejdřív:** zabezpečení, zkratky odběratelů, historie nabídek a kontrola typů jsou nasazené (`docs/revize.md` oddíly 5, 7 a 8). Rozhodnout o CSV a o adrese aplikace. Vlastník si jako správce vytvoří klíč (`docs/navod.md`, oddíl Správce), vyzkouší obnovu a teprve pak ostrá data.
+**Nejdřív:** zabezpečení, zkratky odběratelů, historie nabídek a kontrola typů jsou nasazené (`docs/revize.md` oddíly 5, 7 a 8). Rozhodnout o adrese aplikace. Export do CSV zůstává (vlastník 2. 1. 2027). Vlastník si jako správce vytvoří klíč (`docs/navod.md`, oddíl Správce), vyzkouší obnovu a teprve pak ostrá data.
 
 1. Zástupkyně nebo vlastník vyzkouší výrobu: v aplikaci „Obnovit“, v přehledu výroby „Nastavit kapacity“ (kulatina za den, výtěžnost, palety za den).
 2. Vlastník doplní skutečné ceny a pošle zástupkyni ceník s heslem (záložka Ceník). Cena hřebíku a frézování je v `app/js/cenik.js` (0,10 a 10 Kč, ukázkové).
