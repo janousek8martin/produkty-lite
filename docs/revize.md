@@ -127,7 +127,7 @@ Cílem je, aby zástupkyně začala pracovat co nejdřív. Kroky 1 až 4 jsou na
 **Historie nabídek** (krok 8): každá nová cena pro odběratele se zapíše s datem a názvem výrobku, v detailu odběratele. Druhá změna ve stejný den přepíše dnešní záznam. Počet kusů ani výsledek nabídky se neevidují. Smazáním odběratele historie zmizí.
 
 ## 8. Rozhodnutí vlastníka
-**Rozhodnuto 2. 1. 2027:** přehled výroby v rozsahu oddílu 6; správce je vlastník a smí otevřít všechna data; balíček zabezpečení (oddíl 5); zkratky odběratelů; kontrola typů a historie nabídek hned; stačí notebook; zkouška na MacBooku počká; ostrá data až po ní.
+**Rozhodnuto 2. 1. 2027:** přehled výroby v rozsahu oddílu 6; správce je vlastník a smí otevřít všechna data; balíček zabezpečení (oddíl 5); zkratky odběratelů; kontrola typů a historie nabídek hned; jen MacBook, iPhone se používat nebude; zkouška na MacBooku počká; ostrá data až po ní.
 
 **Zbývá rozhodnout:**
 | Otázka | Doporučení |

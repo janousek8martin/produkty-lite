@@ -41,7 +41,7 @@ Co kostra zatím je jen z prototypu a čeká na další kroky:
 
 1. Zástupkyně nebo vlastník vyzkouší výrobu: v aplikaci „Obnovit“, v přehledu výroby „Nastavit kapacity“ (kulatina za den, výtěžnost, palety za den).
 2. Vlastník doplní skutečné ceny a pošle zástupkyni ceník s heslem (záložka Ceník). Cena hřebíku a frézování je v `app/js/cenik.js` (0,10 a 10 Kč, ukázkové).
-3. Zkouška na iPhonu/MacBooku podle `docs/zkouska-iphone.md`, potom krok 12.
+3. Zkouška na MacBooku, potom krok 12. iPhone se používat nebude (vlastník 2. 1. 2027), nezkoušet a neopravovat pro něj nic.
 4. Odloženo, čeká na vlastníka: posílání nabídky e-mailem (návrh: koncept zprávy s PDF, šablona „Dobrý den…“, popis a cena produktu, u ISPM 15 věta o úpravě, podpis) a klíč pro obnovu zapomenutého hesla.
 
 ## Jak spustit testy
