@@ -1,0 +1,12 @@
+{
+  "name": "produkty-lite",
+  "private": true,
+  "description": "Jen vývojové nástroje. Aplikace v app/ nic z npm nepoužívá a nesestavuje se.",
+  "scripts": {
+    "typy": "tsc -p .",
+    "test": "node tests/spust.mjs"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2"
+  }
+}

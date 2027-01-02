@@ -1,9 +1,42 @@
 "use strict";
 /* Odběratelé: kdo co bere a za kolik. Interní údaj: jde jen do zálohy (zašifrované), nikdy do tisku ani CSV. */
 const LS_ODB='produkty-lite-odberatele';
+/** @returns {Odberatel[]} */
 const odbNacti=()=>{const a=ldJ(LS_ODB,[]);return Array.isArray(a)?a:[]};
-const odbUloz=a=>svJ(LS_ODB,a);
-const odbProKartu=id=>odbNacti().flatMap(o=>o.polozky.filter(p=>p.karta===id).map(p=>({id:o.id,nazev:o.nazev,cena:p.cena})));
+const odbUloz=a=>svJ(LS_ODB,odbDoplnZkratky(a));
+/* Zkratka: v seznamech, na kartě i ve výrobě je vidět jen ona, celé jméno až po rozkliknutí odběratele. Každá je jen jednou. */
+function navrhZkratky(nazev,obsazene){
+  const slova=nazev.replace(/[,\s]+(s\.?\s*r\.?\s*o\.?|a\.?\s*s\.?|k\.?\s*s\.?|v\.?\s*o\.?\s*s\.?)$/i,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const z=(slova.length>1?slova.slice(0,3).map(s=>s[0]).join(''):(slova[0]||'?').slice(0,3)).toLocaleUpperCase('cs');
+  let n=1;while(obsazene.has(n>1?z+n:z))n++;
+  return n>1?z+n:z;
+}
+function odbDoplnZkratky(a){
+  const mam=new Set();   // nejdřív zadané zkratky, teprve potom se navrhují chybějící
+  a.forEach(o=>{if(o.zkratka&&!mam.has(o.zkratka))mam.add(o.zkratka);else delete o.zkratka});
+  a.forEach(o=>{if(!o.zkratka){o.zkratka=navrhZkratky(o.nazev,mam);mam.add(o.zkratka)}});
+  return a;
+}
+const cistaZkratka=x=>cText(x).trim().toLocaleUpperCase('cs').slice(0,8);
+
+/* Cena pro odběratele. Každá nová cena se sama zapíše do historie nabídek; oprava ve stejný den přepíše dnešní záznam.
+   Název výrobku se ukládá také, aby šla historie číst i po smazání karty. */
+/** @param {Odberatel} o @param {string} karta @param {number|null} cena */
+function odbNastavCenu(o,karta,cena,ted=Date.now()){
+  const p=o.polozky.find(x=>x.karta===karta);if(!p)return;
+  const h=o.nabidky||(o.nabidky=[]), c=cards.find(k=>k.id===karta), nazev=c&&c.nazev||'Bez názvu';
+  const posledni=()=>h.filter(n=>n.karta===karta).pop();
+  if(typeof p.cena==='number'&&!posledni())h.push({karta,nazev,cena:p.cena,od:0});   // cena z doby před historií, datum neznáme
+  p.cena=cena;
+  const l=posledni();
+  if(cena===null||l&&l.cena===cena)return;
+  if(l&&l.od&&denKlic(new Date(l.od))===denKlic(new Date(ted)))Object.assign(l,{cena,nazev,od:ted});else h.push({karta,nazev,cena,od:ted});
+}
+function odbHistorieHtml(o){
+  const h=(o.nabidky||[]).slice().reverse().sort((x,y)=>y.od-x.od);
+  return h.length?`<details class="odbhist"><summary>Historie nabídek (${h.length})</summary><table><tbody>${h.map(n=>`<tr><td>${n.od?fmtD(n.od):'dříve'}</td><td>${esc(n.nazev)}</td><td class="n">${kcF(n.cena)} / ks</td></tr>`).join('')}</tbody></table></details>`:'';
+}
+const odbProKartu=id=>odbNacti().flatMap(o=>o.polozky.filter(p=>p.karta===id).map(p=>({id:o.id,zkratka:o.zkratka,cena:p.cena})));
 function odbZmen(id,fn){const a=odbNacti(),o=a.find(x=>x.id===id);if(!o)return;fn(o,a);o.upraveno=Date.now();odbUloz(a)}
 
 /* Stránka jako běžný adresář zákazníků: vlevo seznam jmen, vpravo vždy jen jeden odběratel.
@@ -11,19 +44,19 @@ function odbZmen(id,fn){const a=odbNacti(),o=a.find(x=>x.id===id);if(!o)return;f
 let odbVyber=null, odbHledej='', odbStrana=0;
 const ODB_NA_STRANU=10;
 const odbPocet=n=>n===1?'1 výrobek':n>=2&&n<=4?n+' výrobky':n+' výrobků';
-const odbInicialy=n=>n.trim().split(/\s+/).slice(0,2).map(s=>s[0]||'').join('').toLocaleUpperCase('cs');
-const odbHledany=n=>n.toLocaleLowerCase('cs').includes(odbHledej.trim().toLocaleLowerCase('cs'));
+/* hledat jde i podle celého jména, ve výsledku je ale jen zkratka */
+const odbHledany=o=>[o.nazev,o.zkratka].some(s=>s.toLocaleLowerCase('cs').includes(odbHledej.trim().toLocaleLowerCase('cs')));
 
-const odbSerazeni=()=>odbNacti().slice().sort((x,y)=>x.nazev.localeCompare(y.nazev,'cs'));
-/* seznam ukazuje nejvýš 10 jmen najednou; hledá se ve všech */
+const odbSerazeni=()=>odbNacti().slice().sort((x,y)=>x.zkratka.localeCompare(y.zkratka,'cs',{numeric:true}));
+/* seznam ukazuje nejvýš 10 zkratek najednou; hledá se ve všech */
 function odbSeznamHtml(){
   const a=odbSerazeni();
   if(!a.length)return '<p class="odbnic">Zatím žádný odběratel.</p>';
-  const nalezeni=a.filter(x=>odbHledany(x.nazev)), stran=Math.max(1,Math.ceil(nalezeni.length/ODB_NA_STRANU));
+  const nalezeni=a.filter(x=>odbHledany(x)), stran=Math.max(1,Math.ceil(nalezeni.length/ODB_NA_STRANU));
   odbStrana=Math.min(odbStrana,stran-1);
   const od=odbStrana*ODB_NA_STRANU, vypis=nalezeni.slice(od,od+ODB_NA_STRANU);
   return (vypis.map(x=>`<button class="odbradek${x.id===odbVyber?' on':''}" data-vyber="${x.id}">
-      <i>${esc(odbInicialy(x.nazev))}</i><span><b>${esc(x.nazev)}</b><small>${odbPocet(x.polozky.length)}</small></span></button>`).join('')
+      <span><b>${esc(x.zkratka)}</b><small>${odbPocet(x.polozky.length)}</small></span></button>`).join('')
     ||'<p class="odbnic">Nic nenalezeno.</p>')
     +(stran>1?`<div class="odbstrany"><button data-strana="-1"${odbStrana?'':' disabled'} aria-label="Předchozí">‹</button><span>${od+1}–${od+vypis.length} z ${nalezeni.length}</span><button data-strana="1"${odbStrana<stran-1?'':' disabled'} aria-label="Další">›</button></div>`:'');
 }
@@ -48,11 +81,17 @@ function odbDetailHtml(o){
       <label><input type="number" inputmode="decimal" step="0.01" min="0" data-i="${i}" data-f="cena" value="${p.cena??''}" placeholder="cena"><span>Kč/ks</span></label>
       <button data-smaz="${i}" title="Odebrat výrobek" aria-label="Odebrat výrobek">×</button></li>`};
   return `<button class="odbzpet" data-zpet>← Seznam</button>
-    <header><i>${esc(odbInicialy(o.nazev))}</i><h2>${esc(o.nazev)}</h2><button data-prejmenuj>Přejmenovat</button></header>
+    <header><h2>${esc(o.nazev)} <small>${esc(o.zkratka)}</small></h2><button data-prejmenuj>Upravit</button></header>
     <h3>Odebírá · ceny bez DPH</h3>
     ${o.polozky.length?`<ul>${o.polozky.map(polozka).join('')}</ul>`:'<p class="odbnic">Zatím nic.</p>'}
     <select class="odbpridat" data-pridat><option value="">+ Přidat výrobek…</option>${volby(null)}</select>
+    ${odbHistorieHtml(o)}
     <div class="odbdole"><button class="danger" data-zrus>Smazat odběratele</button></div>`;
+}
+function odbObsazena(z,krome){
+  const ma=!!cistaZkratka(z)&&odbNacti().some(o=>o.id!==krome&&o.zkratka===cistaZkratka(z));
+  if(ma)toast('Tuhle zkratku už má jiný odběratel.');
+  return ma;
 }
 function odberateleBind(root){
   const q=root.querySelector('#odbQ'), seznam=root.querySelector('#odbSeznam');
@@ -63,20 +102,21 @@ function odberateleBind(root){
     if(b.dataset.strana){odbStrana+=+b.dataset.strana;prekresli()}else{odbVyber=b.dataset.vyber;renderMain()}
   };
   root.querySelector('#odbNovy').onclick=async()=>{
-    const v=await dialog({title:'Nový odběratel',fields:[{k:'n',label:'Název',req:true}],ok:'Přidat'});if(!v)return;
-    const id=uid();odbUloz(odbNacti().concat({id,nazev:v.n,upraveno:Date.now(),polozky:[]}));odbVyber=id;odbHledej='';renderMain();
+    const v=await dialog({title:'Nový odběratel',fields:[{k:'n',label:'Název',req:true},{k:'z',label:'Zkratka do seznamu (prázdné = navrhne aplikace)'}],ok:'Přidat'});if(!v)return;
+    if(odbObsazena(v.z))return;
+    const id=uid();odbUloz(odbNacti().concat({id,nazev:v.n,zkratka:cistaZkratka(v.z),upraveno:Date.now(),polozky:[]}));odbVyber=id;odbHledej='';renderMain();
   };
   const o=odbNacti().find(x=>x.id===odbVyber);if(!o)return;
   const uprav=fn=>{odbZmen(o.id,fn);renderMain()};
   root.querySelector('[data-zpet]').onclick=()=>{odbVyber=null;renderMain()};
   root.querySelector('[data-prejmenuj]').onclick=async()=>{
-    const v=await dialog({title:'Přejmenovat odběratele',fields:[{k:'n',label:'Název',req:true,value:o.nazev}],ok:'Uložit'});
-    if(v)uprav(x=>{x.nazev=v.n});
+    const v=await dialog({title:'Upravit odběratele',fields:[{k:'n',label:'Název',req:true,value:o.nazev},{k:'z',label:'Zkratka do seznamu',req:true,value:o.zkratka}],ok:'Uložit'});
+    if(v&&!odbObsazena(v.z,o.id))uprav(x=>{x.nazev=v.n;x.zkratka=cistaZkratka(v.z)});
   };
   root.querySelectorAll('[data-f]').forEach(el=>el.onchange=()=>uprav(x=>{
     const p=x.polozky[+el.dataset.i];
     if(el.dataset.f==='karta'){p.karta=el.value;return}
-    const n=numCz(el.value);p.cena=n>=0?n:null;
+    const n=numCz(el.value);odbNastavCenu(x,p.karta,n>=0?n:null);
   }));
   const pridat=root.querySelector('[data-pridat]');
   pridat.onchange=()=>{if(pridat.value)uprav(x=>x.polozky.push({karta:pridat.value,cena:null}))};
@@ -89,7 +129,7 @@ function odberateleBind(root){
 /* panel v náhledu karty */
 function odbKartaHtml(c){
   const a=odbProKartu(c.id);
-  return a.length?`<section class="panel odbkarta"><h3>Odebírají</h3><ul>${a.slice(0,ODB_NA_STRANU).map(x=>`<li><a href="#odberatele" data-odb="${x.id}">${esc(x.nazev)}</a><b>${x.cena===null||x.cena===undefined?'—':kcF(x.cena)+' / ks'}</b></li>`).join('')}${a.length>ODB_NA_STRANU?`<li>a dalších ${a.length-ODB_NA_STRANU}</li>`:''}</ul></section>`:'';
+  return a.length?`<section class="panel odbkarta"><h3>Odebírají</h3><ul>${a.slice(0,ODB_NA_STRANU).map(x=>`<li><a href="#odberatele" data-odb="${x.id}">${esc(x.zkratka)}</a><b>${x.cena===null||x.cena===undefined?'—':kcF(x.cena)+' / ks'}</b></li>`).join('')}${a.length>ODB_NA_STRANU?`<li>a dalších ${a.length-ODB_NA_STRANU}</li>`:''}</ul></section>`:'';
 }
 /* Kopírování, nabídka pravého tlačítka a přetahování jsou na odběratelích zakázané. Snímek obrazovky webová aplikace zakázat neumí. */
 ['copy','cut','contextmenu','dragstart'].forEach(typ=>document.addEventListener(typ,e=>{

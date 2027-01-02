@@ -21,7 +21,11 @@ const server = http.createServer(async (q, r) => {
   if (q.method === 'POST' && cesta === '/vysledek') { let t = ''; for await (const c of q) t += c; r.end(); hotovo(JSON.parse(t)); return; }
   const soubor = path.join(koren, cesta.endsWith('/') ? cesta + 'index.html' : cesta);
   if (!soubor.startsWith(koren + path.sep)) { r.writeHead(403); r.end(); return; }
-  try { const d = await readFile(soubor); r.writeHead(200, { 'content-type': TYPY[path.extname(soubor)] || 'text/plain' }); r.end(d); } catch { r.writeHead(404); r.end(); }
+  try {
+    let d = await readFile(soubor);
+    /* testy ovládají aplikaci přes eval; ostatní zákazy (cizí adresy, kód v HTML) zůstávají a testují se */
+    if (cesta === '/app/index.html') d = d.toString().replace("script-src 'self'", "script-src 'self' 'unsafe-eval'");
+    r.writeHead(200, { 'content-type': TYPY[path.extname(soubor)] || 'text/plain' }); r.end(d); } catch { r.writeHead(404); r.end(); }
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const adresa = `http://127.0.0.1:${server.address().port}/tests/index.html?ci=1`;

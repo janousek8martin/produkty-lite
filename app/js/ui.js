@@ -1,11 +1,12 @@
 "use strict";
 
 /* ================= Dialog ================= */
+/** @param {{title:string,text?:string,fields?:any[],ok?:string,danger?:boolean}} volby @returns {Promise<any>} */
 function dialog({title,text='',fields=[],ok='OK',danger=false}){
   return new Promise(res=>{
     const m=document.createElement('div');m.className='modal';
     m.innerHTML=`<div class="box"><h3>${esc(title)}</h3>${text?`<p style="margin:0 0 10px">${text}</p>`:''}
-      <div class="fg">${fields.map(f=>`<label>${esc(f.label)}${f.options?`<select data-f="${f.k}">${f.options.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('')}</select>`:f.area?`<textarea data-f="${f.k}" rows="3">${esc(f.value||'')}</textarea>`:`<input ${f.pass?'type="password" ':''}data-f="${f.k}" value="${esc(f.value||'')}">`}</label>`).join('')}</div>
+      <div class="fg">${fields.map(f=>`<label>${esc(f.label)}${f.options?`<select data-f="${f.k}">${f.options.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('')}</select>`:f.area?`<textarea data-f="${f.k}" rows="3">${esc(f.value||'')}</textarea>`:`<input ${f.soubor?'type="file" accept=".json,application/json" ':f.pass?'type="password" ':''}data-f="${f.k}" value="${esc(f.value||'')}">`}</label>`).join('')}</div>
       <div class="hint" id="dlgErr" style="color:#a32020"></div>
       <div class="row"><button class="ghost" data-a="x">Zrušit</button><button class="${danger?'danger':'primary'}" data-a="ok">${esc(ok)}</button></div></div>`;
     document.body.appendChild(m);
@@ -15,7 +16,7 @@ function dialog({title,text='',fields=[],ok='OK',danger=false}){
       if(e.target===m)return close(null);
       const a=e.target.closest('[data-a]');if(!a)return;
       if(a.dataset.a==='x')return close(null);
-      const v={};m.querySelectorAll('[data-f]').forEach(el=>v[el.dataset.f]=el.value.trim());
+      const v={};m.querySelectorAll('[data-f]').forEach(el=>v[el.dataset.f]=el.type==='file'?el.files[0]||null:el.value.trim());
       const miss=fields.find(f=>f.req&&!v[f.k]);
       if(miss){m.querySelector('#dlgErr').textContent='Vyplň: '+miss.label;return}
       close(v);
@@ -49,7 +50,7 @@ function bindFilters(root,rerender){
 function renderBoard(keepFocus){
   board.className='board';
   if(!cards.length){
-    board.innerHTML=`<div class="empty">Zatím tu nejsou žádné karty produktů.<br><br><button class="primary" onclick="askNew()">+ Vytvořit první kartu</button></div>`;
+    board.innerHTML=`<div class="empty">Zatím tu nejsou žádné karty produktů.<br><br><button class="primary" data-klik="askNew">+ Vytvořit první kartu</button></div>`;
     return;
   }
   const list=filtered(cards).sort((a,b)=>(a.kat||'paleta')===(b.kat||'paleta')?(a.nazev||'').localeCompare(b.nazev||'','cs',{numeric:true}):KAT.findIndex(k=>k.id===(a.kat||'paleta'))-KAT.findIndex(k=>k.id===(b.kat||'paleta')));
@@ -110,7 +111,11 @@ document.addEventListener('click',e=>{const m=document.getElementById('menu');if
 /* Karta má dva režimy: náhled (čtení, tisk) a úprava. Uložení úpravy = nová verze; předchozí verze se drží
    měsíc, pak se program zeptá, jestli ji archivovat, nebo smazat. */
 const detail=document.getElementById('detail');
-let cur=null, yaw=DEF_YAW, pitch=DEF_PITCH, g3=null, editing=false, editBak=null;
+/** @type {Karta|null} */
+let cur=null;
+/** @type {Karta|null} */
+let editBak=null;
+let yaw=DEF_YAW, pitch=DEF_PITCH, g3=null, editing=false;
 const locked=()=>!editing;
 const VERZE_DNY=30;
 
@@ -315,7 +320,7 @@ function verzeHtml(){
   return `<details class="panel hist"><summary>Předchozí verze (${vs.length})</summary><table><tbody>${vs.map(v=>{
     const dny=Math.floor((Date.now()-v.ulozeno)/864e5);
     return `<tr><td>Verze ${v.rev}</td><td>platila do ${fmtD(v.ulozeno)}${v.zmeny&&v.zmeny.vety.length?`<small class="zm">pak: ${esc(v.zmeny.vety.join(" · "))}</small>`:""}</td><td>${v.arch?'<span class="pill">archiv</span>':dny>=VERZE_DNY?'<span class="pill st-Ke-schválení">déle než měsíc</span>':`smaže se za ${VERZE_DNY-dny} dní, pokud ji neuložíš do archivu`}</td>
-      <td class="n"><button onclick="printCard(${v.rev})">Tisk</button> ${v.arch?'':`<button onclick="verzeArch(${v.rev})">Archivovat</button>`} <button class="danger" onclick="verzeDel(${v.rev})">Smazat</button></td></tr>`}).join('')}</tbody></table></details>`;
+      <td class="n"><button data-klik="tiskVerze" data-a="${v.rev}">Tisk</button> ${v.arch?'':`<button data-klik="verzeArch" data-a="${v.rev}">Archivovat</button>`} <button class="danger" data-klik="verzeDel" data-a="${v.rev}">Smazat</button></td></tr>`}).join('')}</tbody></table></details>`;
 }
 function verzeArch(rev){const v=(cur.verze||[]).find(x=>x.rev===rev);if(v){v.arch=true;save(true);openView()}}
 async function verzeDel(rev){const ok=await dialog({title:`Smazat verzi ${rev}?`,ok:'Smazat',danger:true});if(!ok)return;cur.verze=cur.verze.filter(x=>x.rev!==rev);save(true);openView()}
@@ -325,7 +330,7 @@ function staleVerze(){const out=[];cards.forEach(c=>(c.verze||[]).forEach(v=>{if
 function staleBar(){
   const s=staleVerze();if(!s.length)return '';
   return `<div class="stalebar">Máš ${s.length} ${s.length===1?'předchozí verzi karty':s.length<5?'předchozí verze karet':'předchozích verzí karet'} starší než měsíc (${[...new Set(s.map(x=>esc(x.c.nazev)))].slice(0,3).join(', ')}${s.length>3?'…':''}). Co s nimi?
-    <button onclick="staleDo('arch')">Archivovat</button><button class="danger" onclick="staleDo('del')">Smazat</button></div>`;
+    <button data-klik="staleDo" data-a="arch">Archivovat</button><button class="danger" data-klik="staleDo" data-a="del">Smazat</button></div>`;
 }
 function staleDo(a){staleVerze().forEach(({c,v})=>{if(a==='arch')v.arch=true;else c.verze=c.verze.filter(x=>x!==v)});save(true);toast(a==='arch'?'Verze archivovány.':'Verze smazány.');renderMain()}
 
@@ -360,15 +365,15 @@ function closeDetail(){zahodUpravu();detail.hidden=true;detail.innerHTML='';docu
 function restoreBak(){const i=cards.findIndex(c=>c.id===editBak.id);if(i>=0){cards[i]=editBak;if(cur&&cur.id===editBak.id)cur=editBak}}
 
 function renderHead(){
-  const btn=(label,fn,cls='')=>`<button class="${cls}" onclick="${fn}">${label}</button>`;
+  const btn=(label,akce,cls='',a='')=>`<button class="${cls}" data-klik="${akce}" data-a="${a}">${label}</button>`;
   let acts;
   if(editing){
-    acts=btn('Uložit','saveEdit()','primary')+btn('Zrušit','cancelEdit()')+(cur.nova?'':btn('Smazat kartu','delCard()','danger'));
+    acts=btn('Uložit','saveEdit','primary')+btn('Zrušit','cancelEdit')+(cur.nova?'':btn('Smazat kartu','delCard','danger'));
   }else{
-    const plan=isRez(cur.p)?'':btn('Výrobní plán',`location.hash='karta-${cur.id}-plan'`);
-    acts=btn('+ Odběratel','pridejOdberatele()')+btn('Dát do výroby','dejDoVyroby()')+btn('Upravit',`location.hash='karta-${cur.id}-edit'`,'primary')+btn('Tisk pro odběratele','printCard()')+btn('Duplikovat','dupCard()')+plan;
+    const plan=isRez(cur.p)?'':btn('Výrobní plán','jdi','',`karta-${cur.id}-plan`);
+    acts=btn('+ Odběratel','pridejOdberatele')+btn('Dát do výroby','dejDoVyroby')+btn('Upravit','jdi','primary',`karta-${cur.id}-edit`)+btn('Tisk pro odběratele','tiskKarty')+btn('Duplikovat','dupCard')+plan;
   }
-  detail.querySelector('#dhead').innerHTML=`<button onclick="${editing?'cancelEdit()':"location.hash='produkty'"}" title="Zpět">←</button>
+  detail.querySelector('#dhead').innerHTML=`<button data-klik="${editing?'cancelEdit':'jdi'}" data-a="produkty" title="Zpět">←</button>
     <div class="title"><b>${editing?(cur.nova?'Nová karta':'Úprava karty'):esc(cur.nazev||'Bez názvu')}</b><span class="code">${editing?esc(cur.nazev||''):esc(cur.kod||'')}</span>${!editing&&ksKarty(cur.id)?`<span class="vyrstitek">Vyrábí se · ${ksKarty(cur.id)} ks</span>`:''}</div>${editing?'<div class="dcena" id="dcena"></div>':''}${acts}`;
   if(editing)updCena();
 }
@@ -431,7 +436,7 @@ function refresh(){
   detail.querySelector('#ramF').style.display=spk==='ram'?'':'none';
   const wr=detail.querySelector('[data-k="p.spodni.wRam"]');if(wr)wr.placeholder=`= šířka spodní desky (${p.spodni.wOut||'?'})`;
   ['nohy','kostek'].forEach(id=>detail.querySelector('#sv-'+id).textContent=getPath(cur,STEPS[id][0]));
-  detail.querySelector('#sv-desek').textContent=(p.vrch.vzor||'').length;
+  detail.querySelector('#sv-desek').textContent=String((p.vrch.vzor||'').length);
   const chips=detail.querySelector('#chips');
   chips.innerHTML=[...(p.vrch.vzor||'')].map((c,i)=>`<button class="chip ${c}" data-i="${i}" ${locked()?'disabled':''}>${c==='U'?'Ú':'Š'}</button>`).join('');
   chips.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(locked())return;const a=[...cur.p.vrch.vzor];a[+b.dataset.i]=a[+b.dataset.i]==='U'?'S':'U';cur.p.vrch.vzor=a.join('');touch()});
@@ -561,6 +566,7 @@ function route(){
     if(rozpracovano()&&!confirm('Zahodit neuložené změny?')){history.pushState(null,'',`#karta-${editBak.id}-edit`);return}
     zahodUpravu();
   }
+  if(location.hash!=='#odberatele')odbVyber=null;   // jméno odběratele se znovu ukáže až po klepnutí
   const m=location.hash.match(/karta-([a-z0-9]+)(-plan|-edit)?/);
   if(m&&m[2]==='-plan')openPlan(m[1]);else if(m)openDetail(m[1],m[2]==='-edit');else if(cur||!detail.hidden)closeDetail();else renderMain();
 }
@@ -570,9 +576,11 @@ function stahni(jmeno,obsah){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obsah)],{type:'application/json'}));
   a.download=jmeno+'-'+denKlic()+'.json';document.body.appendChild(a);a.click();a.remove();
 }
-/* záloha je zašifrovaná heslem do aplikace */
+/* Co odchází ze zařízení, otevře jen správce. Dokud svůj klíč nenastaví, šifruje se heslem. */
+const proKoho=heslo=>{const verejny=spravceKlic();return verejny?{verejny}:{heslo}};
 async function zalohuj(){
-  stahni('produkty-lite',await zasifruj(zalohaData(),{heslo:trezor.heslo,obsah:'zaloha'}));
+  stahni('produkty-lite',await zasifruj(zalohaData(),{...proKoho(trezor.heslo),obsah:'zaloha'}));
+  toast(spravceKlic()?'Záloha uložena. Otevře ji jen správce.':'Záloha uložena.');
   zalohaOznac();if(!location.hash.startsWith('#karta'))renderMain();
 }
 /* načtení souboru (Import i „Načíst ceník“): zašifrovaný se nejdřív zkusí otevřít heslem do aplikace */
@@ -580,7 +588,11 @@ async function nactiSoubor(f){
   try{
     let d=JSON.parse(await f.text());
     const sifra=d&&d.format===SIFRA_FORMAT;
-    if(sifra){
+    if(sifra&&d.spravce&&!d.heslo){
+      const v=await dialog({title:'Soubor otevře jen správce',fields:[{k:'s',label:'Tajný klíč správce (soubor)',req:true,soubor:true},{k:'h',label:'Heslo ke klíči',req:true,pass:true}],ok:'Otevřít'});
+      if(!v)return;
+      try{d=await rozsifruj(d,{soukromy:(await otevriKlicSpravce(v.s,v.h)).soukromy})}catch(x){toast('Klíč nebo heslo nesedí.');return}
+    }else if(sifra){
       try{d=await rozsifruj(d,{heslo:trezor.heslo})}
       catch(e){
         const v=await dialog({title:'Heslo k souboru',fields:[{k:'h',label:'Heslo',req:true,pass:true}],ok:'Načíst'});
@@ -591,7 +603,7 @@ async function nactiSoubor(f){
     const druh=importDruh(d);let obnovit=false;
     if(druh.ok&&druh.druh==='zaloha'){
       const kdy=d.exportovano&&new Date(d.exportovano);
-      const v=await dialog({title:'Načíst zálohu',text:`${kdy&&!isNaN(kdy)?'Záloha z '+fmtTs(kdy)+'. ':''}Obnovení nahradí karty, ceník, odběratele i zakázky v aplikaci.`,
+      const v=await dialog({title:'Načíst zálohu',text:`${kdy&&!isNaN(+kdy)?'Záloha z '+fmtTs(kdy)+'. ':''}Obnovení nahradí karty, ceník, odběratele i zakázky v aplikaci.`,
         fields:[{k:'jak',label:'Co udělat',options:[['doplnit','Jen doplnit chybějící a novější, ceník nechat'],['obnovit','Obnovit vše ze zálohy']]}],ok:'Načíst'});
       if(!v)return;
       obnovit=v.jak==='obnovit';
@@ -601,6 +613,8 @@ async function nactiSoubor(f){
   }catch(err){toast('Soubor se nepodařilo načíst.')}
 }
 document.getElementById('btnExport').onclick=zalohuj;
+document.getElementById('btnHeslo').onclick=spravaHesla;
+document.getElementById('btnZamek').onclick=zamkni;
 document.getElementById('btnImport').onclick=()=>document.getElementById('fileImport').click();
 document.getElementById('fileImport').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
@@ -611,14 +625,28 @@ document.getElementById('fileImport').onchange=async e=>{
 /* pruh nad seznamem produktů: selhání ukládání, plné úložiště, připomínka zálohy */
 function zalohaBar(){
   let h='';
-  if(ulozeniChyba)h+=`<div class="stalebar" style="background:#fde8e6;border-color:#e3a39c">⚠ Data se nepodařilo uložit do prohlížeče (málo místa nebo zakázané úložiště). Nezavírej aplikaci a hned udělej zálohu. <button onclick="zalohuj()">Zálohovat teď</button></div>`;
-  else if(ulozisteVarovani(ulozisteZnaky()))h+=`<div class="stalebar">Úložiště prohlížeče je z ${Math.round(ulozisteZnaky()/ULOZ_LIMIT*100)} % plné. Udělej zálohu a smaž, co nepotřebuješ. <button onclick="zalohuj()">Zálohovat teď</button></div>`;
+  if(ulozeniChyba)h+=`<div class="stalebar" style="background:#fde8e6;border-color:#e3a39c">⚠ Data se nepodařilo uložit do prohlížeče (málo místa nebo zakázané úložiště). Nezavírej aplikaci a hned udělej zálohu. <button data-klik="zalohuj">Zálohovat teď</button></div>`;
+  else if(ulozisteVarovani(ulozisteZnaky()))h+=`<div class="stalebar">Úložiště prohlížeče je z ${Math.round(ulozisteZnaky()/ULOZ_LIMIT*100)} % plné. Udělej zálohu a smaž, co nepotřebuješ. <button data-klik="zalohuj">Zálohovat teď</button></div>`;
   if(zalohaPripomenout()){
     const d=zalohaStav.posledni?Math.floor((Date.now()-zalohaStav.posledni)/864e5):null;
-    h+=`<div class="stalebar">${d===null?'Zatím jsi nezálohoval(a).':`Poslední záloha je ${d} ${d===1?'den':d<5?'dny':'dní'} stará.`} Data jsou jen v tomhle zařízení, prohlížeč je může smazat. <button onclick="zalohuj()">Zálohovat teď</button><button onclick="zalohaOdloz(1);renderMain()">Připomenout zítra</button></div>`;
+    h+=`<div class="stalebar">${d===null?'Zatím jsi nezálohoval(a).':`Poslední záloha je ${d} ${d===1?'den':d<5?'dny':'dní'} stará.`} Data jsou jen v tomhle zařízení, prohlížeč je může smazat. <button data-klik="zalohuj">Zálohovat teď</button><button data-klik="zalohaZitra">Připomenout zítra</button></div>`;
   }
   return h;
 }
 function hlasChybuUlozeni(){try{toast('Data se nepodařilo uložit! Udělej zálohu.')}catch(e){}}
 /* neuložená úprava karty: prohlížeč se před zavřením zeptá */
-window.addEventListener('beforeunload',e=>{if(rozpracovano()){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(!zamyka&&rozpracovano()){e.preventDefault();e.returnValue=''}});
+
+/* ================= Akce tlačítek =================
+   Stránka nesmí spouštět kód zapsaný v HTML (Content-Security-Policy v index.html), proto tlačítka nesou jen název akce. */
+const AKCE={
+  askNew,saveEdit,cancelEdit,delCard,dupCard,zalohuj,skAdd,nosPouzij,printPlan,nastavKapacity,dejDoVyroby,pridejOdberatele,zmenHeslo,vlozKlic,vytvorKlic,
+  jdi:a=>{location.hash=a},tiskKarty:()=>printCard(),tiskVerze:a=>printCard(+a),verzeArch:a=>verzeArch(+a),verzeDel:a=>verzeDel(+a),staleDo,
+  zalohaZitra:()=>{zalohaOdloz(1);renderMain()},instalaceOk:()=>{svJ(LS_INST,true);renderMain()},
+  skDel:a=>skDel(+a),cenaM3Set,cenaSkupiny:()=>cenaM3Set(''),zakHotovo,zakTrva,odhadZmen
+};
+[['click','klik'],['change','zmena'],['input','psani']].forEach(([typ,klic])=>document.addEventListener(typ,e=>{
+  const el=e.target.closest&&e.target.closest(`[data-${klic}]`);if(!el)return;
+  const fn=Object.hasOwn(AKCE,el.dataset[klic])&&AKCE[el.dataset[klic]];
+  if(fn)fn(typ==='click'?el.dataset.a:el.value);
+}));

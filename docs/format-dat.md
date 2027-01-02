@@ -51,7 +51,11 @@ Uložení všech karet (a ceníku) do souboru tlačítkem „Záloha“; načten
 - Import přijme i soubor z prototypu (verze 3): vezme z něj jen `karty` a `cenik`.
 
 ## 3. Šifrování (od 22. 12. 2026)
-Záloha i ceník se ukládají do obálky `produkty-lite-sifra` verze 1: `{"format","verze","obsah","heslo":{"salt","iter","iv","data"},"iv","data"}`. Obsah šifruje náhodný klíč (AES-GCM 256); ten je zabalený heslem (PBKDF2-SHA-256, 600 000 kol). Uvnitř jsou formáty z bodů 1 a 2, navíc volitelně `odberatele`. Ceník jde načíst jen zašifrovaný; starší nezašifrované zálohy se načtou. V zařízení je vše citlivé v jednom zašifrovaném klíči `produkty-lite-trezor`.
+**Od 2. 1. 2027:** když je nastavený klíč správce, má obálka verzi 2, místo `heslo` pole `spravce` (náhodný klíč zabalený veřejným klíčem správce, RSA-OAEP 3072) a heslo uživatelky ji neotevře. Klíč správce je soubor `produkty-lite-klic` verze 1: `verejny` (JWK) a `soukromy` (obálka s heslem); do aplikace se vkládá soubor bez `soukromy`. Trezor v prohlížeči má `v: 2`, volitelně `spravce` a `zar` (obal s heslem navíc zašifrovaný klíčem zařízení z IndexedDB `produkty-lite`).
+
+Odběratel má navíc `zkratka` (jedinečná, doplní se sama) a volitelně `nabidky: [{ karta, nazev, cena, od }]`; `od` = 0 znamená cenu z doby před historií. Verze zálohy zůstává 2, obě pole jsou nepovinná.
+
+Bez klíče správce se záloha i ceník ukládají do obálky `produkty-lite-sifra` verze 1: `{"format","verze","obsah","heslo":{"salt","iter","iv","data"},"iv","data"}`. Obsah šifruje náhodný klíč (AES-GCM 256); ten je zabalený heslem (PBKDF2-SHA-256, 600 000 kol). Uvnitř jsou formáty z bodů 1 a 2, navíc volitelně `odberatele`. Ceník jde načíst jen zašifrovaný; starší nezašifrované zálohy se načtou. V zařízení je vše citlivé v jednom zašifrovaném klíči `produkty-lite-trezor`.
 
 ## Chování importu a zálohy
 - **Kontrola:** každý záznam se složí znovu jen ze známých polí se správným typem (`app/js/soubor.js`); karta, odběratel nebo zakázka s neplatným `id` či číslem se přeskočí a započítá do hlášky.

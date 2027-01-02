@@ -45,14 +45,16 @@ Ověřeno: přečtený kód, testy 70/70, krajní situace vyzkoušené na místn
 ### Kde jsou data (rozhodnutí vlastníka 2. 1. 2027)
 Zůstává to, jak je: data zašifrovaná na MacBooku, bez serveru a bez automatického odesílání záloh. Zvažované úložiště na serveru by jako jediné umělo odebrat přístup na dálku; vrátit se k němu, jen kdyby to bylo potřeba.
 
-### Balíček zabezpečení (návrh, neschváleno)
-1. **Zálohu otevře jen správce** svým klíčem, stejným klíčem obnoví zapomenuté heslo. Dnes zálohu s heslem otevře kdokoli na jakémkoli počítači.
-2. **Data vázaná na MacBook:** k odemčení je potřeba heslo i klíč uložený v prohlížeči tak, že nejde vyexportovat. Zkopírované úložiště jinde nepůjde otevřít. Na novém počítači data obnoví správce ze zálohy.
-3. **Automatický zámek** po 10 minutách nečinnosti a změna hesla.
-4. **Zákaz spojení na cizí adresy** přímo ve stránce aplikace (CSP).
-5. **Zrušit CSV** seznam produktů.
+### Balíček zabezpečení (schváleno a naprogramováno 2. 1. 2027)
+Správce je vlastník. Kód: `app/js/trezor.js`, `sifra.js`, `zabezpeceni.js`.
+1. **Zálohu i soubor s ceníkem otevře jen správce** svým klíčem. Stejným klíčem nastaví nové heslo místo zapomenutého. Dokud klíč není nastavený, platí dřívější chování (soubor otevře heslo).
+2. **Data vázaná na prohlížeč:** po nastavení správce je k odemčení potřeba heslo i klíč zařízení, který nejde z prohlížeče vyexportovat. Chrání proti zkopírování uložených dat. Nechrání, když někdo zkopíruje celý profil prohlížeče nebo počítač [O]. Bez správce se nezapíná, aby ztráta klíče neznamenala ztrátu dat.
+3. **Automatický zámek** po 30 minutách bez práce (rozepsaná karta se vrátí), tlačítko „Zamknout“ a změna hesla.
+4. **Zákaz spojení na cizí adresy** a kódu zapsaného v HTML (CSP). Nezabrání člověku, který ovládá prohlížeč.
+5. **CSV** zatím zůstává, vlastník rozhodne. Obsahuje kód, název, kategorii a rozměr, žádné ceny ani odběratele.
+6. **Zkratky odběratelů:** v seznamu, na kartě i ve výrobě je jen zkratka, celé jméno až po rozkliknutí odběratele. Hledat jde i podle jména. Chrání před pohledem a fotkou seznamu, v datech jména zůstávají.
 
-Meze: kdo zná heslo a má odemčenou aplikaci, data uvidí a může je vyfotit. Umělá inteligence z fotek udělá tabulku a poradí i laikovi, jak data z otevřené stránky vytáhnout. Další zákazy kopírování proto nemají cenu. Pomáhá hlavně méně údajů (místo jmen odběratelů zkratky nebo čísla), firemní MacBook a smlouva.
+Meze: kdo zná heslo a má odemčenou aplikaci, data uvidí a může je vyfotit. Umělá inteligence z fotek udělá tabulku a poradí i laikovi, jak data z otevřené stránky vytáhnout. Další zákazy kopírování proto nemají cenu. MacBook není firemní, tuhle část vlastník neřeší (2. 1. 2027).
 
 ## 6. Výroba a zakázky (zadání vlastníka 2. 1. 2027)
 **Účel:** obchodní zástupkyně přibližně vidí, jak je pila a výroba vytížená a kolik práce jde ještě přibrat. Není to řízení výroby. Rozsah i podrobnosti vlastník schválil 2. 1. 2027. Naprogramováno v `app/js/vyroba.js`.
@@ -105,7 +107,7 @@ Kapacity: pila 5 m³ kulatiny denně, výtěžnost 60 %, výroba 40 palet denně
 Práce nezadaná v aplikaci (ani pole pro ni), plánování po dnech, směny, sklad, stavy výroby, pořadí a priority zakázek, historie hotových zakázek.
 
 ## 7. Navržené pořadí
-Cílem je, aby zástupkyně začala pracovat co nejdřív. Kroky 1 až 4 jsou hotové (2. 1. 2027, nenasazené), další čekají na rozhodnutí v oddílu 8.
+Cílem je, aby zástupkyně začala pracovat co nejdřív. Kroky 1 až 4 jsou nasazené (2. 1. 2027). Krok 5, kontrola typů a historie nabídek jsou nasazené také (2. 1. 2027).
 
 | Krok | Obsah | Hotovo, když |
 |---|---|---|
@@ -117,23 +119,20 @@ Cílem je, aby zástupkyně začala pracovat co nejdřív. Kroky 1 až 4 jsou ho
 | 5 | Změna hesla, obnova druhým klíčem, zálohy a zabezpečení (oddíl 5) | Zapomenuté heslo jde vyřešit bez ztráty dat |
 | 6 | Rozhodnutí o adrese a její případná změna (oddíl 4) | Musí být před ostrými daty: data se s adresou nepřenesou, jen zálohou |
 | | **→ Ostrá data** | |
-| 7 | TypeScript, potom případně React | Testy dávají stejná čísla |
-| 8 | Podle praxe: historie nabídek | |
+| 7 | Kontrola typů TypeScriptem | Chyba v typech zastaví nasazení |
+| 8 | Historie nabídek | Nová cena pro odběratele se zapíše sama |
 
-Kroky 1 až 4 se dělají ve stávajícím kódu. TypeScript napřed by začátek práce oddálil.
+**Kontrola typů** (krok 7): kód zůstal v JavaScriptu bez sestavování, TypeScript ho jen kontroluje podle popisu dat v `typy.d.ts` (`npm run typy`). Přepis do souborů `.ts`, modulů nebo Reactu není potřeba a neudělal se.
+
+**Historie nabídek** (krok 8): každá nová cena pro odběratele se zapíše s datem a názvem výrobku, v detailu odběratele. Druhá změna ve stejný den přepíše dnešní záznam. Počet kusů ani výsledek nabídky se neevidují. Smazáním odběratele historie zmizí.
 
 ## 8. Rozhodnutí vlastníka
-**Rozhodnuto 2. 1. 2027:** přehled výroby patří do první verze v rozsahu oddílu 6. Kroky 1 až 4 schválené a naprogramované.
+**Rozhodnuto 2. 1. 2027:** přehled výroby v rozsahu oddílu 6; správce je vlastník a smí otevřít všechna data; balíček zabezpečení (oddíl 5); zkratky odběratelů; kontrola typů a historie nabídek hned; stačí notebook; zkouška na MacBooku počká; ostrá data až po ní.
 
-**Ke schválení teď:** nasazení kroků 1 až 4.
-
-**Před krokem 5 a ostrými daty:**
+**Zbývá rozhodnout:**
 | Otázka | Doporučení |
 |---|---|
-| Kdo bude správce a co smí vidět? | Otevřené, záměrně bez doporučení. Držitel druhého klíče technicky otevře všechna data. |
-| Smí zálohu otevřít jen správce? | Ano, jinak ji uživatel otevře kdekoli. Obnova pak ale vždy potřebuje správce. |
-| Stačí notebook? | Ano, telefon jen jako bonus bez přenášení dat. |
-| Vlastní adresa místo GitHub Pages? | Ano. |
 | CSV seznam produktů? | Zrušit, pokud ho nikdo nepotřebuje. |
+| Vlastní adresa místo GitHub Pages? | Rozhodnout před ostrými daty, data se s adresou nepřenesou. |
 
-**Může počkat na praxi:** TypeScript a React, historie nabídek, práce a marže v ceně.
+**Může počkat na praxi:** React, práce a marže v ceně.

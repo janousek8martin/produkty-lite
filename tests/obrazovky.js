@@ -101,6 +101,69 @@ async function spustitObrazovky() {
     ok(a.e('zakazky.length') === 1 && a.e('zakazky[0].ks') === 30 && a.e('zakazky[0].karta') === id, a.e('JSON.stringify(zakazky)'));
     ok(!a.e("cards.some(c=>'vyroba' in c)"), 'údaj na kartě zůstal');
   });
+  /* ---------- zabezpečení ---------- */
+  const TAJNE = 'dlouhe-heslo-spravce', klic = await noveKlice(TAJNE);
+  const soubor = (o, s, obsah) => { const d = new o.w.DataTransfer(); d.items.add(new o.w.File([JSON.stringify(obsah)], 'k.json')); o.q(s).files = d.files; };
+  const heslem = async (o, h) => { await az(() => o.q('#zHeslo'), 'heslo'); o.q('#zHeslo').value = h; o.q('.zamek form').requestSubmit(); };
+  await t('stránka nepustí spojení na cizí adresu ani kód v HTML; všechna tlačítka mají akci', async ok => {
+    const hlaseni = []; a.d.addEventListener('securitypolicyviolation', e => hlaseni.push(e.effectiveDirective));
+    await a.w.fetch('http://127.0.0.1:9/').catch(() => {});
+    const x = a.d.createElement('div'); x.innerHTML = '<img src="x" onerror="window.spusteno=1">'; a.d.body.appendChild(x);
+    await az(() => hlaseni.length >= 2, 'zákaz spojení i kódu'); x.remove();
+    ok(hlaseni.includes('connect-src') && !a.w.spusteno, hlaseni.join());
+    for (const h of ['produkty', 'cenik', 'karta-' + pal, `karta-${pal}-edit`, `karta-${pal}-plan`]) {
+      await jdi(a, h, '[data-klik]');
+      a.d.querySelectorAll('[data-klik],[data-zmena],[data-psani]').forEach(el => { const n = el.dataset.klik || el.dataset.zmena || el.dataset.psani; ok(a.e(`typeof AKCE['${n}']`) === 'function', `${h}: tlačítko bez akce „${n}“`); });
+    }
+  });
+  await t('jméno odběratele je vidět až po rozkliknutí, jinde jen zkratka', async ok => {
+    a.e("odbUloz([{id:'tajny',nazev:'Tajný Odběratel',upraveno:1,polozky:[]}])");
+    await jdi(a, 'karta-' + pal, '#v3d'); a.q('[data-klik="pridejOdberatele"]').click();
+    await az(() => a.q('.modal'), 'dialog'); ok(!/Tajný/.test(a.q('.modal').textContent), 'jméno ve výběru');
+    await dialogOk(a, () => { a.q('.modal [data-f="odb"]').value = 'tajny'; a.q('.modal [data-f="cena"]').value = '321,50'; });
+    ok(/TO/.test(a.q('.odbkarta').textContent) && !/Tajný/.test(a.d.body.textContent), 'jméno na kartě');
+    await jdi(a, 'odberatele', '.odbradek'); ok(!/Tajný/.test(a.d.body.textContent), 'jméno v seznamu');
+    a.q('.odbradek').click(); ok(/Tajný Odběratel/.test(a.q('.odbdetail').textContent) && /Historie nabídek \(1\)/.test(a.q('.odbdetail').textContent), 'detail: ' + a.q('.odbdetail').textContent);
+    await jdi(a, 'produkty', '.card'); await jdi(a, 'odberatele', '.odbradek'); ok(!/Tajný/.test(a.d.body.textContent), 'jméno zůstalo otevřené');
+  });
+  await t('změna hesla: špatné dosavadní odmítne, nové platí a staré ne', async ok => {
+    const zmen = async (s, h) => { const p = a.e('zmenHeslo()'); await dialogOk(a, () => { a.q('.modal [data-f="s"]').value = s; a.q('.modal [data-f="h"]').value = h; a.q('.modal [data-f="h2"]').value = h; }); await p; };
+    const pred = localStorage.getItem('produkty-lite-trezor');
+    await zmen('spatne-heslo', 'nove-heslo-1'); ok(localStorage.getItem('produkty-lite-trezor') === pred, 'změna prošla se špatným heslem');
+    await zmen('zkusebni-heslo', 'nove-heslo-1');
+    a.f.remove(); a = await okno(); await heslem(a, 'zkusebni-heslo'); await az(() => /Špatné/.test(a.q('#zErr').textContent), 'odmítnutí starého hesla');
+    await heslem(a, 'nove-heslo-1'); await az(() => !a.q('.zamek') && a.q('.card'), 'otevření novým heslem');
+  });
+  await t('klíč správce: zálohu a ceník neotevře heslo, obnova ze zálohy s klíčem funguje', async ok => {
+    ok(!a.e("'zar' in trezorNaDisku()"), 'vazba na zařízení bez správce');
+    const p = a.e('vlozKlic()'); await az(() => a.q('.modal [data-f="n"]'), 'dialog'); soubor(a, '.modal [data-f="n"]', { format: klic.format, verejny: klic.verejny });
+    await dialogOk(a); await az(() => /kódem/.test(a.q('.modal').textContent), 'kód'); ok(a.q('.modal').textContent.includes(await kodKlice(klic.verejny)), 'jiný kód'); await dialogOk(a); await p;
+    const d = JSON.parse(localStorage.getItem('produkty-lite-trezor')); ok(d.zar && d.spravce && !d.heslo.salt, 'vazba na zařízení nebo klíč chybí');
+    a.e('window.stazeno=[];stahni=(j,o)=>{stazeno.push(JSON.parse(JSON.stringify(o)))}'); await a.e('zalohuj()'); await a.e('cenikExport()');
+    const st = a.e('stazeno'); ok(st.length === 2 && st.every(x => x.spravce && !x.heslo), 'soubor jde otevřít heslem');
+    const n = a.e('cards.length'); a.e('cards=cards.slice(0,3);save(true)');
+    a.w.soubor = new a.w.File([JSON.stringify(st[0])], 'z.json'); const h = a.e('nactiSoubor(soubor)');
+    await az(() => a.q('.modal [data-f="s"]'), 'dialog klíče'); soubor(a, '.modal [data-f="s"]', klic); await dialogOk(a, () => { a.q('.modal [data-f="h"]').value = TAJNE; });
+    await az(() => a.q('.modal [data-f="jak"]'), 'volba obnovy'); await dialogOk(a, () => { a.q('.modal [data-f="jak"]').value = 'obnovit'; }); await h;
+    ok(a.e('cards.length') === n, 'obnoveno karet: ' + a.e('cards.length'));
+  });
+  await t('zámek po 30 minutách: chce heslo a vrátí rozepsanou kartu', async ok => {
+    await jdi(a, `karta-${id}-edit`, '[data-k="nazev"]'); pis(a, '[data-k="nazev"]', 'ROZEPSANÁ'); const ulozeno = a.e('kartyUlozene().length');
+    ok(!a.e('maZamknout(posledniAkce+29*60000)') && a.e('maZamknout(posledniAkce+30*60000)'), 'limit');
+    const nacteno = new Promise(r => { a.f.onload = r; }); a.w.stara = true; a.e('posledniAkce=Date.now()-31*60000;hlidej()'); await nacteno;
+    a = { ...a, w: a.f.contentWindow, d: a.f.contentDocument }; const o = a; a.e = s => o.w.eval(s); a.q = s => o.d.querySelector(s);
+    ok(!a.w.stara && a.e('trezor') === null && !/ROZEPSANÁ/.test(JSON.stringify(localStorage)), 'data zůstala čitelná');
+    await heslem(a, 'nove-heslo-1'); await az(() => a.q('[data-k="nazev"]'), 'úprava'); a.w.confirm = () => true;
+    ok(a.q('[data-k="nazev"]').value === 'ROZEPSANÁ' && a.e('rozpracovano()') && a.e('kartyUlozene().length') === ulozeno, 'rozepsaná karta se nevrátila');
+    a.e('cancelEdit()'); await az(() => !a.e('editing'), 'zrušení'); ok(a.e(`cards.find(c=>c.id==='${id}').nazev`) === 'EUR 1200×800', 'uložená podoba karty se změnila');
+  });
+  await t('zkopírovaná data bez klíče zařízení heslo neotevře, správce ano a nastaví nové heslo', async ok => {
+    const n = a.e('cards.length'); await a.e('trezorFronta'); await a.e("klicDb('readwrite',s=>s.clear())");
+    a.f.remove(); a = await okno(); await heslem(a, 'nove-heslo-1'); await az(() => /jinému zařízení/.test(a.q('#zErr').textContent), 'odmítnutí');
+    a.q('#zZapomenute').click(); soubor(a, '#oKlic', klic); a.q('#oHeslo').value = TAJNE; a.q('#oNove').value = a.q('#oNove2').value = 'zkusebni-heslo'; a.q('.zamek form').requestSubmit();
+    await az(() => !a.q('.zamek') && a.q('.card'), 'otevření správcem'); ok(a.e('cards.length') === n, 'karet: ' + a.e('cards.length'));
+    await a.e('trezorFronta'); a.f.remove(); a = await okno(); await odemkni(a); ok(a.e('cards.length') === n, 'nové heslo neplatí');
+  });
   a.f.remove();
   return { res };
 }

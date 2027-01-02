@@ -6,6 +6,7 @@
 const LS_ZAK='produkty-lite-zakazky';
 const MESIC_DNI=21,   // plný pruh = měsíc pracovních dní
    BEZ_KAPACIT_DNI=7, ZNOVU_DNI=2;
+/** @type {Zakazka[]} */
 let zakazky=[];       // načte start.js po odemčení
 const zakNacti=()=>{const a=ldJ(LS_ZAK,[]);return Array.isArray(a)?a:[]};
 const zakUloz=()=>svJ(LS_ZAK,zakazky);
@@ -62,7 +63,7 @@ function terminDotazu(z,seznam,k){
 /* ---------- obrazovka ---------- */
 const dniSlovo=x=>x===1?'den':!Number.isInteger(x)?'dne':x>=2&&x<=4?'dny':'dní';
 const dnyText=d=>{const x=Math.ceil(d*10-1e-9)/10;return `práce na ${x.toLocaleString('cs-CZ')} ${dniSlovo(x)}`};
-const odbJmeno=id=>{const o=id&&odbNacti().find(x=>x.id===id);return o?o.nazev:''};
+const odbJmeno=id=>{const o=id&&odbNacti().find(x=>x.id===id);return o?o.zkratka:''};   // jen zkratka
 function pruh(nazev,dni){
   const volno=Math.floor(MESIC_DNI-dni+1e-9);
   return `<div class="vyrr"><span>${nazev}: ${dni>0?dnyText(dni):'bez práce'}</span><span>${volno>0?`volno asi ${volno} z ${MESIC_DNI} dní v měsíci`:'měsíc je plný'}</span></div><div class="vyrt${dni>MESIC_DNI?' plno':''}"><i style="width:${Math.min(100,dni/MESIC_DNI*100)}%"></i></div>`;
@@ -71,7 +72,7 @@ function pruh(nazev,dni){
 function zakRadek(z,sNazvem){
   const c=kartaZak(z), odb=odbJmeno(z.odb);
   return `<li><span>${new Date(z.od).toLocaleDateString('cs-CZ')}${sNazvem?` · <a href="#karta-${c.id}">${esc(c.nazev||'Bez názvu')}</a>`:''}${odb?' · '+esc(odb):''}</span>
-    <span class="kusu">${z.ks} ks <button onclick="zakHotovo('${z.id}')">Hotovo</button></span></li>`;
+    <span class="kusu">${z.ks} ks <button data-klik="zakHotovo" data-a="${z.id}">Hotovo</button></span></li>`;
 }
 /* panel nad seznamem produktů */
 function vyrobaPanel(){
@@ -80,10 +81,10 @@ function vyrobaPanel(){
   const s=vytizeni(a,k), ted=Date.now();
   const dotazy=a.filter(z=>terminDotazu(z,a,k)<=ted).map(z=>{const odb=odbJmeno(z.odb);
     return `<div class="vyrdotaz"><span>Ještě se vyrábí <b>${esc(kartaZak(z).nazev||'Bez názvu')}</b>${odb?' · '+esc(odb):''} (${z.ks} ks)?</span>
-    <button class="primary" onclick="zakTrva('${z.id}')">Ano</button><button onclick="zakHotovo('${z.id}')">Ne, hotovo</button></div>`}).join('');
+    <button class="primary" data-klik="zakTrva" data-a="${z.id}">Ano</button><button data-klik="zakHotovo" data-a="${z.id}">Ne, hotovo</button></div>`}).join('');
   return `${dotazy}<section class="panel vyr"><h3>Vytížení <small>odhad podle zadaných zakázek</small></h3>${pila?pruh('Pila',s.pila):''}${vyr?pruh('Výroba',s.vyroba):''}
     ${a.length?`<ul>${a.map(z=>zakRadek(z,true)).join('')}</ul>`:''}
-    <button onclick="nastavKapacity()">${pila||vyr?'Kapacity':'Nastavit kapacity'}</button></section>`;
+    <button data-klik="nastavKapacity">${pila||vyr?'Kapacity':'Nastavit kapacity'}</button></section>`;
 }
 /* panel na kartě: zakázky jen na tento produkt */
 function zakKartaHtml(c){
@@ -99,8 +100,8 @@ function odhadText(c){
   return d===null?'':`<b>hotovo asi za ${d.toLocaleString('cs-CZ')} ${d===1?'pracovní den':d<=4?'pracovní dny':'pracovních dní'}</b> <small>odhad podle zadaných zakázek</small>`;
 }
 function odhadHtml(c){
-  if(odhadDni(c,1,kapacity(),[])===null)return `<div class="cprice odhad"><small>Odhad termínu se ukáže po zadání kapacit.</small><button onclick="nastavKapacity()">Nastavit kapacity</button></div>`;
-  return `<div class="cprice odhad"><label>Počet kusů <input type="number" inputmode="numeric" min="1" step="1" value="${odhadKs.karta===c.id?esc(odhadKs.ks):''}" oninput="odhadZmen(this.value)"></label><span id="odhad">${odhadText(c)}</span></div>`;
+  if(odhadDni(c,1,kapacity(),[])===null)return `<div class="cprice odhad"><small>Odhad termínu se ukáže po zadání kapacit.</small><button data-klik="nastavKapacity">Nastavit kapacity</button></div>`;
+  return `<div class="cprice odhad"><label>Počet kusů <input type="number" inputmode="numeric" min="1" step="1" value="${odhadKs.karta===c.id?esc(odhadKs.ks):''}" data-psani="odhadZmen"></label><span id="odhad">${odhadText(c)}</span></div>`;
 }
 function odhadZmen(v){odhadKs={karta:cur.id,ks:v};detail.querySelector('#odhad').innerHTML=odhadText(cur)}
 
@@ -129,7 +130,7 @@ async function nastavKapacity(){
 async function dejDoVyroby(){
   if(missing(cur.p).length){toast('Nejdřív doplň v kartě všechny rozměry.');return}
   const odb=odbSerazeni();
-  const v=await dialog({title:'Dát do výroby',fields:[{k:'ks',label:'Počet kusů',req:true,value:odhadKs.karta===cur.id?String(odhadKs.ks):''},{k:'odb',label:'Pro koho',options:[['','– neuvedeno –'],...odb.map(o=>[o.id,o.nazev])]}],ok:'Vyrábí se'});
+  const v=await dialog({title:'Dát do výroby',fields:[{k:'ks',label:'Počet kusů',req:true,value:odhadKs.karta===cur.id?String(odhadKs.ks):''},{k:'odb',label:'Pro koho',options:[['','– neuvedeno –'],...odb.map(o=>[o.id,o.zkratka])]}],ok:'Vyrábí se'});
   if(!v)return;
   const ks=numCz(v.ks), ted=Date.now();
   const z=cistaZakazka({id:uid(),karta:cur.id,ks,odb:v.odb,od:ted});
@@ -140,16 +141,16 @@ async function dejDoVyroby(){
 async function pridejOdberatele(){
   const odb=odbSerazeni();
   const v=await dialog({title:'Přidat odběratele',fields:[
-    ...(odb.length?[{k:'odb',label:'Odběratel',options:[['','– nový –'],...odb.map(o=>[o.id,o.nazev])]}]:[]),
+    ...(odb.length?[{k:'odb',label:'Odběratel',options:[['','– nový –'],...odb.map(o=>[o.id,o.zkratka])]}]:[]),
     {k:'n',label:odb.length?'Název nového odběratele':'Název odběratele'},
     {k:'cena',label:'Cena za kus bez DPH (Kč)'}],ok:'Přidat'});
   if(!v)return;
   if(!v.odb&&!v.n){toast('Vyber odběratele, nebo napiš název nového.');return}
   const n=numCz(v.cena), cena=n>=0?n:null, a=odbNacti();
   let o=a.find(x=>v.odb?x.id===v.odb:x.nazev.toLocaleLowerCase('cs')===v.n.toLocaleLowerCase('cs'));
-  if(!o){o={id:uid(),nazev:v.n,polozky:[]};a.push(o)}
-  const p=o.polozky.find(x=>x.karta===cur.id);
-  if(!p)o.polozky.push({karta:cur.id,cena});else if(cena!==null)p.cena=cena;
+  if(!o){o={id:uid(),nazev:v.n,upraveno:0,polozky:[]};a.push(o)}
+  if(!o.polozky.some(x=>x.karta===cur.id))o.polozky.push({karta:cur.id,cena:null});
+  if(cena!==null)odbNastavCenu(o,cur.id,cena);
   o.upraveno=Date.now();odbUloz(a);openView();toast('Odběratel uložen.');
 }
 /* jména odběratelů v přehledu výroby nejdou kopírovat, stejně jako jinde */

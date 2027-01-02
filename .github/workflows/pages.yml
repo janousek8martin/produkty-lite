@@ -4,7 +4,7 @@ name: Nasazení na GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['app/**', 'tests/**', '.github/workflows/pages.yml']
+    paths: ['app/**', 'tests/**', 'typy.d.ts', 'tsconfig.json', 'package*.json', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - run: npm ci --ignore-scripts --no-audit --no-fund   # jen nástroj na kontrolu typů
+      - run: npm run typy
       - run: node tests/spust.mjs
   build:
     needs: testy

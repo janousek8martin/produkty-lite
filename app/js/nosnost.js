@@ -115,7 +115,7 @@ function nosTab(v,edit){
     <td class="n">${o.klic?(o.doporuc?(o.doporuc<o.t?`<span style="color:var(--muted)">${o.doporuc} mm</span>`:`<b>${o.doporuc} mm</b>`):'<b style="color:#b42318">nevyhoví</b>'):''}</td>${edit?'':`<td><small>${o.pozn}</small></td>`}</tr>`).join('')}</tbody></table>
     ${v.maxKg?`<div class="hint"><b>Tahle paleta unese odhadem ${n0(v.maxKg)} kg</b> (při stejném uložení${+v.N.rez?' a rezervě '+v.N.rez+' %':''}) – na úrovni bezpečnosti EUR palety.</div>`:''}
     <div class="hint">Srovnání s EUR paletou (EPAL 1): díl smí mít nejvýš takové napětí jako EUR paleta při ${n0(v.ref.kg)} kg ${v.N.uloz==='zem'?'(EPAL)':'(v regálu – běžně uváděná hodnota, odhad)'}; v ní je už 2× bezpečnost proti zlomení podle ISO 8611. Dřevo ${v.mat.tr} podle jakosti karty (přiřazení je odhad). Průhyb max 2 % rozpětí. Do 110 % = na úrovni EUR (rozdíl je menší než přesnost modelu). „Stačí“ = nejtenčí běžná tloušťka, která vyhoví na nosnost; šedá = tenčí než teď – tenčí desky neber jen podle výpočtu (nárazy vidlí, držení hřebíků se nepočítají). Rezerva ${v.N.rez} % je navíc. Hřebíky a vady dřeva se nepočítají; platí pro palety podobné konstrukce jako EUR – skutečnou nosnost ověří zkouška ISO 8611.</div>
-    ${edit&&v.out.some(o=>o.klic&&o.doporuc&&o.doporuc>o.t)?`<button class="primary" onclick="nosPouzij()">Zesílit desky, které nevyhoví</button>`:''}`;
+    ${edit&&v.out.some(o=>o.klic&&o.doporuc&&o.doporuc>o.t)?`<button class="primary" data-klik="nosPouzij">Zesílit desky, které nevyhoví</button>`:''}`;
 }
 function nosForm(){
   const N={...NOS_DEF,...(cur.p.nos||{})};

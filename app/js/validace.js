@@ -22,6 +22,7 @@ function kontrola(c){
   if(miss.length)return {chyby,varovani};
   const e=eff(c.p),g=geom(e);
   warnings(e,g).forEach(h=>(CHYBOVE_HLASKY.some(r=>r.test(h))?chyby:varovani).push(h));
+  /** @param {string} nazev @param {number} v @param {number[]} rozsah */
   const mez=(nazev,v,[a,b])=>{if(v<a||v>b)varovani.push(`${nazev} ${fmt(v)} mm je mimo obvyklý rozsah ${fmt(a)} až ${fmt(b)} mm. Zkontroluj, že nechybí nula nebo naopak.`)};
   if(rez){mez('Tloušťka',+c.p.t,MEZE.rez.t);mez('Šířka',+c.p.w,MEZE.rez.w);mez('Délka',+c.p.L,MEZE.rez.L)}
   else{mez('Délka palety',g.L,MEZE.pal.L);mez('Šířka palety',g.W,MEZE.pal.W);mez('Výška palety',g.z4??g.H,MEZE.pal.H)}

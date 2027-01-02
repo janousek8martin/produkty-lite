@@ -12,9 +12,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=v=>{const r=Math.round(v*10)/10;return (Number.isInteger(r)?String(r):r.toFixed(1).replace('.',','))};
 const stCls=s=>'st-'+s.replace(/ /g,'-');
 const fmtD=ts=>new Date(ts).toLocaleDateString('cs-CZ');
+/** @param {number|Date} ts */
 const fmtTs=ts=>{const d=new Date(ts);return d.toLocaleDateString('cs-CZ')+' '+d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})};
 
 const HREB_STD={nadS:1,nadU:1,mimoS:2,mimoU:2,spodni:2,svlak:0,typNad:'2,8×80',typMimo:'2,8×34',typSpodni:'2,8×60',typSvlak:''};
+/** @type {Record<string,{nazev:string,popis:string,p:any}>} */
 const SABLONY={
   eur:{nazev:'EUR 1200×800',popis:'Podle kusovníku z vašich kalkulací (EPAL 1). Vrch Š-Ú-Š-Ú-Š, frézované spodní desky, zkosené rohy.',
     p:{L:1200,W:800,nohy:3,kostek:3,ruzne:true,spodek:'nohy',rohy:true,
@@ -38,10 +40,12 @@ const BLANK={L:'',W:'',nohy:3,kostek:3,ruzne:false,spodek:'nohy',rohy:false,
   spodni:{t:'',wOut:'',wIn:'',frez:false},kostka:{l:'',wOut:'',wIn:'',h:''},svlak:{w:'',t:''},
   vrch:{t:'',wS:'',wU:'',vzor:'SSSSS'},hreb:clone(HREB_STD)};
 
+/** @returns {Karta[]} */
 function load(){try{const s=ldS(LS_KEY);return s?JSON.parse(s):[]}catch(e){return memory||[]}}
 let cards=load();
 let saveTimer=null;
 /* Co se ukládá a zálohuje: bez nedokončených nových karet, u rozpracované úpravy její poslední uložená podoba. */
+/** @returns {Karta[]} */
 function kartyUlozene(){
   const bak=typeof editBak==='undefined'?null:editBak;
   return cards.filter(c=>!c.nova).map(c=>bak&&bak.id===c.id?bak:c);
@@ -57,6 +61,7 @@ function nextKod(){
   let mx=0;cards.forEach(c=>{const m=/^P-(\d+)$/.exec(c.kod||'');if(m)mx=Math.max(mx,+m[1])});
   return 'P-'+String(mx+1).padStart(3,'0');
 }
+/** @returns {Karta} */
 function newCard(tpl,kat='paleta',src=null){
   const t=tpl?SABLONY[tpl]:null;
   const p=src?clone(src.p):t?clone(t.p):kat==='paleta'?clone(BLANK):clone(BLANK_REZ);
@@ -71,6 +76,7 @@ function newCard(tpl,kat='paleta',src=null){
 const KAT=[{id:'paleta',n:'Paleta'},{id:'paletove',n:'Paletové řezivo'},{id:'stavebni',n:'Stavební řezivo'},{id:'fosny',n:'Fošny'},{id:'prkna',n:'Prkna'},
   {id:'late',n:'Střešní latě'},{id:'tramy',n:'Trámy'},{id:'hranoly',n:'Hranoly'},{id:'ostatni',n:'Ostatní'}];
 /* základní produkty – rozměry jsou běžné ukázkové, ověřit podle toho, co pila skutečně řeže */
+/** @type {any[]} */
 const ZAKLADNI=[
   ...Object.keys({eur:1,std:1,prum:1,pul:1}).map(k=>({kat:'paleta',tpl:k})),
   ...[['Paletová deska 22×100×1200',22,100,1200],['Paletová deska 22×140×1200',22,140,1200],['Svlak 22×140×800',22,140,800],

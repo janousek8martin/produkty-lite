@@ -5,6 +5,7 @@ const LS_CEN='produkty-lite-cenik-v1';
 const CEN_DEF={skupiny:[{id:'stavebni',n:'Stavební řezivo',kc:10000},{id:'paletove',n:'Paletové řezivo',kc:6000},{id:'fosny',n:'Fošny',kc:8000}]};
 /* Pevně dané v aplikaci (rozhodnutí vlastníka 22. 12. 2026): mění se jen aktualizací, ne v ceníku. */
 const HREBIK_KC=0.1, FREZ_KC=10;
+/** @returns {Cenik} */
 const cenikNacti=()=>{const c=ldJ(LS_CEN,null);return c&&Array.isArray(c.skupiny)?{skupiny:c.skupiny,...(c.kapacita?{kapacita:c.kapacita}:{})}:clone(CEN_DEF)};
 let cenik=cenikNacti();
 const saveCen=()=>svJ(LS_CEN,cenik);
@@ -47,8 +48,8 @@ function cenaHtml(c){
   const x=cenaKc(c);if(!x)return '';
   const varov=x.mt.chybi?`<div class="warn">⚠ Skupina řeziva této karty už v ceníku není. Cena je dočasně počítána podle „${esc(x.mt.sk.n)}“. Vyber správnou skupinu v úpravě karty.</div>`:'';
   return `<section class="panel cena"><h3>Cena materiálu <small>bez DPH</small></h3>${varov}
-    <div class="cprice"><label>Cena řeziva za m³ <input type="number" inputmode="decimal" step="100" min="0" value="${x.mt.kcM3}" onchange="cenaM3Set(this.value)"> Kč</label>
-      <small>${x.mt.vlastni?'vlastní cena této karty':`podle skupiny „${esc(x.mt.sk.n)}“`}</small>${x.mt.vlastni?' <button onclick="cenaM3Set(\'\')">Vrátit na skupinu</button>':''}</div>
+    <div class="cprice"><label>Cena řeziva za m³ <input type="number" inputmode="decimal" step="100" min="0" value="${x.mt.kcM3}" data-zmena="cenaM3Set"> Kč</label>
+      <small>${x.mt.vlastni?'vlastní cena této karty':`podle skupiny „${esc(x.mt.sk.n)}“`}</small>${x.mt.vlastni?' <button data-klik="cenaSkupiny">Vrátit na skupinu</button>':''}</div>
     ${odhadHtml(c)}
     <div class="cgrid">${x.rez?'':`<div class="cbig"><small>Cena dřeva</small><b>${kcF(x.drevo)}</b></div>`}
       <div class="cbig tot"><small>Výsledná cena</small><b>${kcF(x.celkem)}</b><span>/ ks</span></div></div><div class="hint">Jde o orientační cenu.</div></section>`;
@@ -58,8 +59,8 @@ function cenikHtml(){
     <table class="perm cent"><thead><tr><th>Skupina řeziva</th><th class="n">Kč/m³</th><th class="n">Karet</th><th></th></tr></thead><tbody>
     ${cenik.skupiny.map((s,i)=>{const n=skPouziva(s.id).length;
       return `<tr><td><input data-sk="${i}" data-f="n" value="${esc(s.n)}"></td><td class="n"><input type="number" step="100" data-sk="${i}" data-f="kc" value="${s.kc}" style="width:110px;text-align:right"></td><td class="n">${n}</td>
-      <td class="n"><button onclick="skDel(${i})">Smazat</button></td></tr>`}).join('')}</tbody></table>
-    <div style="margin-top:10px"><button onclick="skAdd()">+ Přidat skupinu</button></div>
+      <td class="n"><button data-klik="skDel" data-a="${i}">Smazat</button></td></tr>`}).join('')}</tbody></table>
+    <div style="margin-top:10px"><button data-klik="skAdd">+ Přidat skupinu</button></div>
     <div class="hint">Předvyplněné ceny jsou jen ukázkové, nahraď je skutečnými.</div>
     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button id="cenExport">Uložit ceník do souboru</button><button id="cenImport">Načíst ceník ze souboru</button>
       <input type="file" id="cenFile" accept=".json,application/json" hidden></div></div>`;
@@ -93,6 +94,8 @@ function cenikZData(d){
 }
 /* ceník odchází jen zašifrovaný */
 async function cenikExport(){
+  const verejny=spravceKlic();
+  if(verejny){stahni('cenik',await zasifruj(cenikSoubor(),{verejny,obsah:'cenik'}));toast('Ceník uložen. Otevře ho jen správce.');return}
   const v=await dialog({title:'Heslo k souboru',text:'Bez něj soubor nikdo neotevře.',fields:[{k:'h',label:'Heslo',req:true,pass:true},{k:'h2',label:'Heslo znovu',req:true,pass:true}],ok:'Uložit ceník'});
   if(!v)return;
   if(v.h.length<HESLO_MIN){toast(`Heslo musí mít aspoň ${HESLO_MIN} znaků.`);return}

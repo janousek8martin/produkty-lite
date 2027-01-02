@@ -30,5 +30,5 @@ function pwaNabidka(w){
 /* nápověda nad seznamem produktů (jen na iPhonu a iPadu v Safari, dokud není aplikace na ploše a hláška není zavřená) */
 function instalaceBar(){
   if(!jeIos()||jeStandalone()||ldJ(LS_INST,false))return '';
-  return `<div class="stalebar"><span><b>Aplikace na plochu:</b> v Safari klepni na Sdílet (čtvereček se šipkou) a vyber „Přidat na plochu“. Pozor: aplikace na ploše má <b>vlastní úložiště</b>, karty a ceník ze Safari v ní nebudou. Nejdřív udělej zálohu a v aplikaci z plochy ji načti tlačítkem Import.</span> <button onclick="zalohuj()">Zálohovat teď</button><button onclick="svJ(LS_INST,true);renderMain()">Rozumím</button></div>`;
+  return `<div class="stalebar"><span><b>Aplikace na plochu:</b> v Safari klepni na Sdílet (čtvereček se šipkou) a vyber „Přidat na plochu“. Pozor: aplikace na ploše má <b>vlastní úložiště</b>, karty a ceník ze Safari v ní nebudou. Nejdřív udělej zálohu a v aplikaci z plochy ji načti tlačítkem Import.</span> <button data-klik="zalohuj">Zálohovat teď</button><button data-klik="instalaceOk">Rozumím</button></div>`;
 }

@@ -300,7 +300,6 @@ table.perm .c{text-align:center}table.perm input[type=checkbox]{width:18px;heigh
 .odb{grid-column:1/-1;justify-self:center;width:100%;max-width:980px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:start;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .odb input{-webkit-user-select:text;user-select:text}
 .odb input,.odb select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;max-width:100%}
-.odb i{flex:none;width:36px;height:36px;border-radius:50%;background:#eef6f0;color:var(--accent);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:13px}
 .odbnahore{display:flex;gap:8px;margin-bottom:8px}.odbnahore input{flex:1;min-width:0}
 .odbradek{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-radius:9px;background:none;padding:8px}
 .odbstrany{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--muted);font-size:13px}
@@ -380,3 +379,6 @@ details.tab[open] summary{margin-bottom:8px}
   .dgrid.edit #warns:empty{display:none}
 }
 @media (max-width:600px){.dhead{gap:6px;padding:7px 12px}.dhead button{padding:5px 9px;font-size:13.5px}}
+.sloupec{display:flex;flex-direction:column;gap:8px}
+.odbdetail h2 small{font-size:13px;font-weight:400;color:var(--muted)}
+.odbhist{margin-top:16px}.odbhist summary{cursor:pointer;color:var(--muted)}.odbhist table{width:100%;margin-top:6px}

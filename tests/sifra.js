@@ -14,6 +14,38 @@ async function spustitSifra() {
     ok(await odmitne(rozsifruj(z, { heslo: 'zkusebni-heslo' })), 'upravený soubor měl být odmítnut');
   });
 
+  await t('Správce: soubor pro něj neotevře heslo uživatelky, jen jeho klíč; klíč chrání heslo', async ok => {
+    const k = await noveKlice('dlouhe-heslo-spravce'), cizi = await noveKlice('dlouhe-heslo-spravce');
+    ok(!('d' in k.verejny) && !/"d":/.test(JSON.stringify(k)), 'tajná část klíče je v souboru čitelná');
+    const o = JSON.parse(JSON.stringify(await zasifruj(data, { verejny: k.verejny, obsah: 'zaloha' })));
+    ok(!o.heslo && o.verze === 2, 'soubor jde otevřít heslem');
+    ok(await odmitne(rozsifruj(o, { heslo: 'zkusebni-heslo' })), 'heslo soubor otevřelo');
+    ok(await odmitne(nactiSoukromy(k, 'jine-heslo-spravce')), 'klíč se otevřel špatným heslem');
+    ok(await odmitne(rozsifruj(o, { soukromy: await nactiSoukromy(cizi, 'dlouhe-heslo-spravce') })), 'otevřel cizí klíč');
+    ok(JSON.stringify(await rozsifruj(o, { soukromy: await nactiSoukromy(k, 'dlouhe-heslo-spravce') })) === JSON.stringify(data), 'správce soubor neotevřel');
+    ok(/^[0-9A-F]{4}-[0-9A-F]{4}$/.test(await kodKlice(k.verejny)) && await kodKlice(k.verejny) !== await kodKlice(cizi.verejny), 'kód klíče');
+  });
+  await t('Odběratelé: zkratky jsou jedinečné, bez právní formy a zadanou zkratku nemění', ok => {
+    const a = odbDoplnZkratky([{ nazev: 'Nová Pila Horní, s.r.o.' }, { nazev: 'Nový Pilař Hora a.s.' }, { nazev: 'Dřevo' }, { nazev: 'X', zkratka: 'NPH' }]);
+    ok(a.map(o => o.zkratka).join() === 'NPH2,NPH3,DŘE,NPH', a.map(o => o.zkratka).join());
+  });
+  await t('Historie nabídek: nová cena se zapíše sama, oprava týž den přepíše záznam, záloha ji přenese a vyčistí', ok => {
+    const den = 864e5, T = new Date(2027, 0, 4, 10).getTime(), o = { id: 'o', nazev: 'Odběratel', polozky: [{ karta: 'x', cena: 100 }] };
+    odbNastavCenu(o, 'x', 110, T); odbNastavCenu(o, 'x', 111, T + 1000); odbNastavCenu(o, 'x', 111, T + den); odbNastavCenu(o, 'x', null, T + den); odbNastavCenu(o, 'x', 120, T + 2 * den);
+    ok(o.nabidky.map(n => n.cena).join() === '100,111,120' && o.nabidky[0].od === 0, JSON.stringify(o.nabidky));
+    const c = cistyOdberatel({ ...o, nabidky: [...o.nabidky, { karta: 'x', cena: '<b>' }, null] });
+    ok(JSON.stringify(c.nabidky) === JSON.stringify(o.nabidky), 'po importu: ' + JSON.stringify(c.nabidky));
+  });
+  await t('Zabezpečení stránky: zákaz cizích adres a žádný kód v HTML', async ok => {
+    if (location.protocol === 'file:') return;
+    const html = await (await fetch('../app/index.html', { cache: 'no-store' })).text(), csp = (html.match(/Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
+    ok(/default-src 'none'/.test(csp) && /connect-src 'self'/.test(csp) && /script-src 'self'/.test(csp), csp || 'chybí CSP');
+    for (const f of [...html.matchAll(/src="(js\/[^"]+)"/g)].map(m => m[1])) {
+      const kod = await (await fetch('../app/' + f, { cache: 'no-store' })).text();
+      ok(!/\son[a-z]+=\\?["']/.test(kod), f + ': kód v HTML, prohlížeč ho nespustí');
+    }
+  });
+
   await t('Odběratelé: import slučuje podle id a nepřepíše novější; do tisku ani CSV se nedostanou', async ok => {
     const puvodni = localStorage.getItem(LS_ODB);
     try {

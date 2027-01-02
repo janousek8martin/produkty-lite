@@ -39,6 +39,7 @@ function cisteParametry(p){
   return q;
 }
 const cVerze=x=>Math.max(1,Math.round(+x)||1);
+/** @returns {Karta|null} */
 function cistaKarta(c){
   if(!jeObjekt(c)||!cId(c.id))return null;
   const p=cisteParametry(c.p);if(!p)return null;
@@ -51,18 +52,23 @@ function cistaKarta(c){
   }).filter(Boolean);
   return upravKartu({id:c.id,kod:cText(c.kod),kat,nazev:cText(c.nazev),popis:cText(c.popis),poznamka:cText(c.poznamka),rev:cVerze(c.rev),p,verze,created:cCas(c.created),updated:cCas(c.updated)});
 }
+/** @returns {Odberatel|null} */
 function cistyOdberatel(o){
   if(!jeObjekt(o)||!cId(o.id)||!Array.isArray(o.polozky))return null;
   const nazev=cText(o.nazev).trim();if(!nazev)return null;
-  return {id:o.id,nazev,upraveno:cCas(o.upraveno),polozky:o.polozky.filter(p=>jeObjekt(p)&&cId(p.karta))
-    .map(p=>({karta:p.karta,cena:typeof p.cena==='number'&&isFinite(p.cena)&&p.cena>=0?p.cena:null}))};
+  const cena=x=>typeof x==='number'&&isFinite(x)&&x>=0, zkratka=cistaZkratka(o.zkratka);
+  const nabidky=(Array.isArray(o.nabidky)?o.nabidky:[]).filter(n=>jeObjekt(n)&&cId(n.karta)&&cena(n.cena)).map(n=>({karta:n.karta,nazev:cText(n.nazev),cena:n.cena,od:cCas(n.od)}));
+  return {id:o.id,nazev,...(zkratka?{zkratka}:{}),...(nabidky.length?{nabidky}:{}),upraveno:cCas(o.upraveno),polozky:o.polozky.filter(p=>jeObjekt(p)&&cId(p.karta))
+    .map(p=>({karta:p.karta,cena:cena(p.cena)?p.cena:null}))};
 }
+/** @returns {Zakazka|null} */
 function cistaZakazka(z){
   if(!jeObjekt(z)||!cId(z.id)||!cId(z.karta))return null;
   const cele=x=>typeof x==='number'&&Number.isInteger(x)&&x>0&&x<=1e9;
   if(!cele(z.ks))return null;
   return {id:z.id,karta:z.karta,ks:z.ks,odb:cId(z.odb)||'',od:cCas(z.od),...(cCas(z.dotaz)?{dotaz:z.dotaz}:{})};
 }
+/** @returns {Kapacita|null} */
 function cistaKapacita(k){
   if(!jeObjekt(k))return null;
   const n=x=>typeof x==='number'&&isFinite(x)&&x>0?x:undefined;

@@ -1,7 +1,7 @@
 # Stav projektu Produkty lite
 
 ## Předání (29. 12. 2026) – začni tady
-**Živá aplikace:** https://janousek8martin.github.io/produkty-lite/ (v `main` je nasazená verze; kroky 1 až 4 revize čekají na nasazení, viz Co dál).
+**Živá aplikace:** https://janousek8martin.github.io/produkty-lite/ (v `main` je vše, další krok viz Co dál).
 
 **Poslední práce (28. a 29. 12.):**
 - Úprava karty v číslovaných oddílech; čelní a boční pohled ve stejném měřítku, upravené kóty; volba ISPM 15 (karta a výrobní plán, ne tisk pro odběratele).
@@ -37,7 +37,7 @@ Co kostra zatím je jen z prototypu a čeká na další kroky:
 - Uložení: klíče `produkty-lite-*` v `localStorage`. Data z prototypu se nepřebírají automaticky, jdou přes import zálohy.
 
 ## Co dál
-**Nejdřív:** schválit nasazení kroků 1 až 4 z `docs/revize.md` (hotové ve větvi `claude/app-architecture-review-cc0c55`, nenasazené): testy před nasazením, ochrana rozepsané práce a jedno okno, víc zakázek na produkt, odhad termínu při nacenění, přísný import. Potom zkouška na MacBooku a rozhodnutí v oddílu 8. Kdo bude správce, je otevřené. Data zůstávají na MacBooku bez serveru (vlastník 2. 1. 2027). Návrh balíčku zabezpečení je v oddílu 5, čeká na schválení.
+**Nejdřív:** zabezpečení, zkratky odběratelů, historie nabídek a kontrola typů jsou nasazené (`docs/revize.md` oddíly 5, 7 a 8). Rozhodnout o CSV a o adrese aplikace. Vlastník si jako správce vytvoří klíč (`docs/navod.md`, oddíl Správce), vyzkouší obnovu a teprve pak ostrá data.
 
 1. Zástupkyně nebo vlastník vyzkouší výrobu: v aplikaci „Obnovit“, v přehledu výroby „Nastavit kapacity“ (kulatina za den, výtěžnost, palety za den).
 2. Vlastník doplní skutečné ceny a pošle zástupkyni ceník s heslem (záložka Ceník). Cena hřebíku a frézování je v `app/js/cenik.js` (0,10 a 10 Kč, ukázkové).
@@ -45,11 +45,13 @@ Co kostra zatím je jen z prototypu a čeká na další kroky:
 4. Odloženo, čeká na vlastníka: posílání nabídky e-mailem (návrh: koncept zprávy s PDF, šablona „Dobrý den…“, popis a cena produktu, u ISPM 15 věta o úpravě, podpis) a klíč pro obnovu zapomenutého hesla.
 
 ## Jak spustit testy
-Otevři `tests/index.html` (vedle složky `app/`). Všechny testy včetně průchodu obrazovkami spustí `node tests/spust.mjs` (v Chromu bez okna; když Chrome není, vypíše adresu k otevření). Očekávaný výsledek: „82 / 82 v pořádku“. Při otevření stránky bez spouštěče se testy obrazovek přeskočí. Stejné testy běží před každým nasazením, při chybě se nic nenasadí.
+Otevři `tests/index.html` (vedle složky `app/`). Všechny testy včetně průchodu obrazovkami spustí `node tests/spust.mjs` (v Chromu bez okna; když Chrome není, vypíše adresu k otevření). Očekávaný výsledek: „92 / 92 v pořádku“. Kontrola typů: `npm ci --ignore-scripts` a `npm run typy`. Při otevření stránky bez spouštěče se testy obrazovek přeskočí. Stejné testy běží před každým nasazením, při chybě se nic nenasadí.
 
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 2. 1. 2027 | Claude Code: klíč správce (záloha a ceník jen pro něj, obnova hesla), vazba dat na prohlížeč, zámek po 30 minutách, změna hesla, zákaz cizích adres, zkratky odběratelů, historie nabídek, kontrola typů před nasazením. Testy 92/92 ve vestavěném prohlížeči na Windows. Nasazeno. Neověřeno v Safari a na skutečných zařízeních. |
+| 2. 1. 2027 | Claude Code: kroky 1 až 4 nasazené, testy 82/82 prošly i na GitHubu (Chrome bez okna), zkouška v Safari (macOS, simulátor iPhonu) bez chyby, testy obrazovek se v ní přeskakují. |
 | 2. 1. 2027 | Claude Code: naprogramovány kroky 1 až 4 revize: testy před nasazením, jen jedno okno, dotaz před zahozením úprav, víc zakázek na produkt (bez přepisování zbývajících kusů), odhad termínu (bez ceny celé zakázky), doplnění nebo obnova ze zálohy, přísný import, záloha verze 2. Testy 82/82 ve vestavěném prohlížeči na Windows. Neověřeno v Safari, na skutečných zařízeních ani spuštění testů na GitHubu. Nenasazeno. |
 | 2. 1. 2027 | Claude Code: do `docs/revize.md` zapracováno zadání výroby (víc zakázek, odhad termínu) s příkladem a novým pořadím prací. Kód beze změny. |
 | 30. 12. 2026 | Claude Code: revize architektury, použitelnosti a zabezpečení, závěry v `docs/revize.md`. Kód beze změny, testy 70/70. Neověřeno v Safari a na skutečných zařízeních. |

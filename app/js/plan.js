@@ -16,7 +16,7 @@ function openPlan(id){
   const o=jigOpt();
   detail.innerHTML=`
   <div class="dhead">
-    <button onclick="location.hash='karta-${cur.id}'">← Karta</button>
+    <button data-klik="jdi" data-a="karta-${cur.id}">← Karta</button>
     <div class="title"><b>Výrobní plán šablony</b><span class="code">${esc(cur.nazev||'Bez názvu')} · ${esc(cur.kod||'')}</span>${cur.p.ispm?'<span class="ispm">ISPM 15 – tepelná úprava</span>':''}</div>
     <div class="ctrl">
       <label>Rozteč mříže (mm)<input id="jR" type="number" min="10" step="5" value="${o.roztec}"></label>
@@ -24,7 +24,7 @@ function openPlan(id){
       <label>Tolerance (mm)<input id="jT" type="number" min="0" step="0.5" value="${o.tol}"></label>
     </div>
     <label class="chk" style="margin:0"><input type="checkbox" id="jTit"${ldJ('produkty-lite-titul',false)?' checked':''}> Titulní strana</label>
-    <button class="primary" onclick="printPlan()">Tisk plánu</button>
+    <button class="primary" data-klik="printPlan">Tisk plánu</button>
   </div>
   <div class="plan">
     <section>
@@ -71,7 +71,7 @@ function planBom(){
     <tr><td><span class="sw" style="background:${TYP.O.barva}"></span>Obrysová opěra</td><td class="n">${n('O').length} ks</td><td>univerzální · výška ≈ ${fmt(stack)} mm</td></tr>
     <tr><td><span class="sw" style="background:${TYP.K.barva}"></span>Rohový jekl (L)</td><td class="n">${n('K').length} ks</td><td>univerzální · výška max ${fmt(g.z2-g.z1)} mm</td></tr>
     ${Object.entries(dW).map(([w,c])=>`<tr><td><span class="sw" style="background:${TYP.D.barva}"></span>Distanční kostka ${w}</td><td class="n">${c} ks</td><td>na míru · výška ${fmt(g.z3-g.z1)}–${fmt(stack)} mm</td></tr>`).join('')}
-    ${Object.keys(sh).length?`<tr><td><span class="sw" style="background:#9aa3ad"></span>Podložky</td><td colspan="2">${Object.entries(sh).sort((a,b)=>a[0]-b[0]).map(([t,c])=>`${t} mm × ${c}`).join(', ')}</td></tr>`:''}
+    ${Object.keys(sh).length?`<tr><td><span class="sw" style="background:#9aa3ad"></span>Podložky</td><td colspan="2">${Object.entries(sh).sort((a,b)=>+a[0]-+b[0]).map(([t,c])=>`${t} mm × ${c}`).join(', ')}</td></tr>`:''}
   </tbody></table>`;
 }
 function planChecks(){
