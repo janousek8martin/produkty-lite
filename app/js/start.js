@@ -3,7 +3,8 @@
 (async()=>{
 await jedineOkno();
 zalohaStav=ldJ(LS_ZAL,null)||zalohaStav;   // druhé okno mohlo mezitím zálohovat
-await zamek();                        // heslo; teprve potom jdou data přečíst
+if(!await relaceObnov())await zamek();   // heslo; teprve potom jdou data přečíst
+await relaceUloz();
 odbUloz(odbNacti());                  // doplní zkratky odběratelům z dřívějška
 cards=load();cenik=cenikNacti();zakazky=zakNacti();
 /* úklid po odstraněném měření a odesílání */

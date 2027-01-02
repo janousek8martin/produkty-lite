@@ -2,6 +2,30 @@
 /* Heslo, klíč správce a automatický zámek (obrazovky). Šifrování je v sifra.js, uložení v trezor.js. */
 const SPRAVCE_MIN=12;      // nejkratší heslo ke klíči správce
 const ZAMEK_MIN=30;        // po kolika minutách bez práce se aplikace zamkne
+const RELACE_MIN=5;        // jak dlouho po poslední práci se po obnovení stránky (F5) nechce heslo
+
+/* ---------- přihlášení přes obnovení stránky ----------
+   Jen v sessionStorage (zmizí se zavřením panelu) a zašifrované klíčem zařízení, který nejde z prohlížeče vyexportovat. */
+const SS_RELACE='produkty-lite-relace', SS_CAS='produkty-lite-relace-cas';
+const relaceZrus=()=>{sessionStorage.removeItem(SS_RELACE);sessionStorage.removeItem(SS_CAS)};
+async function relaceUloz(){
+  try{
+    const d=new TextEncoder().encode(JSON.stringify({raw:b64(trezor.raw),heslo:trezor.heslo}));
+    sessionStorage.setItem(SS_RELACE,JSON.stringify(await aesZasifruj(await klicZarizeni(),d)));
+    sessionStorage.setItem(SS_CAS,String(Date.now()));
+  }catch(e){relaceZrus()}    // bez klíče zařízení se prostě bude chtít heslo
+}
+/* true = data otevřena bez hesla */
+async function relaceObnov(){
+  const o=sessionStorage.getItem(SS_RELACE), t=trezorNaDisku();
+  if(!o||!t||!(Date.now()-+sessionStorage.getItem(SS_CAS)<RELACE_MIN*60000)){relaceZrus();return false}
+  try{
+    const r=JSON.parse(new TextDecoder().decode(await aesRozsifruj(await klicZarizeniNacti(),JSON.parse(o))));
+    await trezorOtevri(t,unb64(r.raw),r.heslo);
+    return true;
+  }catch(e){trezor=null;relaceZrus();return false}
+}
+window.addEventListener('pagehide',()=>{if(sessionStorage.getItem(SS_RELACE)&&!zamyka&&!maZamknout())sessionStorage.setItem(SS_CAS,String(posledniAkce))});
 
 /* ---------- Více → Heslo a správce ---------- */
 async function spravaHesla(){
@@ -24,7 +48,7 @@ async function zmenHeslo(){
   if(!v)return;
   const ch=chybaHesla(v.h,v.h2,HESLO_MIN);if(ch){toast(ch);return}
   try{await rozbalObal(trezorNaDisku(),v.s)}catch(e){toast('Dosavadní heslo nesedí.');return}
-  try{await zmenHesloNa(v.s,v.h);toast('Heslo změněno.')}catch(e){toast('Heslo se nepodařilo změnit, platí původní.')}
+  try{await zmenHesloNa(v.s,v.h);await relaceUloz();toast('Heslo změněno.')}catch(e){toast('Heslo se nepodařilo změnit, platí původní.')}
 }
 /* Správce si vytvoří dva soubory: tajný si nechá, druhý se vloží do aplikace uživatelky. Nic z toho se v aplikaci neukládá. */
 async function vytvorKlic(){
@@ -67,6 +91,7 @@ async function zamkni(){
   if(editing&&editBak&&rozpracovano())svJ(LS_ROZEPSANO,{cur,bak:editBak});
   save(true);await trezorFronta;
   if(ulozeniChyba){zamyka=false;posledniAkce=Date.now();return}   // neuložená data se nesmí zahodit
+  relaceZrus();
   location.reload();
 }
 ['pointerdown','keydown','wheel'].forEach(typ=>window.addEventListener(typ,e=>{

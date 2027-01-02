@@ -10,6 +10,8 @@
 
 **Poslední úpravy (2. 1. 2027):** vytížení se ukazuje i bez zakázek a je nižší; odběratele jde filtrovat podle výrobku a hledat i podle jeho názvu a kódu (výsledky dál jen zkratky, po 10); pohledy v kartě menší; cena materiálu v úpravě karty větší. Testy 100/100, typy v pořádku; vzhled ověřen jen na Windows.
 
+**Další úpravy (2. 1. 2027):** po obnovení stránky se heslo 5 minut nechce (jen v tomtéž panelu, Zamknout to zruší); cena materiálu je nad kusovníkem; tlačítka a pole sjednocená; na kartě i v úpravě jeden velký náhled s přepínačem 3D / Čelo / Bok. Testy 101/101, typy v pořádku; vzhled ověřen jen na Windows.
+
 **Ověřeno:** testy 70/70, průchod v prohlížeči na Windows v šířce počítače i telefonu.
 **Neověřeno:** Safari, skutečný iPhone a MacBook (změny od 24. 12.); tisk pro odběratele po úpravě kót.
 
@@ -53,6 +55,7 @@ Otevři `tests/index.html` (vedle složky `app/`). Všechny testy včetně průc
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 2. 1. 2027 | Claude Code: přihlášení přežije F5 (5 minut), cena nad kusovníkem, jednotná tlačítka, jeden náhled s přepínačem 3D/Čelo/Bok. Testy 101/101, typy v pořádku. Neověřeno: Safari, MacBook. Nasazeno po schválení vlastníka. |
 | 2. 1. 2027 | Claude Code: vytížení vždy viditelné a kompaktní, filtr odběratelů podle výrobku, menší pohledy v kartě, větší cena materiálu. Testy 100/100, typy v pořádku. Neověřeno: Safari, MacBook. Nasazeno po schválení vlastníka. |
 | 2. 1. 2027 | Claude Code: doplněna adresa Google skriptu. Skript z aplikace odpovídá a špatný kód odmítá, jiné skripty a adresy aplikace blokuje (vestavěný prohlížeč, Windows). Testy 100/100. Neověřeno: uložení na Disk se správným kódem, noční úklid, Safari. Nasazeno po schválení vlastníka. |
 | 2. 1. 2027 | Claude Code: Google skript omezen přes `appsscript.json` jen na soubory, které sám vytvořil, bez přístupu k cizím adresám; návod ke kontrole. První nasazení správce pouštělo jen přihlášené (401), nastaví se znovu. |

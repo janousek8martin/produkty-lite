@@ -7,7 +7,8 @@ async function spustitObrazovky() {
   const cekej = ms => new Promise(r => setTimeout(r, ms));
   const az = async (fn, co) => { for (let i = 0; i < 200; i++) { let v; try { v = fn(); } catch (e) { /* ještě se načítá */ } if (v) return v; await cekej(50); } throw new Error('nedočkal jsem se: ' + co); };
   const t = async (nazev, fn) => { const chyby = []; try { await fn((c, m) => { if (!c) chyby.push(m || 'chyba'); }); } catch (e) { chyby.push('výjimka: ' + e.message); } res.push({ nazev: 'Obrazovky: ' + nazev, ok: !chyby.length, chyby }); };
-  const okno = async () => {
+  const okno = async (ponechatRelaci) => {
+    if (!ponechatRelaci) sessionStorage.clear();   // rámečky sdílejí sessionStorage; nové okno má chtít heslo
     const f = document.createElement('iframe'); f.style.cssText = 'width:1100px;height:700px'; f.src = '../app/index.html?' + Math.random();
     document.body.appendChild(f); await new Promise(r => { f.onload = r; });
     const w = f.contentWindow, d = f.contentDocument;
@@ -166,12 +167,21 @@ async function spustitObrazovky() {
     await cekej(1100); a.e("SCHRANKA.url='/zaloha'"); await a.e('odesliKdyzTreba()'); const po = await obsah(); ok(!a.e('zalohaStav.neodeslanoOd') && Object.keys(po).length === 2 && po[jmena[0]] === s[jmena[0]], 'opakování neprošlo nebo přepsalo starší zálohu');
     a.e("SCHRANKA.url=''");
   });
+  await t('po obnovení stránky se heslo 5 minut nechce, potom ano', async ok => {
+    const znovu = async () => { a.f.remove(); a = await okno(true); };
+    await a.e('relaceUloz()'); ok(!/zkusebni|nove-heslo/.test(JSON.stringify(sessionStorage)), 'heslo je v úložišti čitelné');
+    await znovu(); await az(() => !a.q('.zamek') && a.q('.card'), 'otevření bez hesla');
+    await a.e('trezorFronta'); a.f.remove(); sessionStorage.setItem('produkty-lite-relace-cas', String(Date.now() - 6 * 60000));
+    a = await okno(true); await az(() => a.q('#zHeslo'), 'po 5 minutách heslo'); ok(!sessionStorage.getItem('produkty-lite-relace'), 'relace nezmizela');
+    await heslem(a, 'nove-heslo-1'); await az(() => !a.q('.zamek') && a.q('.card'), 'odemčení');
+    a.w.confirm = () => true;
+  });
   await t('zámek po 30 minutách: chce heslo a vrátí rozepsanou kartu', async ok => {
     await jdi(a, `karta-${id}-edit`, '[data-k="nazev"]'); pis(a, '[data-k="nazev"]', 'ROZEPSANÁ'); const ulozeno = a.e('kartyUlozene().length');
     ok(!a.e('maZamknout(posledniAkce+29*60000)') && a.e('maZamknout(posledniAkce+30*60000)'), 'limit');
     const nacteno = new Promise(r => { a.f.onload = r; }); a.w.stara = true; a.e('posledniAkce=Date.now()-31*60000;hlidej()'); await nacteno;
     a = { ...a, w: a.f.contentWindow, d: a.f.contentDocument }; const o = a; a.e = s => o.w.eval(s); a.q = s => o.d.querySelector(s);
-    ok(!a.w.stara && a.e('trezor') === null && !/ROZEPSANÁ/.test(JSON.stringify(localStorage)), 'data zůstala čitelná');
+    ok(!a.w.stara && a.e('trezor') === null && !sessionStorage.getItem('produkty-lite-relace') && !/ROZEPSANÁ/.test(JSON.stringify(localStorage)), 'data zůstala čitelná');
     await heslem(a, 'nove-heslo-1'); await az(() => a.q('[data-k="nazev"]'), 'úprava'); a.w.confirm = () => true;
     ok(a.q('[data-k="nazev"]').value === 'ROZEPSANÁ' && a.e('rozpracovano()') && a.e('kartyUlozene().length') === ulozeno, 'rozepsaná karta se nevrátila');
     a.e('cancelEdit()'); await az(() => !a.e('editing'), 'zrušení'); ok(a.e(`cards.find(c=>c.id==='${id}').nazev`) === 'EUR 1200×800', 'uložená podoba karty se změnila');
