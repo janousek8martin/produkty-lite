@@ -9,16 +9,23 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { skript, testySkriptu } from './google-skript.mjs';
+
 const koren = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TYPY = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const chrome = [process.env.CHROME, '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(c => c && existsSync(c));
 
+const google = skript(); google.nastav(); google.v.KOD = 'zkusebni-kod-pro-zapis-zaloh'; let odpovedGoogle = '';
 let hotovo; const vysledek = new Promise(r => { hotovo = r; });
 const server = http.createServer(async (q, r) => {
   const cesta = decodeURIComponent(new URL(q.url, 'http://x').pathname);
   if (q.method === 'POST' && cesta === '/vysledek') { let t = ''; for await (const c of q) t += c; r.end(); hotovo(JSON.parse(t)); return; }
+  /* skutečný kód Google skriptu s Diskem v paměti; odpověď přichází přes přesměrování jako u Googlu */
+  if (cesta === '/zaloha-obsah') { r.end(JSON.stringify(Object.fromEntries(google.disk))); return; }
+  if (cesta === '/zaloha-odpoved') { r.end(odpovedGoogle); return; }
+  if (cesta === '/zaloha' && q.method === 'POST') { let t = ''; for await (const c of q) t += c; odpovedGoogle = google.doPost({ postData: { contents: t } }).text; r.writeHead(302, { location: '/zaloha-odpoved' }); r.end(); return; }
   const soubor = path.join(koren, cesta.endsWith('/') ? cesta + 'index.html' : cesta);
   if (!soubor.startsWith(koren + path.sep)) { r.writeHead(403); r.end(); return; }
   try {
@@ -44,7 +51,7 @@ if (p) {
 server.close(); server.closeAllConnections();
 await rm(profil, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }).catch(() => {});
 
-const testy = v.testy || [], spatne = testy.filter(t => !t.ok);
+const testy = (v.testy || []).concat(v.chyba ? [] : testySkriptu()), spatne = testy.filter(t => !t.ok);
 spatne.forEach(t => console.log('✗ ' + t.nazev + '\n   ' + t.chyby.join('\n   ')));
 console.log(v.chyba ? 'CHYBA: ' + v.chyba : `${testy.length - spatne.length} / ${testy.length} v pořádku`);
 process.exit(v.chyba || spatne.length || !testy.length ? 1 : 0);

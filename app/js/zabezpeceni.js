@@ -8,9 +8,10 @@ async function spravaHesla(){
   const v=spravceKlic(), m=document.createElement('div');m.className='modal';
   const kod=v?await kodKlice(v):'';
   m.innerHTML=`<div class="box"><h3>Heslo a správce</h3>
-    <p>${v?`Klíč správce je nastavený, kód <b>${kod}</b>. Zálohu otevře jen správce.`:'Klíč správce není nastavený. Zapomenuté heslo nejde obnovit a zálohu otevře každý, kdo zná heslo do aplikace.'}</p>
+    <p>${v?`Klíč správce je nastavený, kód <b>${kod}</b>. Zálohu otevře jen správce.`:'Klíč správce není nastavený. Zapomenuté heslo nejde obnovit a zálohu otevře každý, kdo zná heslo do aplikace.'}${SCHRANKA.url?` Automatické zálohy: ${schrankaZapnuta()?'zapnuté'+(zalohaStav.odeslano?', poslední '+fmtTs(zalohaStav.odeslano):''):'vypnuté'}.`:''}</p>
     <div class="sloupec"><button data-klik="zmenHeslo">Změnit heslo</button>
       <button data-klik="vlozKlic">${v?'Vyměnit klíč správce':'Nastavit klíč správce'}</button>
+      ${SCHRANKA.url&&v?'<button data-klik="nastavSchranku">Automatické zálohy</button>':''}
       <button data-klik="vytvorKlic">Vytvořit nový klíč (jen správce)</button></div>
     <div class="row"><button class="ghost">Zavřít</button></div></div>`;
   m.addEventListener('click',e=>{if(e.target===m||e.target.closest('button'))m.remove()});

@@ -15,7 +15,7 @@
 
 **Jak vlastník chce pracovat:** česky, stručně a prakticky; návrh vzhledu nebo varianty před větší změnou; nasazení až po jeho schválení; žádná zbytečná upozornění v aplikaci.
 
-**Už rozhodnuto, znovu nenavrhovat:** měření používání a odesílání dat (odstraněno 24. 12.); automatické zálohy přes Cloudflare (naprogramováno a odstraněno 2. 1. 2027, nikdy nenasazeno); blokování snímků obrazovky (necháno být).
+**Už rozhodnuto, znovu nenavrhovat:** měření používání a odesílání dat (odstraněno 24. 12.); automatické zálohy přes Cloudflare (naprogramováno a odstraněno 2. 1. 2027, nikdy nenasazeno; místo nich připraven Google skript); blokování snímků obrazovky (necháno být).
 
 ## Kde jsme
 Plán (`docs/plan.md`) je schválený 19. 12. 2026. Rozhodnutí vlastníka: vše ANO; nosnost jen jako interní orientační údaj (nezaručujeme ji, zákazníkovi se netiskne); cena z ceníku řeziva v Kč/m³; náhled pro zákazníka jen model, rozměry a výkresy; veřejné repo a GitHub Pages.
@@ -43,13 +43,15 @@ Co kostra zatím je jen z prototypu a čeká na další kroky:
 2. Vlastník doplní skutečné ceny a pošle zástupkyni ceník s heslem (záložka Ceník). Cena hřebíku a frézování je v `app/js/cenik.js` (0,10 a 10 Kč, ukázkové).
 3. Zkouška na MacBooku, potom krok 12. iPhone se používat nebude (vlastník 2. 1. 2027), nezkoušet a neopravovat pro něj nic.
 4. Odloženo, čeká na vlastníka: posílání nabídky e-mailem (návrh: koncept zprávy s PDF, šablona „Dobrý den…“, popis a cena produktu, u ISPM 15 věta o úpravě, podpis) a klíč pro obnovu zapomenutého hesla.
+5. Automatické zálohy přes Google jsou připravené a vypnuté. Správce nastaví účet a skript podle `docs/automaticke-zalohy.md` a pošle adresu `/exec` (ne kód). Potom adresu doplnit, zkusit v Safari a nasadit po schválení.
 
 ## Jak spustit testy
-Otevři `tests/index.html` (vedle složky `app/`). Všechny testy včetně průchodu obrazovkami spustí `node tests/spust.mjs` (v Chromu bez okna; když Chrome není, vypíše adresu k otevření). Očekávaný výsledek: „92 / 92 v pořádku“. Kontrola typů: `npm ci --ignore-scripts` a `npm run typy`. Při otevření stránky bez spouštěče se testy obrazovek přeskočí. Stejné testy běží před každým nasazením, při chybě se nic nenasadí.
+Otevři `tests/index.html` (vedle složky `app/`). Všechny testy včetně průchodu obrazovkami spustí `node tests/spust.mjs` (v Chromu bez okna; když Chrome není, vypíše adresu k otevření). Očekávaný výsledek: „99 / 99 v pořádku“. Kontrola typů: `npm ci --ignore-scripts` a `npm run typy`. Při otevření stránky bez spouštěče se testy obrazovek přeskočí. Stejné testy běží před každým nasazením, při chybě se nic nenasadí.
 
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 2. 1. 2027 | Claude Code: připraven Google skript pro automatické zálohy (příjem, úklid 30 denních a měsíční, e-mail při výpadku) a odesílání z aplikace, vypnuté a nenasazené. Testy 99/99 ve vestavěném prohlížeči na Windows, služby Googlu v nich jen napodobené. Neověřeno na skutečném účtu Google ani v Safari. |
 | 2. 1. 2027 | Claude Code: automatické zálohy přes Cloudflare na přání vlastníka odstraněny ještě před nasazením, zálohuje se ručně do souboru. Zkouška nasazené verze v Safari na macOS bez chyby (77/77). |
 | 2. 1. 2027 | Claude Code: klíč správce (záloha a ceník jen pro něj, obnova hesla), vazba dat na prohlížeč, zámek po 30 minutách, změna hesla, zákaz cizích adres, zkratky odběratelů, historie nabídek, kontrola typů před nasazením. Testy 92/92 ve vestavěném prohlížeči na Windows. Nasazeno. Neověřeno v Safari a na skutečných zařízeních. |
 | 2. 1. 2027 | Claude Code: kroky 1 až 4 nasazené, testy 82/82 prošly i na GitHubu (Chrome bez okna), zkouška v Safari (macOS, simulátor iPhonu) bez chyby, testy obrazovek se v ní přeskakují. |

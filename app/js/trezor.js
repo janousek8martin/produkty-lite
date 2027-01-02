@@ -2,8 +2,8 @@
 /* Zašifrované úložiště v zařízení. Po zadání hesla se data rozšifrují do paměti, do prohlížeče se zapisují jen zašifrovaná.
    Klíče ze seznamu TREZOR_KLICE nikdy neleží v localStorage nezašifrované. */
 const LS_TREZOR='produkty-lite-trezor';
-const LS_SPRAVCE='produkty-lite-spravce', LS_ROZEPSANO='produkty-lite-rozepsano';
-const TREZOR_KLICE=['produkty-lite-karty-v1','produkty-lite-cenik-v1','produkty-lite-odberatele','produkty-lite-zakazky',LS_SPRAVCE,LS_ROZEPSANO];
+const LS_SPRAVCE='produkty-lite-spravce', LS_ROZEPSANO='produkty-lite-rozepsano', LS_SCHRANKA='produkty-lite-schranka';
+const TREZOR_KLICE=['produkty-lite-karty-v1','produkty-lite-cenik-v1','produkty-lite-odberatele','produkty-lite-zakazky',LS_SPRAVCE,LS_ROZEPSANO,LS_SCHRANKA];
 const HESLO_MIN=8;
 /* Aplikace smí běžet jen v jednom okně: každé okno drží všechna data v paměti a pozdější uložení by přepsalo dřívější.
    Druhé okno počká a otevře se samo, až se první zavře. Starší prohlížeč bez navigator.locks pustí aplikaci bez hlídání. */

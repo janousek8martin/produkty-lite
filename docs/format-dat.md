@@ -55,6 +55,8 @@ Uložení všech karet (a ceníku) do souboru tlačítkem „Záloha“; načten
 
 Odběratel má navíc `zkratka` (jedinečná, doplní se sama) a volitelně `nabidky: [{ karta, nazev, cena, od }]`; `od` = 0 znamená cenu z doby před historií. Verze zálohy zůstává 2, obě pole jsou nepovinná.
 
+Automatická záloha je stejná obálka verze 2. Kód pro zápis leží jen v trezoru (`produkty-lite-schranka`), do zálohy se neukládá.
+
 Bez klíče správce se záloha i ceník ukládají do obálky `produkty-lite-sifra` verze 1: `{"format","verze","obsah","heslo":{"salt","iter","iv","data"},"iv","data"}`. Obsah šifruje náhodný klíč (AES-GCM 256); ten je zabalený heslem (PBKDF2-SHA-256, 600 000 kol). Uvnitř jsou formáty z bodů 1 a 2, navíc volitelně `odberatele`. Ceník jde načíst jen zašifrovaný; starší nezašifrované zálohy se načtou. V zařízení je vše citlivé v jednom zašifrovaném klíči `produkty-lite-trezor`.
 
 ## Chování importu a zálohy

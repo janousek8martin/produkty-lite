@@ -147,6 +147,24 @@ async function spustitObrazovky() {
     await az(() => a.q('.modal [data-f="jak"]'), 'volba obnovy'); await dialogOk(a, () => { a.q('.modal [data-f="jak"]').value = 'obnovit'; }); await h;
     ok(a.e('cards.length') === n, 'obnoveno karet: ' + a.e('cards.length'));
   });
+  await t('automatická záloha: vypnutá bez kódu, špatný kód odmítne, odejde jen po změně a otevře ji jen správce', async ok => {
+    ok(a.e("SCHRANKA.url") === '' || /^https:/.test(a.e('SCHRANKA.url')), 'adresa schránky');
+    a.e("SCHRANKA.url='/zaloha'"); ok(!a.e('schrankaZapnuta()'), 'zapnuto bez kódu');
+    const zapni = async kod => { const p = a.e('nastavSchranku()'); await dialogOk(a, () => { a.q('.modal [data-f="kod"]').value = kod; }); await p; };
+    const obsah = async () => (await fetch('/zaloha-obsah')).json();
+    await zapni('spatny-kod'); ok(!a.e('schrankaZapnuta()') && !Object.keys(await obsah()).length, 'špatný kód prošel');
+    await zapni('zkusebni-kod-pro-zapis-zaloh'); await a.e('trezorFronta');
+    const s = await obsah(), jmena = Object.keys(s); ok(a.e('schrankaZapnuta()') && jmena.length === 1 && /^zaloha-\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d\.json$/.test(jmena[0]), 'uloženo: ' + jmena.join());
+    ok(!/zkusebni-kod/.test(JSON.stringify(localStorage)), 'kód leží nezašifrovaný');
+    const z = await rozsifruj(JSON.parse(s[jmena[0]]), { soukromy: await nactiSoukromy(klic, TAJNE) }); ok(z.karty.length === a.e('cards.length') && !/schranka|zkusebni-kod/.test(JSON.stringify(z)), 'obsah zálohy');
+    const H = 3600e3, pul = new Date(); pul.setHours(12, 0, 0, 0); const P = pul.getTime(); a.e(`zalohaStav.odeslano=${P}`);
+    ok(!a.e(`maOdeslat(${P}+2*${H})`) && a.e(`maOdeslat(${P}+24*${H})`), 'beze změny má odejít jen jedna denně');
+    a.e("cards[0].popis='po záloze';save(true)"); ok(!a.e(`maOdeslat(${P}+${H}/2)`) && a.e(`maOdeslat(${P}+2*${H})`), 'změna nebo hodinový odstup');
+    a.e("zalohaStav.odeslano=0;SCHRANKA.url='/zaloha-neni'"); await a.e('odesliKdyzTreba()');
+    ok(a.e('zalohaStav.neodeslanoOd') > 0 && !a.e('schrankaNejde()') && a.e('schrankaNejde(Date.now()+4*864e5)'), 'upozornění po 3 dnech');
+    await cekej(1100); a.e("SCHRANKA.url='/zaloha'"); await a.e('odesliKdyzTreba()'); const po = await obsah(); ok(!a.e('zalohaStav.neodeslanoOd') && Object.keys(po).length === 2 && po[jmena[0]] === s[jmena[0]], 'opakování neprošlo nebo přepsalo starší zálohu');
+    a.e("SCHRANKA.url=''");
+  });
   await t('zámek po 30 minutách: chce heslo a vrátí rozepsanou kartu', async ok => {
     await jdi(a, `karta-${id}-edit`, '[data-k="nazev"]'); pis(a, '[data-k="nazev"]', 'ROZEPSANÁ'); const ulozeno = a.e('kartyUlozene().length');
     ok(!a.e('maZamknout(posledniAkce+29*60000)') && a.e('maZamknout(posledniAkce+30*60000)'), 'limit');
