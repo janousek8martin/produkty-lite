@@ -7,16 +7,16 @@ Aplikace zálohu zašifruje klíčem správce a pošle ji skriptu ve tvém účt
 Názvy tlačítek se u Googlu občas mění [O].
 
 ## 1. Účet
-1. Založ **samostatný účet Google jen na zálohy**, s neutrálním názvem. Skript dostane přístup k Disku toho účtu, proto ať na něm nic jiného není.
+1. Použije se současný účet Google správce (rozhodnutí vlastníka 2. 1. 2027). Skript dostane přístup k celému Disku a k odesílání e-mailů z něj, pracuje ale jen se svou složkou.
 2. Zapni **dvoufázové ověření**.
 3. Tajný klíč správce na tenhle Disk nikdy nedávej.
 
 ## 2. Skript
-1. Přihlášený tímhle účtem otevři script.google.com a založ nový projekt.
+1. Přihlášený svým účtem otevři script.google.com a založ nový projekt, název `Produkty lite – zálohy`.
 2. Smaž ukázku, vlož celý obsah `nastroje/zalohy/skript.gs` a ulož.
 3. Vyber funkci **nastav** a spusť ji. Google se zeptá na oprávnění (Disk, odesílání e-mailu, pravidelné spouštění) a upozorní, že aplikaci neověřil. Je to tvůj vlastní skript, proto je to v pořádku.
 4. V záznamu spuštění se ukáže **kód pro zálohy**. Ulož si ho do správce hesel. Nepiš ho do projektu ani do chatu.
-5. Upozornění chodí na e-mail tohoto účtu. Jiný se nastaví v **Nastavení projektu → Vlastnosti skriptu → EMAIL**.
+5. Upozornění chodí na e-mail tohoto účtu, nic nenastavuj. Jiný by se zadal v **Nastavení projektu → Vlastnosti skriptu → EMAIL**.
 
 ## 3. Zveřejnění adresy
 1. **Nasadit → Nové nasazení → Webová aplikace.**

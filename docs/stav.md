@@ -43,7 +43,7 @@ Co kostra zatím je jen z prototypu a čeká na další kroky:
 2. Vlastník doplní skutečné ceny a pošle zástupkyni ceník s heslem (záložka Ceník). Cena hřebíku a frézování je v `app/js/cenik.js` (0,10 a 10 Kč, ukázkové).
 3. Zkouška na MacBooku, potom krok 12. iPhone se používat nebude (vlastník 2. 1. 2027), nezkoušet a neopravovat pro něj nic.
 4. Odloženo, čeká na vlastníka: posílání nabídky e-mailem (návrh: koncept zprávy s PDF, šablona „Dobrý den…“, popis a cena produktu, u ISPM 15 věta o úpravě, podpis) a klíč pro obnovu zapomenutého hesla.
-5. Automatické zálohy přes Google jsou připravené a vypnuté. Správce nastaví účet a skript podle `docs/automaticke-zalohy.md` a pošle adresu `/exec` (ne kód). Potom adresu doplnit, zkusit v Safari a nasadit po schválení.
+5. Automatické zálohy přes Google jsou připravené a vypnuté. Správce nastaví skript ve svém současném účtu Google (samostatný nechce) podle `docs/automaticke-zalohy.md` a pošle adresu `/exec` (ne kód). Potom adresu doplnit, zkusit v Safari a nasadit po schválení.
 
 ## Jak spustit testy
 Otevři `tests/index.html` (vedle složky `app/`). Všechny testy včetně průchodu obrazovkami spustí `node tests/spust.mjs` (v Chromu bez okna; když Chrome není, vypíše adresu k otevření). Očekávaný výsledek: „99 / 99 v pořádku“. Kontrola typů: `npm ci --ignore-scripts` a `npm run typy`. Při otevření stránky bez spouštěče se testy obrazovek přeskočí. Stejné testy běží před každým nasazením, při chybě se nic nenasadí.
