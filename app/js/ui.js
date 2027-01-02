@@ -627,7 +627,8 @@ function zalohaBar(){
   let h='';
   if(ulozeniChyba)h+=`<div class="stalebar" style="background:#fde8e6;border-color:#e3a39c">⚠ Data se nepodařilo uložit do prohlížeče (málo místa nebo zakázané úložiště). Nezavírej aplikaci a hned udělej zálohu. <button data-klik="zalohuj">Zálohovat teď</button></div>`;
   else if(ulozisteVarovani(ulozisteZnaky()))h+=`<div class="stalebar">Úložiště prohlížeče je z ${Math.round(ulozisteZnaky()/ULOZ_LIMIT*100)} % plné. Udělej zálohu a smaž, co nepotřebuješ. <button data-klik="zalohuj">Zálohovat teď</button></div>`;
-  if(zalohaPripomenout()){
+  h+=schrankaBar();
+  if(!schrankaZapnuta()&&zalohaPripomenout()){
     const d=zalohaStav.posledni?Math.floor((Date.now()-zalohaStav.posledni)/864e5):null;
     h+=`<div class="stalebar">${d===null?'Zatím jsi nezálohoval(a).':`Poslední záloha je ${d} ${d===1?'den':d<5?'dny':'dní'} stará.`} Data jsou jen v tomhle zařízení, prohlížeč je může smazat. <button data-klik="zalohuj">Zálohovat teď</button><button data-klik="zalohaZitra">Připomenout zítra</button></div>`;
   }
@@ -640,7 +641,7 @@ window.addEventListener('beforeunload',e=>{if(!zamyka&&rozpracovano()){e.prevent
 /* ================= Akce tlačítek =================
    Stránka nesmí spouštět kód zapsaný v HTML (Content-Security-Policy v index.html), proto tlačítka nesou jen název akce. */
 const AKCE={
-  askNew,saveEdit,cancelEdit,delCard,dupCard,zalohuj,skAdd,nosPouzij,printPlan,nastavKapacity,dejDoVyroby,pridejOdberatele,zmenHeslo,vlozKlic,vytvorKlic,
+  askNew,saveEdit,cancelEdit,delCard,dupCard,zalohuj,skAdd,nosPouzij,printPlan,nastavKapacity,dejDoVyroby,pridejOdberatele,zmenHeslo,vlozKlic,vytvorKlic,nastavSchranku,
   jdi:a=>{location.hash=a},tiskKarty:()=>printCard(),tiskVerze:a=>printCard(+a),verzeArch:a=>verzeArch(+a),verzeDel:a=>verzeDel(+a),staleDo,
   zalohaZitra:()=>{zalohaOdloz(1);renderMain()},instalaceOk:()=>{svJ(LS_INST,true);renderMain()},
   skDel:a=>skDel(+a),cenaM3Set,cenaSkupiny:()=>cenaM3Set(''),zakHotovo,zakTrva,odhadZmen

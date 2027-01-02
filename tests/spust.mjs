@@ -9,16 +9,26 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import schranka from '../nastroje/zalohy/worker.mjs';
+
 const koren = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TYPY = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const chrome = [process.env.CHROME, '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(c => c && existsSync(c));
 
+const ulozene = new Map(), prostredi = { KOD: 'zkusebni-kod-pro-zapis-zaloh', ORIGIN: 'http://x', ZALOHY: { put: async (k, v) => { ulozene.set(k, v); } } };
 let hotovo; const vysledek = new Promise(r => { hotovo = r; });
 const server = http.createServer(async (q, r) => {
   const cesta = decodeURIComponent(new URL(q.url, 'http://x').pathname);
   if (q.method === 'POST' && cesta === '/vysledek') { let t = ''; for await (const c of q) t += c; r.end(); hotovo(JSON.parse(t)); return; }
+  /* skutečný kód schránky s úložištěm v paměti */
+  if (cesta.startsWith('/zaloha')) {
+    if (cesta === '/zaloha-obsah') { r.end(JSON.stringify(Object.fromEntries(ulozene))); return; }
+    let t = ''; for await (const c of q) t += c;
+    const o = await schranka.fetch(new Request('http://x' + cesta, { method: q.method, headers: { authorization: q.headers.authorization || '' }, body: t || undefined }), prostredi);
+    r.writeHead(o.status, Object.fromEntries(o.headers)); r.end(await o.text()); return;
+  }
   const soubor = path.join(koren, cesta.endsWith('/') ? cesta + 'index.html' : cesta);
   if (!soubor.startsWith(koren + path.sep)) { r.writeHead(403); r.end(); return; }
   try {

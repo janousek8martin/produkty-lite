@@ -41,6 +41,7 @@ Když heslo zapomeneš, nové ti nastaví správce.
 
 ## 5. Záloha (nejdůležitější)
 - Data jsou **jen ve tvém zařízení**. Nikde jinde kopie není.
+- Když správce zapnul **automatické zálohy**, odcházejí samy a nemusíš dělat nic. Jinak platí:
 - **Aspoň jednou týdně** a po zadání cen stiskni **Záloha** a soubor ulož mimo telefon (počítač, firemní disk, e-mail).
 - Obnovení: **Import** a vyber soubor. Když je nastavený klíč správce, zálohu otevře jen správce svým klíčem, jinak tvoje heslo. Aplikace se zeptá: **Jen doplnit** přidá chybějící a novější karty a ceník nechá, **Obnovit vše** nahradí všechna data obsahem zálohy.
 - Nemaž v Safari data webových stránek.
