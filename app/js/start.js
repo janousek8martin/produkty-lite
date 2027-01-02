@@ -20,7 +20,6 @@ zalohaVychozi();   // výchozí stav (základní produkty) se za „změnu od z�
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 document.getElementById('btnCsv').onclick=exportProdukty;
 route();
-schrankaStart();
 pwaStart();
 })();
 // Spuštění aplikace: nejdřív vykreslení, potom registrace service workeru.

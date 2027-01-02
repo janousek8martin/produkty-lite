@@ -43,7 +43,7 @@ Ověřeno: přečtený kód, testy 70/70, krajní situace vyzkoušené na místn
 - Úplně zabránit vynesení údajů, které člověk při práci vidí, žádná aplikace neumí.
 
 ### Kde jsou data (rozhodnutí vlastníka 2. 1. 2027)
-Data zůstávají zašifrovaná na MacBooku. Zálohy půjdou samy do schránky správce na Cloudflare, zašifrované tak, že je otevře jen on (vlastník později téhož dne, `docs/automaticke-zalohy.md`). Zvažované úložiště na serveru by jako jediné umělo odebrat přístup na dálku; vrátit se k němu, jen kdyby to bylo potřeba.
+Zůstává to, jak je: data zašifrovaná na MacBooku, bez serveru a bez automatického odesílání záloh. Zvažované úložiště na serveru by jako jediné umělo odebrat přístup na dálku; vrátit se k němu, jen kdyby to bylo potřeba.
 
 ### Balíček zabezpečení (schváleno a naprogramováno 2. 1. 2027)
 Správce je vlastník. Kód: `app/js/trezor.js`, `sifra.js`, `zabezpeceni.js`.
