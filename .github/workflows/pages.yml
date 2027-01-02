@@ -4,7 +4,7 @@ name: Nasazení na GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['app/**', '.github/workflows/pages.yml']
+    paths: ['app/**', 'tests/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # když některý test neprojde, nic se nenasadí
+  testy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/spust.mjs
   build:
+    needs: testy
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

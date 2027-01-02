@@ -41,9 +41,14 @@ const BLANK={L:'',W:'',nohy:3,kostek:3,ruzne:false,spodek:'nohy',rohy:false,
 function load(){try{const s=ldS(LS_KEY);return s?JSON.parse(s):[]}catch(e){return memory||[]}}
 let cards=load();
 let saveTimer=null;
+/* Co se ukládá a zálohuje: bez nedokončených nových karet, u rozpracované úpravy její poslední uložená podoba. */
+function kartyUlozene(){
+  const bak=typeof editBak==='undefined'?null:editBak;
+  return cards.filter(c=>!c.nova).map(c=>bak&&bak.id===c.id?bak:c);
+}
 function save(now){
   clearTimeout(saveTimer);
-  const doit=()=>{try{zapS(LS_KEY,JSON.stringify(cards));ulozeniChyba=false}catch(e){memory=cards;oznacChybuUlozeni()}};
+  const doit=()=>{try{zapS(LS_KEY,JSON.stringify(kartyUlozene()));ulozeniChyba=false}catch(e){memory=cards;oznacChybuUlozeni()}};
   if(now)doit();else saveTimer=setTimeout(doit,250);
 }
 function getAutor(){try{return localStorage.getItem(LS_AUTOR)||''}catch(e){return ''}}

@@ -3,17 +3,6 @@
 const LS_ODB='produkty-lite-odberatele';
 const odbNacti=()=>{const a=ldJ(LS_ODB,[]);return Array.isArray(a)?a:[]};
 const odbUloz=a=>svJ(LS_ODB,a);
-/* import: podle id, novější záznam vyhrává */
-function odbSlouc(nove){
-  if(!Array.isArray(nove))return;
-  const a=odbNacti();
-  nove.forEach(o=>{
-    if(!o||typeof o.id!=='string'||!Array.isArray(o.polozky))return;
-    const i=a.findIndex(x=>x.id===o.id);
-    if(i<0)a.push(o);else if((o.upraveno||0)>(a[i].upraveno||0))a[i]=o;
-  });
-  odbUloz(a);
-}
 const odbProKartu=id=>odbNacti().flatMap(o=>o.polozky.filter(p=>p.karta===id).map(p=>({id:o.id,nazev:o.nazev,cena:p.cena})));
 function odbZmen(id,fn){const a=odbNacti(),o=a.find(x=>x.id===id);if(!o)return;fn(o,a);o.upraveno=Date.now();odbUloz(a)}
 

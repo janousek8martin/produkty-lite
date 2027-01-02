@@ -21,7 +21,7 @@ Jen rozcestník a předávání práce. Pravidla ani stav sem nekopíruj, mají 
 3. Napiš vlastníkovi 3 věty: kde jsme, co je další krok, co čeká na něj. Pak navrhni plán a počkej na schválení.
 
 ## Na konci práce
-1. Spusť testy (`tests/index.html` přes místní server) a napiš skutečný výsledek.
+1. Spusť testy (`node tests/spust.mjs`) a napiš skutečný výsledek.
 2. V `docs/stav.md` přepiš „Kde jsme“ a „Co dál“ a přidej řádek do deníku: datum, co se stalo, **která AI**, co zůstalo rozdělané nebo neověřené.
 3. Commit a push na `main` po schválení vlastníkem. Bez pushe další AI ani druhý počítač o práci neví.
 

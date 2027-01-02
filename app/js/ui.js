@@ -64,7 +64,7 @@ function cardHtml(c){
     <div class="thumb">${thumb(c.p,260,118)}</div>
     <div class="body">
       <div class="t"><span>${esc(c.nazev||'Bez názvu')}</span><span class="code">${esc(c.kod||'')}</span></div>
-      <div class="m">${esc(katName(c.kat||'paleta'))} · ${g?(g.rez?`${fmt(g.H)} × ${fmt(g.W)} × ${fmt(g.L)} mm`:`${fmt(g.L)} × ${fmt(g.W)} × ${fmt(g.H)} mm`):'—'}</div>${c.vyroba?`<span class="vyrstitek">Vyrábí se · ${c.vyroba.ks} ks</span>`:''}
+      <div class="m">${esc(katName(c.kat||'paleta'))} · ${g?(g.rez?`${fmt(g.H)} × ${fmt(g.W)} × ${fmt(g.L)} mm`:`${fmt(g.L)} × ${fmt(g.W)} × ${fmt(g.H)} mm`):'—'}</div>${ksKarty(c.id)?`<span class="vyrstitek">Vyrábí se · ${ksKarty(c.id)} ks</span>`:''}
     </div></article>`;
 }
 
@@ -166,7 +166,6 @@ function openDetail(id,edit){
   if(!cur.p.jakost)cur.p.jakost=isRez(cur.p)?2:(cur.nazev||'').startsWith('EUR')?1:2;
   if(!isRez(cur.p)&&(!cur.p.spodek||cur.p.spodek==='bez'))cur.p.spodek='nohy';
   if(edit&&!editing){editing=true;editBak=clone(cur)}
-  if(!edit){if(editing&&editBak)restoreBak();editing=false;editBak=null}
   detail.hidden=false;document.body.style.overflow='hidden';
   if(!editing)return openView();
   if(isRez(cur.p))return openDetailRez();
@@ -288,6 +287,7 @@ function openView(){
   detail.innerHTML=`
   <div class="dhead" id="dhead"></div>
   <div class="vwrap">
+    ${zakKartaHtml(cur)}
     ${odbKartaHtml(cur)}
     <div class="vtop">
       <section class="panel vinfo"><h4 class="eyeb">Produkt</h4>
@@ -350,7 +350,13 @@ function onField(el){
   souhrn();
 }
 function touch(geomChanged=true){if(geomChanged)refresh()}
-function closeDetail(){if(editing&&editBak)restoreBak();editing=false;editBak=null;detail.hidden=true;detail.innerHTML='';document.body.style.overflow='';cur=null;renderMain()}
+/* rozpracovaná úprava: má neuložené změny? / zahodit ji (nová karta zmizí, stávající se vrátí do uložené podoby) */
+const rozpracovano=()=>!!(editing&&editBak&&cur&&cardSig(cur)!==cardSig(editBak));
+function zahodUpravu(){
+  if(editing&&editBak){if(editBak.nova)cards=cards.filter(c=>c.id!==editBak.id);else restoreBak()}
+  editing=false;editBak=null;
+}
+function closeDetail(){zahodUpravu();detail.hidden=true;detail.innerHTML='';document.body.style.overflow='';cur=null;renderMain()}
 function restoreBak(){const i=cards.findIndex(c=>c.id===editBak.id);if(i>=0){cards[i]=editBak;if(cur&&cur.id===editBak.id)cur=editBak}}
 
 function renderHead(){
@@ -360,10 +366,10 @@ function renderHead(){
     acts=btn('Uložit','saveEdit()','primary')+btn('Zrušit','cancelEdit()')+(cur.nova?'':btn('Smazat kartu','delCard()','danger'));
   }else{
     const plan=isRez(cur.p)?'':btn('Výrobní plán',`location.hash='karta-${cur.id}-plan'`);
-    acts=btn('+ Odběratel','pridejOdberatele()')+(cur.vyroba?btn('Už se nevyrábí',`vyrobaKonec('${cur.id}')`):btn('Dát do výroby','dejDoVyroby()'))+btn('Upravit',`location.hash='karta-${cur.id}-edit'`,'primary')+btn('Tisk pro odběratele','printCard()')+btn('Duplikovat','dupCard()')+plan;
+    acts=btn('+ Odběratel','pridejOdberatele()')+btn('Dát do výroby','dejDoVyroby()')+btn('Upravit',`location.hash='karta-${cur.id}-edit'`,'primary')+btn('Tisk pro odběratele','printCard()')+btn('Duplikovat','dupCard()')+plan;
   }
   detail.querySelector('#dhead').innerHTML=`<button onclick="${editing?'cancelEdit()':"location.hash='produkty'"}" title="Zpět">←</button>
-    <div class="title"><b>${editing?(cur.nova?'Nová karta':'Úprava karty'):esc(cur.nazev||'Bez názvu')}</b><span class="code">${editing?esc(cur.nazev||''):esc(cur.kod||'')}</span>${!editing&&cur.vyroba?`<span class="vyrstitek">Vyrábí se · ${cur.vyroba.ks} ks${odbJmeno(cur.vyroba.odb)?' · '+esc(odbJmeno(cur.vyroba.odb)):''}</span>`:''}</div>${editing?'<div class="dcena" id="dcena"></div>':''}${acts}`;
+    <div class="title"><b>${editing?(cur.nova?'Nová karta':'Úprava karty'):esc(cur.nazev||'Bez názvu')}</b><span class="code">${editing?esc(cur.nazev||''):esc(cur.kod||'')}</span>${!editing&&ksKarty(cur.id)?`<span class="vyrstitek">Vyrábí se · ${ksKarty(cur.id)} ks</span>`:''}</div>${editing?'<div class="dcena" id="dcena"></div>':''}${acts}`;
   if(editing)updCena();
 }
 /* text s výsledkem kontroly a rozdílem oproti předchozí verzi pro potvrzovací okno */
@@ -392,25 +398,23 @@ async function saveEdit(){
     cur.verze=(cur.verze||[]).concat([{rev:editBak.rev,nazev:editBak.nazev,kod:editBak.kod,popis:editBak.popis,poznamka:editBak.poznamka,p:editBak.p,od:editBak.updated,ulozeno:Date.now(),
       zmeny:{vety:cmp.vety,pole:cmp.pole.map(z=>`${z.popis}: ${z.pred} → ${z.po}`)}}]);
     cur.rev=(editBak.rev||1)+1;
-  }else{toast('Beze změny.')}
+  }else{zahodUpravu();toast('Beze změny.');location.hash='karta-'+cur.id;return}   // čas úpravy se nemění, karta není novější
   cur.updated=Date.now();
   editing=false;editBak=null;save(true);
   toast('Uloženo'+(cur.verze&&cur.verze.length&&cur.rev>1?` – předchozí verze se drží ${VERZE_DNY} dní`:''));
   location.hash='karta-'+cur.id;
 }
 function cancelEdit(){
-  const changed=editBak&&cardSig(cur)!==cardSig(editBak);
-  if(cur.nova||!changed)  if(cur.nova){const id=cur.id;editing=false;editBak=null;cards=cards.filter(c=>c.id!==id);save(true);location.hash='produkty';return}
-  if(changed&&!confirm('Zahodit neuložené změny?'))return;
-  if(changed)  restoreBak();editing=false;editBak=null;location.hash='karta-'+cur.id;
+  if(rozpracovano()&&!confirm('Zahodit neuložené změny?'))return;
+  const id=cur.id, nova=cur.nova;zahodUpravu();location.hash=nova?'produkty':'karta-'+id;
 }
 function dupCard(){
   const c=clone(cur);
   Object.assign(c,{id:uid(),kod:nextKod(),nazev:(c.nazev||'')+' (kopie)',rev:1,verze:[],hist:[],nova:true,created:Date.now(),updated:Date.now()});
-  delete c.vyroba;
   cards.unshift(c);save(true);location.hash='karta-'+c.id+'-edit';
 }
 async function delCard(){
+  if(zakProKartu(cur.id).length){toast('Produkt se vyrábí. Nejdřív dokonči jeho zakázky.');return}
   const v=await dialog({title:'Smazat kartu?',text:`„${esc(cur.nazev||'Bez názvu')}“ se nevratně smaže i se všemi verzemi.`,ok:'Smazat',danger:true});
   if(!v)return;
   const id=cur.id;editing=false;editBak=null;cards=cards.filter(c=>c.id!==id);save(true);location.hash='produkty';
@@ -552,6 +556,11 @@ function navUpd(){
   ['btnNew','btnCsv'].forEach(id=>document.getElementById(id).style.display=akt==='produkty'?'':'none');
 }
 function route(){
+  /* odchod z úpravy jinak než tlačítkem (Zpět v prohlížeči, odkaz): neuložené změny se bez dotazu nezahodí */
+  if(editing&&editBak&&location.hash!==`#karta-${editBak.id}-edit`){
+    if(rozpracovano()&&!confirm('Zahodit neuložené změny?')){history.pushState(null,'',`#karta-${editBak.id}-edit`);return}
+    zahodUpravu();
+  }
   const m=location.hash.match(/karta-([a-z0-9]+)(-plan|-edit)?/);
   if(m&&m[2]==='-plan')openPlan(m[1]);else if(m)openDetail(m[1],m[2]==='-edit');else if(cur||!detail.hidden)closeDetail();else renderMain();
 }
@@ -579,7 +588,15 @@ async function nactiSoubor(f){
         try{d=await rozsifruj(d,{heslo:v.h})}catch(x){toast('Heslo k souboru nesedí.');return}
       }
     }else if(d&&d.format===CENIK_FORMAT){toast('Ceník jde načíst jen zašifrovaný.');return}
-    const r=zalohaImport(d);if(r.ok)save(true);
+    const druh=importDruh(d);let obnovit=false;
+    if(druh.ok&&druh.druh==='zaloha'){
+      const kdy=d.exportovano&&new Date(d.exportovano);
+      const v=await dialog({title:'Načíst zálohu',text:`${kdy&&!isNaN(kdy)?'Záloha z '+fmtTs(kdy)+'. ':''}Obnovení nahradí karty, ceník, odběratele i zakázky v aplikaci.`,
+        fields:[{k:'jak',label:'Co udělat',options:[['doplnit','Jen doplnit chybějící a novější, ceník nechat'],['obnovit','Obnovit vše ze zálohy']]}],ok:'Načíst'});
+      if(!v)return;
+      obnovit=v.jak==='obnovit';
+    }
+    const r=zalohaImport(d,{obnovit});if(r.ok)save(true);
     renderMain();toast(r.hlaska);
   }catch(err){toast('Soubor se nepodařilo načíst.')}
 }
@@ -604,4 +621,4 @@ function zalohaBar(){
 }
 function hlasChybuUlozeni(){try{toast('Data se nepodařilo uložit! Udělej zálohu.')}catch(e){}}
 /* neuložená úprava karty: prohlížeč se před zavřením zeptá */
-window.addEventListener('beforeunload',e=>{if(editing&&editBak&&cur&&cardSig(cur)!==cardSig(editBak)){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(rozpracovano()){e.preventDefault();e.returnValue=''}});

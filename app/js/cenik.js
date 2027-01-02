@@ -49,6 +49,7 @@ function cenaHtml(c){
   return `<section class="panel cena"><h3>Cena materiálu <small>bez DPH</small></h3>${varov}
     <div class="cprice"><label>Cena řeziva za m³ <input type="number" inputmode="decimal" step="100" min="0" value="${x.mt.kcM3}" onchange="cenaM3Set(this.value)"> Kč</label>
       <small>${x.mt.vlastni?'vlastní cena této karty':`podle skupiny „${esc(x.mt.sk.n)}“`}</small>${x.mt.vlastni?' <button onclick="cenaM3Set(\'\')">Vrátit na skupinu</button>':''}</div>
+    ${odhadHtml(c)}
     <div class="cgrid">${x.rez?'':`<div class="cbig"><small>Cena dřeva</small><b>${kcF(x.drevo)}</b></div>`}
       <div class="cbig tot"><small>Výsledná cena</small><b>${kcF(x.celkem)}</b><span>/ ks</span></div></div><div class="hint">Jde o orientační cenu.</div></section>`;
 }
@@ -101,7 +102,7 @@ async function cenikExport(){
 /* nahraje ceník z obsahu souboru; vrací text hlášky */
 function cenikNahraj(d){
   const r=cenikZData(d);if(!r.ok)return {ok:false,hlaska:r.duvod};
-  const kapacita=(d.cenik&&d.cenik.kapacita)||cenik.kapacita;   // kapacity jsou v záloze, samostatný soubor ceníku je nemění
+  const kapacita=cistaKapacita(d.cenik&&d.cenik.kapacita)||cenik.kapacita;   // kapacity jsou v záloze, samostatný soubor ceníku je nemění
   cenik=r.cenik;if(kapacita)cenik.kapacita=kapacita;saveCen();
   const bez=cards.filter(c=>!skupina(skId(c))&&!(c.p&&c.p.cenaM3>0)).length;
   return {ok:true,hlaska:'Ceník nahrán.'+(bez?` Pozor: ${bez} karet má skupinu řeziva, která v novém ceníku není (cena je u nich označena varováním).`:'')};
@@ -128,7 +129,7 @@ function skDel(i){
     return `<tr><td>${esc(c.nazev||'Bez názvu')}</td><td class="n">${kcF(a.celkem)}</td><td class="n">${kcF(b.celkem)}</td><td class="n">${d>0?'+':''}${n2(d,1)} %</td></tr>`}).join('')+(pouz.length>8?`<tr><td colspan="4" class="hint">… a ${pouz.length-8} dalších karet</td></tr>`:'');
   m.innerHTML=`<div class="box wide"><h3>Smazat skupinu „${esc(s.n)}“?</h3>
     <p>Skupinu používá ${pouz.length} ${pouz.length===1?'karta':pouz.length<5?'karty':'karet'}. Vyber, čím se nahradí:</p>
-    <label>Nová skupina<select id="skNa">${jine.map(x=>`<option value="${x.id}">${esc(x.n)} – ${n2(x.kc,0)} Kč/m³</option>`).join('')}</select></label>
+    <label>Nová skupina<select id="skNa">${jine.map(x=>`<option value="${esc(x.id)}">${esc(x.n)} – ${n2(x.kc,0)} Kč/m³</option>`).join('')}</select></label>
     <table style="margin-top:10px"><thead><tr><th>Karta</th><th class="n">Cena dnes</th><th class="n">Cena po výměně</th><th class="n">Změna</th></tr></thead><tbody id="skRadky">${radky(jine[0].id)}</tbody></table>
     <div class="hint">Karty s vlastní cenou za m³ se nezmění. Změna se týká jen výběru skupiny, rozměry karet zůstanou.</div>
     <div class="row"><button class="ghost" data-a="x">Zrušit</button><button class="danger" data-a="ok">Smazat a nahradit</button></div></div>`;
@@ -141,7 +142,7 @@ function skDel(i){
 }
 /* pole na kartě (úprava) */
 function materialPole(){
-  return `<label class="full">Skupina řeziva (cena)<select data-k="p.cenSk">${cenik.skupiny.map(s=>`<option value="${s.id}">${esc(s.n)} – ${s.kc.toLocaleString('cs-CZ')} Kč/m³</option>`).join('')}</select></label>
+  return `<label class="full">Skupina řeziva (cena)<select data-k="p.cenSk">${cenik.skupiny.map(s=>`<option value="${esc(s.id)}">${esc(s.n)} – ${s.kc.toLocaleString('cs-CZ')} Kč/m³</option>`).join('')}</select></label>
     <label class="full" title="Prázdné = cena skupiny">Vlastní cena řeziva (Kč/m³)<input type="number" step="100" data-k="p.cenaM3" placeholder="podle skupiny"></label>`;
 }
 

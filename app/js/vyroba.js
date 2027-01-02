@@ -1,12 +1,32 @@
 "use strict";
-/* Výroba: co se právě vyrábí a jak je vytížená pila a výroba.
-   Zakázka je jen údaj na kartě: karta.vyroba = { ks, odb, od, dotaz? }. Kapacity jsou v cenik.kapacita
-   = { pila: m³ kulatiny za den, vytez: % řeziva z kulatiny, palety: ks za den }. Obojí jde do zálohy. */
+/* Výroba: orientační přehled, jak je vytížená pila a výroba a kolik práce jde ještě přibrat. Není to řízení výroby.
+   Zakázka = { id, karta, ks, odb, od, dotaz? }; na jeden produkt jich může být víc.
+   Do vytížení se počítá celá, dokud ji někdo neoznačí za hotovou (pak se odstraní), vždy podle aktuální podoby karty.
+   Kapacity jsou v cenik.kapacita = { pila: m³ kulatiny za den, vytez: % řeziva z kulatiny, palety: ks za den }. Obojí jde do zálohy. */
+const LS_ZAK='produkty-lite-zakazky';
 const MESIC_DNI=21,   // plný pruh = měsíc pracovních dní
    BEZ_KAPACIT_DNI=7, ZNOVU_DNI=2;
+let zakazky=[];       // načte start.js po odemčení
+const zakNacti=()=>{const a=ldJ(LS_ZAK,[]);return Array.isArray(a)?a:[]};
+const zakUloz=()=>svJ(LS_ZAK,zakazky);
 
 const kapacity=()=>cenik.kapacita||{};
-const veVyrobe=()=>cards.filter(c=>c.vyroba&&c.vyroba.ks>0).sort((a,b)=>a.vyroba.od-b.vyroba.od);
+const kartaZak=z=>cards.find(c=>c.id===z.karta);
+const veVyrobe=()=>zakazky.filter(kartaZak).sort((a,b)=>a.od-b.od);
+const zakProKartu=id=>veVyrobe().filter(z=>z.karta===id);
+const ksKarty=id=>zakProKartu(id).reduce((s,z)=>s+z.ks,0);
+
+/* Do 28. 12. 2026 byla zakázka údaj na kartě (karta.vyroba). Převod na seznam; stálé id brání zdvojení při opakovaném importu. */
+function zakZKarty(c){
+  const v=c&&c.vyroba, ks=v?Math.round(+v.ks):0;if(!(ks>0))return null;
+  return cistaZakazka({id:'z'+c.id,karta:c.id,ks,odb:v.odb,od:v.od,dotaz:v.dotaz});
+}
+function zakPreved(){
+  const stare=cards.filter(c=>'vyroba' in c);if(!stare.length)return;
+  stare.forEach(c=>{const z=zakZKarty(c);if(z&&!zakazky.some(x=>x.id===z.id))zakazky.push(z)});
+  zakUloz();                            // nejdřív uložit zakázky, teprve potom je odebrat z karet
+  stare.forEach(c=>delete c.vyroba);
+}
 
 /* posun o n pracovních dní (po–pá; svátky se nepočítají) */
 function pracovniDny(od,n){
@@ -14,50 +34,87 @@ function pracovniDny(od,n){
   while(n>0){d.setDate(d.getDate()+1);if(d.getDay()%6)n--}
   return d.getTime();
 }
-/* dny práce, které zakázka zabere; null = chybí údaj (kapacita nebo rozměry) */
-function praceZakazky(c,k){
-  const x=cenaKarty(c), ks=c.vyroba.ks;
+/* dny práce na `ks` kusů; null = chybí údaj (kapacita nebo rozměry) nebo se dílny netýká (řezivo ve výrobě palet) */
+function praceKusu(c,ks,k){
+  const x=cenaKarty(c);
   return {
     pila:x&&k.pila>0&&k.vytez>0?x.m3*ks/(k.vytez/100)/k.pila:null,
     vyroba:!isRez(c.p)&&k.palety>0?ks/k.palety:null
   };
 }
 function vytizeni(seznam,k){
-  return seznam.reduce((s,c)=>{const p=praceZakazky(c,k);s.pila+=p.pila||0;s.vyroba+=p.vyroba||0;return s},{pila:0,vyroba:0});
+  return seznam.reduce((s,z)=>{const c=kartaZak(z);if(!c)return s;const p=praceKusu(c,z.ks,k);s.pila+=p.pila||0;s.vyroba+=p.vyroba||0;return s},{pila:0,vyroba:0});
+}
+/* Za kolik pracovních dní bude hotovo `ks` kusů, když přijdou na řadu po zakázkách `pred`. Pila a výroba běží souběžně,
+   rozhoduje pomalejší; u řeziva jen pila. null = nejsou zadané kapacity. */
+function odhadDni(c,ks,k,pred){
+  const p=praceKusu(c,ks,k), f=vytizeni(pred,k);
+  const dny=[p.pila===null?null:f.pila+p.pila,p.vyroba===null?null:f.vyroba+p.vyroba].filter(x=>x!==null);
+  return dny.length?Math.max(1,Math.ceil(Math.max(...dny)-1e-9)):null;
 }
 /* Kdy se na zakázku zeptat: až by při práci popořadě měla být hotová. Bez kapacit za týden. */
-function terminDotazu(c,seznam,k){
-  const v=c.vyroba;
-  if(v.dotaz)return v.dotaz;
-  const fronta=vytizeni(seznam.slice(0,seznam.indexOf(c)+1),k), dni=Math.max(fronta.pila,fronta.vyroba);
-  return pracovniDny(v.od,dni>0?Math.max(1,Math.ceil(dni-1e-9)):BEZ_KAPACIT_DNI);
+function terminDotazu(z,seznam,k){
+  if(z.dotaz)return z.dotaz;
+  const c=kartaZak(z);
+  return pracovniDny(z.od,(c&&odhadDni(c,z.ks,k,seznam.slice(0,seznam.indexOf(z))))||BEZ_KAPACIT_DNI);
 }
 
 /* ---------- obrazovka ---------- */
-const dnyText=d=>{const x=Math.ceil(d*10-1e-9)/10;return `práce na ${x.toLocaleString('cs-CZ')} ${x===1?'den':!Number.isInteger(x)?'dne':x>=2&&x<=4?'dny':'dní'}`};
+const dniSlovo=x=>x===1?'den':!Number.isInteger(x)?'dne':x>=2&&x<=4?'dny':'dní';
+const dnyText=d=>{const x=Math.ceil(d*10-1e-9)/10;return `práce na ${x.toLocaleString('cs-CZ')} ${dniSlovo(x)}`};
 const odbJmeno=id=>{const o=id&&odbNacti().find(x=>x.id===id);return o?o.nazev:''};
 function pruh(nazev,dni){
-  return `<div class="vyrr"><span>${nazev}</span><span>${dni>0?dnyText(dni):'volno'} z ${MESIC_DNI} v měsíci</span></div><div class="vyrt${dni>MESIC_DNI?' plno':''}"><i style="width:${Math.min(100,dni/MESIC_DNI*100)}%"></i></div>`;
+  const volno=Math.floor(MESIC_DNI-dni+1e-9);
+  return `<div class="vyrr"><span>${nazev}: ${dni>0?dnyText(dni):'bez práce'}</span><span>${volno>0?`volno asi ${volno} z ${MESIC_DNI} dní v měsíci`:'měsíc je plný'}</span></div><div class="vyrt${dni>MESIC_DNI?' plno':''}"><i style="width:${Math.min(100,dni/MESIC_DNI*100)}%"></i></div>`;
+}
+/* řádek zakázky: v přehledu i s názvem produktu, na kartě bez něj */
+function zakRadek(z,sNazvem){
+  const c=kartaZak(z), odb=odbJmeno(z.odb);
+  return `<li><span>${new Date(z.od).toLocaleDateString('cs-CZ')}${sNazvem?` · <a href="#karta-${c.id}">${esc(c.nazev||'Bez názvu')}</a>`:''}${odb?' · '+esc(odb):''}</span>
+    <span class="kusu">${z.ks} ks <button onclick="zakHotovo('${z.id}')">Hotovo</button></span></li>`;
 }
 /* panel nad seznamem produktů */
 function vyrobaPanel(){
   const k=kapacity(), a=veVyrobe(), pila=k.pila>0&&k.vytez>0, vyr=k.palety>0;
   if(!a.length&&!pila&&!vyr)return '';
   const s=vytizeni(a,k), ted=Date.now();
-  const dotazy=a.filter(c=>terminDotazu(c,a,k)<=ted).map(c=>`<div class="vyrdotaz"><span>Ještě se vyrábí <b>${esc(c.nazev||'Bez názvu')}</b> (${c.vyroba.ks} ks)?</span>
-    <button class="primary" onclick="vyrobaTrva('${c.id}')">Ano</button><button onclick="vyrobaKonec('${c.id}')">Ne</button></div>`).join('');
-  return `<section class="panel vyr">${pila?pruh('Pila',s.pila):''}${vyr?pruh('Výroba',s.vyroba):''}
-    ${a.length?`<ul>${a.map(c=>`<li><span>${new Date(c.vyroba.od).toLocaleDateString('cs-CZ')} · <a href="#karta-${c.id}">${esc(c.nazev||'Bez názvu')}</a> · ${c.vyroba.ks} ks${odbJmeno(c.vyroba.odb)?' · '+esc(odbJmeno(c.vyroba.odb)):''}</span><button onclick="vyrobaKonec('${c.id}')">Odstranit</button></li>`).join('')}</ul>`:''}
-    <button onclick="nastavKapacity()">${pila||vyr?'Kapacity':'Nastavit kapacity'}</button></section>${dotazy}`;
+  const dotazy=a.filter(z=>terminDotazu(z,a,k)<=ted).map(z=>{const odb=odbJmeno(z.odb);
+    return `<div class="vyrdotaz"><span>Ještě se vyrábí <b>${esc(kartaZak(z).nazev||'Bez názvu')}</b>${odb?' · '+esc(odb):''} (${z.ks} ks)?</span>
+    <button class="primary" onclick="zakTrva('${z.id}')">Ano</button><button onclick="zakHotovo('${z.id}')">Ne, hotovo</button></div>`}).join('');
+  return `${dotazy}<section class="panel vyr"><h3>Vytížení <small>odhad podle zadaných zakázek</small></h3>${pila?pruh('Pila',s.pila):''}${vyr?pruh('Výroba',s.vyroba):''}
+    ${a.length?`<ul>${a.map(z=>zakRadek(z,true)).join('')}</ul>`:''}
+    <button onclick="nastavKapacity()">${pila||vyr?'Kapacity':'Nastavit kapacity'}</button></section>`;
 }
+/* panel na kartě: zakázky jen na tento produkt */
+function zakKartaHtml(c){
+  const a=zakProKartu(c.id);
+  return a.length?`<section class="panel vyr"><h3>Vyrábí se</h3><ul>${a.map(z=>zakRadek(z,false)).join('')}</ul></section>`:'';
+}
+/* odhad termínu při nacenění: nic se neukládá, zakázka nevznikne */
+let odhadKs={karta:'',ks:''};
+function odhadText(c){
+  const ks=odhadKs.karta===c.id?Math.round(numCz(odhadKs.ks)):NaN;
+  if(!(ks>0))return '';
+  const d=odhadDni(c,ks,kapacity(),veVyrobe());
+  return d===null?'':`<b>hotovo asi za ${d.toLocaleString('cs-CZ')} ${d===1?'pracovní den':d<=4?'pracovní dny':'pracovních dní'}</b> <small>odhad podle zadaných zakázek</small>`;
+}
+function odhadHtml(c){
+  if(odhadDni(c,1,kapacity(),[])===null)return `<div class="cprice odhad"><small>Odhad termínu se ukáže po zadání kapacit.</small><button onclick="nastavKapacity()">Nastavit kapacity</button></div>`;
+  return `<div class="cprice odhad"><label>Počet kusů <input type="number" inputmode="numeric" min="1" step="1" value="${odhadKs.karta===c.id?esc(odhadKs.ks):''}" oninput="odhadZmen(this.value)"></label><span id="odhad">${odhadText(c)}</span></div>`;
+}
+function odhadZmen(v){odhadKs={karta:cur.id,ks:v};detail.querySelector('#odhad').innerHTML=odhadText(cur)}
+
 function prekresliPoVyrobe(){detail.hidden?renderMain():openView()}
-function vyrobaTrva(id){
-  const c=cards.find(x=>x.id===id);if(!c||!c.vyroba)return;
-  c.vyroba.dotaz=pracovniDny(Date.now(),ZNOVU_DNI);c.updated=Date.now();save(true);prekresliPoVyrobe();
+function zakTrva(id){
+  const z=zakazky.find(x=>x.id===id);if(!z)return;
+  z.dotaz=pracovniDny(Date.now(),ZNOVU_DNI);zakUloz();prekresliPoVyrobe();
 }
-function vyrobaKonec(id){
-  const c=cards.find(x=>x.id===id);if(!c)return;
-  delete c.vyroba;c.updated=Date.now();save(true);prekresliPoVyrobe();toast('Vyřazeno z výroby.');
+async function zakHotovo(id){
+  const z=zakazky.find(x=>x.id===id);if(!z)return;
+  const c=kartaZak(z), odb=odbJmeno(z.odb);
+  const ok=await dialog({title:'Je zakázka hotová?',text:`${esc(c&&c.nazev||'Bez názvu')}${odb?' · '+esc(odb):''} · ${z.ks} ks. Zakázka se odstraní z přehledu.`,ok:'Hotovo, odstranit'});
+  if(ok){zakazky=zakazky.filter(x=>x.id!==id);zakUloz();toast('Zakázka odstraněna.')}
+  prekresliPoVyrobe();
 }
 async function nastavKapacity(){
   const k=kapacity(), t=x=>x>0?String(x).replace('.',','):'';
@@ -66,17 +123,19 @@ async function nastavKapacity(){
     {k:'vytez',label:'Výtěžnost: kolik % řeziva z kulatiny vyjde',value:t(k.vytez)},
     {k:'palety',label:'Výroba: kolik palet denně',value:t(k.palety)}],ok:'Uložit'});
   if(!v)return;
-  const n=x=>{const y=numCz(x);return y>0?y:undefined};
-  cenik.kapacita={pila:n(v.pila),vytez:n(v.vytez)>100?100:n(v.vytez),palety:n(v.palety)};
-  saveCen();renderMain();
+  cenik.kapacita=cistaKapacita({pila:numCz(v.pila),vytez:numCz(v.vytez),palety:numCz(v.palety)});
+  saveCen();prekresliPoVyrobe();
 }
 async function dejDoVyroby(){
+  if(missing(cur.p).length){toast('Nejdřív doplň v kartě všechny rozměry.');return}
   const odb=odbSerazeni();
-  const v=await dialog({title:'Dát do výroby',fields:[{k:'ks',label:'Počet kusů',req:true},{k:'odb',label:'Pro koho',options:[['','– neuvedeno –'],...odb.map(o=>[o.id,o.nazev])]}],ok:'Vyrábí se'});
+  const v=await dialog({title:'Dát do výroby',fields:[{k:'ks',label:'Počet kusů',req:true,value:odhadKs.karta===cur.id?String(odhadKs.ks):''},{k:'odb',label:'Pro koho',options:[['','– neuvedeno –'],...odb.map(o=>[o.id,o.nazev])]}],ok:'Vyrábí se'});
   if(!v)return;
-  const ks=Math.round(numCz(v.ks));
-  if(!(ks>0)){toast('Zadej počet kusů.');return}
-  cur.vyroba={ks,odb:v.odb,od:Date.now()};cur.updated=Date.now();save(true);openView();
+  const ks=numCz(v.ks), ted=Date.now();
+  const z=cistaZakazka({id:uid(),karta:cur.id,ks,odb:v.odb,od:ted});
+  if(!z){toast('Zadej počet kusů jako celé číslo.');return}
+  z.dotaz=terminDotazu(z,[...veVyrobe(),z],kapacity());   // termín se určí jednou, ať se po dokončení jiné zakázky nezačne ptát dřív
+  zakazky.push(z);zakUloz();odhadKs={karta:'',ks:''};openView();toast('Zakázka zadána.');
 }
 async function pridejOdberatele(){
   const odb=odbSerazeni();

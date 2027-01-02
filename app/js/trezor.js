@@ -2,8 +2,23 @@
 /* Zašifrované úložiště v zařízení. Po zadání hesla se data rozšifrují do paměti, do prohlížeče se zapisují jen zašifrovaná.
    Klíče ze seznamu TREZOR_KLICE nikdy neleží v localStorage nezašifrované. */
 const LS_TREZOR='produkty-lite-trezor';
-const TREZOR_KLICE=['produkty-lite-karty-v1','produkty-lite-cenik-v1','produkty-lite-odberatele'];
+const TREZOR_KLICE=['produkty-lite-karty-v1','produkty-lite-cenik-v1','produkty-lite-odberatele','produkty-lite-zakazky'];
 const HESLO_MIN=8;
+/* Aplikace smí běžet jen v jednom okně: každé okno drží všechna data v paměti a pozdější uložení by přepsalo dřívější.
+   Druhé okno počká a otevře se samo, až se první zavře. Starší prohlížeč bez navigator.locks pustí aplikaci bez hlídání. */
+function jedineOkno(){
+  if(!navigator.locks)return Promise.resolve();
+  return new Promise(hotovo=>{
+    let m=null;
+    const t=setTimeout(()=>{
+      m=document.createElement('div');m.className='zamek';m.id='druheOkno';
+      m.innerHTML='<div class="box"><h3>Aplikace už je otevřená v jiném okně</h3><p>Pokračuj tam, nebo ho zavři. Tady se pak aplikace otevře sama.</p></div>';
+      document.body.appendChild(m);
+    },400);
+    const pust=()=>{clearTimeout(t);if(m)m.remove();hotovo()};
+    navigator.locks.request('produkty-lite',()=>{pust();return new Promise(()=>{})}).catch(pust);   // zámek drží do zavření okna
+  });
+}
 let trezor=null;   // {raw, heslo, obal, data:{klíč: text}} – jen v paměti
 let trezorFronta=Promise.resolve();
 const vTrezoru=k=>!!trezor&&TREZOR_KLICE.includes(k);

@@ -1,12 +1,15 @@
 "use strict";
 /* Start aplikace. */
 (async()=>{
+await jedineOkno();
+zalohaStav=ldJ(LS_ZAL,null)||zalohaStav;   // druhé okno mohlo mezitím zálohovat
 await zamek();                        // heslo; teprve potom jdou data přečíst
-cards=load();cenik=cenikNacti();
+cards=load();cenik=cenikNacti();zakazky=zakNacti();
 /* úklid po odstraněném měření a odesílání */
 ['produkty-lite-stat','produkty-lite-stat-ok','produkty-lite-sprava','produkty-lite-odeslano'].forEach(k=>localStorage.removeItem(k));
 window.addEventListener('hashchange',route);
 cards.forEach(upravKartu);
+zakPreved();                          // zakázky uložené dřív na kartách
 /* základní produkty se při prvním spuštění načtou jednou, pak už ne (aby se po smazání nevracely) */
 if(!cards.length&&!ldJ('produkty-lite-zaklad',false)){seedZakladni();svJ('produkty-lite-zaklad',true)}
 save(true);

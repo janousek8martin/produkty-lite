@@ -129,7 +129,7 @@ function spustitPravidla(Z, E) {
   };
   t('Import: soubor z prototypu (verze 3) se převede, vedlejší data se ignorují', ok => {
     E.setKarty([]);
-    const r = E.zalohaImport({ verze: 3, karty: [protoKarta('a'), protoKarta('b')], vyroba: [{ id: 'w1' }], dodaci: [{ id: 'd1' }], cenik: JSON.parse(JSON.stringify(Z.cenik)) });
+    const r = E.zalohaImport({ verze: 3, karty: [protoKarta('a'), protoKarta('b')], vyroba: [{ id: 'w1' }], dodaci: [{ id: 'd1' }], cenik: JSON.parse(JSON.stringify(Z.cenik)) }, { obnovit: true });
     const k = E.getKarty();
     ok(r.ok && r.nove === 2 && k.length === 2, 'výsledek: ' + JSON.stringify(r));
     ok(!('stav' in k[0]) && !('schvalil' in k[0]) && !('revize' in k[0]) && !('hist' in k[0]), 'staré klíče zůstaly');
@@ -163,6 +163,28 @@ function spustitPravidla(Z, E) {
     const r = E.zalohaImport({ format: 'produkty-lite-cenik', verze: 1, skupiny: [{ id: 'jen', n: 'Jediná', kc: 5000 }], hrebik: 0.2, frez: 0 });
     ok(r.ok && E.getKarty().length === 1 && E.getCenik().skupiny.length === 1, JSON.stringify(r));
     ok(/Pozor/.test(r.hlaska), 'chybí varování o kartách bez skupiny: ' + r.hlaska);
+  });
+  t('Import: doplnění nechá ceník, obnovení ho vrátí a odstraní, co v záloze není', ok => {
+    E.setKarty([protoKarta('a')]); const cena = E.getCenik().skupiny[0].kc;
+    const c = JSON.parse(JSON.stringify(Z.cenik)); c.skupiny[0].kc = 1111;
+    const zal = { format: 'produkty-lite', verze: 1, karty: [protoKarta('b')], cenik: c };
+    E.zalohaImport(zal); ok(E.getCenik().skupiny[0].kc === cena && E.getKarty().length === 2, 'doplnění');
+    E.zalohaImport(zal, { obnovit: true }); ok(E.getCenik().skupiny[0].kc === 1111 && E.getKarty().map(x => x.id).join() === 'b', 'obnovení');
+    const r = E.zalohaImport({ karty: [{ id: 'z' }] }, { obnovit: true }); ok(!r.ok && E.getKarty().length === 1, 'poškozená záloha smazala data');
+  });
+  t('Import: všechny karty projdou kontrolou beze změny ceny a kusovníku', ok => {
+    Z.karty.forEach((k, i) => { const c = karta(k.nazev), x = E.cistaKarta({ ...c, id: 'k' + i });
+      ok(x && E.cenaKc(x).celkem === E.cenaKc(c).celkem && E.zakaznickyTisk(x) === E.zakaznickyTisk({ ...c, kod: '', kat: x.kat }), k.nazev); });
+  });
+  t('Import: cizí kód a nesmyslné hodnoty se do dat nedostanou', ok => {
+    const zlo = '1<img src=x onerror=alert(1)>';
+    ok(E.cistaKarta(protoKarta("x');alert(1);('")) === null, 'id s kódem');
+    const r = protoKarta('r'); r.p.L = zlo; ok(E.cistaKarta(r) === null, 'rozměr s kódem');
+    const v = protoKarta('v', { rev: zlo, kat: zlo, verze: [{ rev: zlo, p: r.p }] }), c = E.cistaKarta(v);
+    ok(c && !JSON.stringify(c).includes('<img'), JSON.stringify(c));
+    E.setKarty([]); E.setZakazky([]);
+    E.zalohaImport({ karty: [protoKarta('a')], zakazky: [{ id: 'q', karta: 'a', ks: zlo }, { id: 'w', karta: 'neni', ks: 5 }, { id: 'e', karta: 'a', ks: -5 }, { id: 't', karta: 'a', ks: 5, od: 1 }] });
+    ok(E.getZakazky().map(x => x.id).join() === 't', JSON.stringify(E.getZakazky())); E.setZakazky([]);
   });
   t('Úložiště: varování od 80 % kapacity', ok => {
     ok(E.ulozisteVarovani(E.ULOZ_LIMIT * 0.79) === false, '79 %: bez varování');
@@ -294,15 +316,19 @@ function spustitPravidla(Z, E) {
     ok(!/ISPM 15/.test(E.titulniStrana(bez)), 'je i u karty bez úpravy');
     ok(E.porovnej(bez, s).pole.some(p => p.popis === 'Tepelná úprava ISPM 15' && p.po === 'ano'), 'chybí v porovnání verzí');
   });
-  t('Výroba: dny práce pily a výroby, pracovní dny a termín dotazu', ok => {
-    const k = { pila: 1.5, vytez: 60, palety: 20 };
-    const c = karta('EUR 1200×800'); c.vyroba = { ks: 30, od: new Date(2026, 0, 2, 12).getTime() };   // pátek
-    const m3 = E.cenaKarty(c).m3, p = E.praceZakazky(c, k);
-    ok(Math.abs(p.pila - m3 * 30 / 0.6 / 1.5) < 1e-9, 'pila ' + p.pila);
-    ok(p.vyroba === 1.5, 'výroba ' + p.vyroba);
-    ok(E.praceZakazky(c, {}).pila === null, 'bez kapacit se nepočítá');
-    ok(new Date(E.pracovniDny(c.vyroba.od, 1)).getDay() === 1, 'po pátku má být pondělí');
-    ok(new Date(E.terminDotazu(c, [c], k)).getDate() === 6, 'dotaz za 2 pracovní dny (úterý 6. 1.)');
+  t('Výroba: dny práce, víc zakázek na produkt, odhad termínu a termín dotazu', ok => {
+    const k = { pila: 5, vytez: 60, palety: 40 }, pa = new Date(2026, 0, 2, 12).getTime();   // pátek
+    const eur = karta('EUR 1200×800'), fos = { ...karta('Fošna 50×150×4000'), id: 'f' }, pal = { ...karta('Paleta 1200×1000'), id: 'p' };
+    E.setKarty([eur, fos, pal]);
+    const z = (id, c, ks) => ({ id, karta: c, ks, odb: '', od: pa });
+    const a = [z('1', 'x', 80), z('2', 'x', 100), z('3', 'f', 100)], s = E.vytizeni(a, k);
+    ok(Math.abs(s.pila - 3.632464) < 1e-6 && Math.abs(s.vyroba - 4.5) < 1e-9, 'vytížení: ' + JSON.stringify(s));
+    ok(E.odhadDni(pal, 250, k, a) === 11, 'paleta: ' + E.odhadDni(pal, 250, k, a));
+    ok(E.odhadDni(fos, 100, k, a) === 5, 'u řeziva rozhoduje jen pila: ' + E.odhadDni(fos, 100, k, a));
+    ok(E.odhadDni(pal, 250, {}, a) === null, 'bez kapacit se odhad neukazuje');
+    ok(E.praceKusu(eur, 30, {}).pila === null, 'bez kapacit se nepočítá');
+    ok(new Date(E.pracovniDny(pa, 1)).getDay() === 1, 'po pátku má být pondělí');
+    ok(new Date(E.terminDotazu(a[0], a, k)).getDate() === 6, 'dotaz za 2 pracovní dny (úterý 6. 1.)');
   });
   t('CSV: jen kód, název, kategorie a rozměr; žádné ceny, objem, jakost ani skupina', ok => {
     const csv = E.produktyCsv(Z.karty.map((k, i) => ({ id: 'i' + i, kod: 'P-' + i, nazev: k.nazev, kat: k.kat, p: JSON.parse(JSON.stringify(k.p)) })));

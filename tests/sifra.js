@@ -18,7 +18,7 @@ async function spustitSifra() {
     const puvodni = localStorage.getItem(LS_ODB);
     try {
       odbUloz([{ id: 'o1', nazev: 'Naše jméno', upraveno: 500, polozky: [{ karta: 'x', cena: 123.45 }] }]);
-      odbSlouc([{ id: 'o1', nazev: 'Staré', upraveno: 100, polozky: [] }, { id: 'o2', nazev: 'Nový', upraveno: 1, polozky: [] }, null, { id: 5 }]);
+      zalohaImport({ karty: [], odberatele: [{ id: 'o1', nazev: 'Staré', upraveno: 100, polozky: [] }, { id: 'o2', nazev: 'Nový', upraveno: 1, polozky: [] }, null, { id: 5 }] });
       const a = odbNacti();
       ok(a.length === 2 && a[0].nazev === 'Naše jméno', JSON.stringify(a));
       ok(odbProKartu('x')[0].cena === 123.45, 'cena pro kartu');
