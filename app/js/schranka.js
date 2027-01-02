@@ -3,7 +3,7 @@
    Odchází jen to, co otevře správce svým klíčem. Nic jiného aplikace nikam neposílá.
    Prázdná adresa = vypnuto. Celá adresa skriptu (…/exec) musí být i v index.html v Content-Security-Policy (connect-src),
    spolu s https://script.googleusercontent.com, odkud Google vrací odpověď. */
-const SCHRANKA={url:''};
+const SCHRANKA={url:'https://script.google.com/macros/s/AKfycby9Ia4wNSWfJu-913EFSIH1-s2_Akiv4h8_y4iPLYDWwgGvTEx7jH2luum2ZbnfQ9LS/exec'};
 const ODESLAT_PO_MIN=60, NEODESLANO_DNY=3;
 const schrankaKod=()=>ldJ(LS_SCHRANKA,null);   // kód pro zápis, leží jen v zašifrovaném úložišti
 const schrankaZapnuta=()=>!!(SCHRANKA.url&&trezor&&schrankaKod()&&spravceKlic());

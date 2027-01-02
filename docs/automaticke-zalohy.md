@@ -1,6 +1,6 @@
 # Automatické zálohy přes Google – nastavení (správce)
 
-**Stav: připraveno, vypnuto, nenasazeno.** Na skutečném účtu Google ani v Safari zatím nezkoušeno.
+**Stav (2. 1. 2027):** skript běží v účtu správce a adresa je v aplikaci, nenasazeno. Uložení na Disk se správným kódem, noční úklid a Safari zatím nezkoušeny.
 
 Aplikace zálohu zašifruje klíčem správce a pošle ji skriptu ve tvém účtu Google. Skript ji uloží na tvůj Disk. Google vidí jen název, čas a velikost, obsah otevře jen tajný klíč.
 

@@ -149,6 +149,7 @@ async function spustitObrazovky() {
   });
   await t('automatická záloha: vypnutá bez kódu, špatný kód odmítne, odejde jen po změně a otevře ji jen správce', async ok => {
     ok(a.e("SCHRANKA.url") === '' || /^https:/.test(a.e('SCHRANKA.url')), 'adresa schránky');
+    ok(!a.e('SCHRANKA.url') || a.w.document.querySelector('meta[http-equiv="Content-Security-Policy"]').content.includes(` ${a.e('SCHRANKA.url')} https://script.googleusercontent.com;`), 'adresa skriptu není povolená v CSP');
     a.e("SCHRANKA.url='/zaloha'"); ok(!a.e('schrankaZapnuta()'), 'zapnuto bez kódu');
     const zapni = async kod => { const p = a.e('nastavSchranku()'); await dialogOk(a, () => { a.q('.modal [data-f="kod"]').value = kod; }); await p; };
     const obsah = async () => (await fetch('/zaloha-obsah')).json();
