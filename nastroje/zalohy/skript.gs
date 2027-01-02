@@ -4,6 +4,7 @@
    doPost  přijme zašifrovanou zálohu z aplikace a uloží ji jako nový soubor. Nic nepřepisuje, číst ani mazat přes něj nejde.
    uklid   každou noc: nechá 30 dní po jedné záloze denně a ze starších poslední zálohu každého měsíce, zbytek dá do koše.
            Když zálohy přestanou chodit, pošle e-mail.
+   Oprávnění omezuje appsscript.json: na Disku vidí jen soubory, které sám vytvořil (drive.file), a nesmí se připojovat k cizím adresám.
    Obsah záloh skript nepřečte, otevře je jen tajný klíč správce. Kód pro zápis je ve vlastnostech skriptu, ne tady. */
 const SLOZKA = 'Zálohy Produkty lite';
 const PASMO = 'Europe/Prague';
@@ -17,7 +18,7 @@ const JMENO = /^zaloha-(\d{4}-\d\d-\d\d)_\d\d-\d\d-\d\d\.json$/;
 /* ---------- nastavení (spustit jednou ručně) ---------- */
 function nastav() {
   const v = PropertiesService.getScriptProperties();
-  if (!v.getProperty('SLOZKA')) v.setProperty('SLOZKA', DriveApp.createFolder(SLOZKA).getId());
+  if (!v.getProperty('SLOZKA')) v.setProperty('SLOZKA', Drive.Files.create({ name: SLOZKA, mimeType: 'application/vnd.google-apps.folder' }).id);
   if (!v.getProperty('EMAIL')) v.setProperty('EMAIL', Session.getEffectiveUser().getEmail());
   if (!v.getProperty('KOD')) novyKod();
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'uklid').forEach(t => ScriptApp.deleteTrigger(t));
@@ -45,10 +46,10 @@ function prijmi(text) {
   if (!jeZaloha(d.zaloha)) return { ok: false, chyba: 'obsah' };
   const zamek = LockService.getScriptLock(); zamek.waitLock(20000);
   try {
-    const slozka = DriveApp.getFolderById(v.getProperty('SLOZKA')), cas = Utilities.formatDate(new Date(), PASMO, 'yyyy-MM-dd_HH-mm-ss');
-    const jmeno = 'zaloha-' + cas + '.json', mam = soubory(slozka).map(s => s.getName());
+    const slozka = v.getProperty('SLOZKA'), cas = Utilities.formatDate(new Date(), PASMO, 'yyyy-MM-dd_HH-mm-ss');
+    const jmeno = 'zaloha-' + cas + '.json', mam = soubory(slozka).map(s => s.name);
     if (mam.includes(jmeno) || mam.filter(j => j.startsWith('zaloha-' + cas.slice(0, 10))).length >= MAX_ZA_DEN) return { ok: false, chyba: 'pocet' };
-    slozka.createFile(jmeno, JSON.stringify(d.zaloha), 'application/json');
+    Drive.Files.create({ name: jmeno, parents: [slozka] }, Utilities.newBlob(JSON.stringify(d.zaloha), 'application/json', jmeno));
     return { ok: true };
   } finally { zamek.releaseLock(); }
 }
@@ -63,13 +64,20 @@ function stejne(a, b) {
   return r === 0;
 }
 /* jen soubory pojmenované tímhle skriptem, ostatních ve složce si nevšímá */
-function soubory(slozka) { const out = [], it = slozka.getFiles(); while (it.hasNext()) { const s = it.next(); if (JMENO.test(s.getName())) out.push(s); } return out; }
+function soubory(slozka) {
+  const out = []; let dalsi;
+  do {
+    const r = Drive.Files.list({ q: "'" + slozka + "' in parents and trashed = false", fields: 'nextPageToken, files(id, name)', pageSize: 1000, pageToken: dalsi });
+    out.push(...r.files.filter(s => JMENO.test(s.name))); dalsi = r.nextPageToken;
+  } while (dalsi);
+  return out;
+}
 
 /* ---------- úklid a hlídání (každou noc) ---------- */
 function uklid() {
-  const v = PropertiesService.getScriptProperties(), vse = soubory(DriveApp.getFolderById(v.getProperty('SLOZKA')));
-  const nechat = coNechat(vse.map(s => s.getName()));
-  vse.filter(s => !nechat.includes(s.getName())).forEach(s => s.setTrashed(true));   // koš Disku, ne trvalé smazání
+  const v = PropertiesService.getScriptProperties(), vse = soubory(v.getProperty('SLOZKA'));
+  const nechat = coNechat(vse.map(s => s.name));
+  vse.filter(s => !nechat.includes(s.name)).forEach(s => Drive.Files.update({ trashed: true }, s.id));   // koš Disku, ne trvalé smazání
   hlidej(v, nechat);
 }
 /* Které soubory zůstanou. 30 dní se počítá od nejnovější zálohy, ne od dneška: když zálohy přestanou chodit, nic dalšího se nemaže. */

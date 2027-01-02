@@ -9,16 +9,18 @@ export function skript(hodiny = () => Date.now()) {
   class Cas extends Date { constructor(...a) { super(...(a.length ? a : [hodiny()])); } }
   const format = (d, pasmo, f) => { const c = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: pasmo, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(d).map(x => [x.type, x.value]));
     return f.replace('yyyy', c.year).replace('MM', c.month).replace('dd', c.day).replace('HH', c.hour).replace('mm', c.minute).replace('ss', c.second); };
-  const slozka = { getId: () => 'slozka', createFile: (j, t) => { disk.set(j, t); },
-    getFiles: () => { const a = [...disk.keys()]; return { hasNext: () => a.length > 0, next: () => { const j = a.shift(); return { getName: () => j, setTrashed: () => { disk.delete(j); kos.push(j); } }; } }; } };
+  /* Disk po stránkách o 25 souborech, ať se vyzkouší i stránkování; id souboru = jeho název */
+  const Files = { create: (m, blob) => { if (blob) disk.set(m.name, blob); return { id: blob ? m.name : 'slozka' }; },
+    list: p => { if (!p.q.includes("'slozka' in parents")) throw new Error('jiná složka'); const od = +(p.pageToken || 0), a = [...disk.keys()]; return { files: a.slice(od, od + 25).map(name => ({ id: name, name })), nextPageToken: od + 25 < a.length ? String(od + 25) : undefined }; },
+    update: (m, id) => { if (m.trashed !== true || !disk.delete(id)) throw new Error('nečekaná změna'); kos.push(id); } };
   const spoust = { timeBased: () => spoust, everyDays: () => spoust, atHour: () => spoust, inTimezone: () => spoust, create: () => { spousteni.push({ getHandlerFunction: () => 'uklid' }); } };
   const g = vm.createContext({
     Date: Cas, Logger: { log() {} }, Session: { getEffectiveUser: () => ({ getEmail: () => 'spravce@priklad.test' }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => v[k] ?? null, setProperty: (k, x) => { v[k] = x; }, deleteProperty: k => { delete v[k]; } }) },
-    DriveApp: { createFolder: () => slozka, getFolderById: () => slozka }, LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    Drive: { Files }, LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     ScriptApp: { getProjectTriggers: () => spousteni.slice(), deleteTrigger: t => spousteni.splice(spousteni.indexOf(t), 1), newTrigger: () => spoust },
     MailApp: { sendEmail: (...a) => posta.push(a) }, ContentService: { MimeType: { JSON: 'json' }, createTextOutput: text => ({ text, setMimeType() { return this; } }) },
-    Utilities: { getUuid: randomUUID, formatDate: format, DigestAlgorithm: {}, Charset: {}, computeDigest: (a, s) => [...createHash('sha256').update(s).digest()] }
+    Utilities: { newBlob: t => t, getUuid: randomUUID, formatDate: format, DigestAlgorithm: {}, Charset: {}, computeDigest: (a, s) => [...createHash('sha256').update(s).digest()] }
   });
   vm.runInContext(kod, g);
   return { v, disk, kos, posta, spousteni, nastav: g.nastav, novyKod: g.novyKod, doPost: g.doPost, uklid: g.uklid, coNechat: g.coNechat };
@@ -64,6 +66,13 @@ export function testySkriptu() {
     dny('2026-12-01', '2027-01-08').forEach(j => s.disk.set(j, 'x')); s.uklid(); const pred = s.disk.size, kdy = [];
     for (let i = 1; i <= 14; i++) { cas += DEN; s.uklid(); while (s.posta.length > kdy.length) kdy.push(new Date(cas).toISOString().slice(0, 10)); }
     ok(s.disk.size === pred, `soubory ${pred} → ${s.disk.size}`); ok(kdy.join() === '2027-01-14,2027-01-21', kdy.join());
+  });
+  t('používá jen povolené služby a oprávnění: jen vlastní soubory, žádné cizí adresy', ok => {
+    const cisty = kod.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''), sluzby = [...new Set(cisty.match(/\b[A-Z]\w*(?=\.\w)/g).filter(x => /[a-z]/.test(x)))].sort().join();
+    ok(sluzby === 'Charset,ContentService,Date,DigestAlgorithm,Drive,Files,LockService,Logger,MailApp,MimeType,Object,PropertiesService,ScriptApp,Session,Utilities', sluzby);
+    const volani = [...new Set(cisty.match(/Drive\.\w+\.\w+/g))].sort().join(); ok(volani === 'Drive.Files.create,Drive.Files.list,Drive.Files.update', volani);
+    const m = JSON.parse(readFileSync(new URL('../nastroje/zalohy/appsscript.json', import.meta.url), 'utf8'));
+    ok(m.oauthScopes.map(x => x.split('/').pop()).join() === 'drive.file,script.scriptapp,script.send_mail,userinfo.email', m.oauthScopes.join());
   });
   return res;
 }

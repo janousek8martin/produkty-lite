@@ -46,11 +46,12 @@ Co kostra zatím je jen z prototypu a čeká na další kroky:
 5. Automatické zálohy přes Google jsou připravené a vypnuté. Správce nastaví skript ve svém současném účtu Google (samostatný nechce) podle `docs/automaticke-zalohy.md` a pošle adresu `/exec` (ne kód). Potom adresu doplnit, zkusit v Safari a nasadit po schválení.
 
 ## Jak spustit testy
-Otevři `tests/index.html` (vedle složky `app/`). Všechny testy včetně průchodu obrazovkami spustí `node tests/spust.mjs` (v Chromu bez okna; když Chrome není, vypíše adresu k otevření). Očekávaný výsledek: „99 / 99 v pořádku“. Kontrola typů: `npm ci --ignore-scripts` a `npm run typy`. Při otevření stránky bez spouštěče se testy obrazovek přeskočí. Stejné testy běží před každým nasazením, při chybě se nic nenasadí.
+Otevři `tests/index.html` (vedle složky `app/`). Všechny testy včetně průchodu obrazovkami spustí `node tests/spust.mjs` (v Chromu bez okna; když Chrome není, vypíše adresu k otevření). Očekávaný výsledek: „100 / 100 v pořádku“. Kontrola typů: `npm ci --ignore-scripts` a `npm run typy`. Při otevření stránky bez spouštěče se testy obrazovek přeskočí. Stejné testy běží před každým nasazením, při chybě se nic nenasadí.
 
 ## Deník (nejnovější nahoře)
 | Datum | Co se stalo |
 |---|---|
+| 2. 1. 2027 | Claude Code: Google skript omezen přes `appsscript.json` jen na soubory, které sám vytvořil, bez přístupu k cizím adresám; návod ke kontrole. První nasazení správce pouštělo jen přihlášené (401), nastaví se znovu. |
 | 2. 1. 2027 | Claude Code: připraven Google skript pro automatické zálohy (příjem, úklid 30 denních a měsíční, e-mail při výpadku) a odesílání z aplikace, vypnuté a nenasazené. Testy 99/99 ve vestavěném prohlížeči na Windows, služby Googlu v nich jen napodobené. Neověřeno na skutečném účtu Google ani v Safari. |
 | 2. 1. 2027 | Claude Code: automatické zálohy přes Cloudflare na přání vlastníka odstraněny ještě před nasazením, zálohuje se ručně do souboru. Zkouška nasazené verze v Safari na macOS bez chyby (77/77). |
 | 2. 1. 2027 | Claude Code: klíč správce (záloha a ceník jen pro něj, obnova hesla), vazba dat na prohlížeč, zámek po 30 minutách, změna hesla, zákaz cizích adres, zkratky odběratelů, historie nabídek, kontrola typů před nasazením. Testy 92/92 ve vestavěném prohlížeči na Windows. Nasazeno. Neověřeno v Safari a na skutečných zařízeních. |
