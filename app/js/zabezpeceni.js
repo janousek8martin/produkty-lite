@@ -2,7 +2,7 @@
 /* Heslo, klíč správce a automatický zámek (obrazovky). Šifrování je v sifra.js, uložení v trezor.js. */
 const SPRAVCE_MIN=12;      // nejkratší heslo ke klíči správce
 const ZAMEK_MIN=30;        // po kolika minutách bez práce se aplikace zamkne
-const RELACE_MIN=5;        // jak dlouho po poslední práci se po obnovení stránky (F5) nechce heslo
+const RELACE_MIN=ZAMEK_MIN; // obnovení stránky (F5) nechce heslo, dokud by se aplikace sama nezamkla
 
 /* ---------- přihlášení přes obnovení stránky ----------
    Jen v sessionStorage (zmizí se zavřením panelu) a zašifrované klíčem zařízení, který nejde z prohlížeče vyexportovat. */

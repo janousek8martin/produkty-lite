@@ -240,7 +240,7 @@ function openDetail(id,edit){
     </section>
     <section class="preview">
       <div id="warns"></div>
-      <div class="pohled" data-p="3d">${zalozkyHtml(false)}
+      <div class="pohled">
         <div class="v3dwrap" id="v3d"><div id="v3dsvg" style="height:100%"></div><div class="h">Táhni pro otočení</div></div>
         <div class="views" id="views"></div></div>
       <div class="tables">
@@ -251,7 +251,7 @@ function openDetail(id,edit){
   </div>`;
   bindFields();bindKroky();
   detail.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>stepper(b.dataset.st,+b.dataset.d));
-  setup3D();bindPohled();
+  setup3D();
   renderHead();refresh();
 }
 function bindFields(){
@@ -262,23 +262,10 @@ function bindFields(){
   });
   bindNos();
 }
-/* Jeden velký náhled s přepínačem: 3D model a výkresy s kótami (`data-p` = '3d' nebo pořadí výkresu). */
-let pohled='3d';
-const zalozkyHtml=rez=>`<div class="zalozky">${[['3d','3D'],...(rez?[['0','Průřez']]:[['0','Čelo'],['1','Bok']])].map(([v,n])=>`<button data-pohled="${v}">${n}</button>`).join('')}</div>`;
-/* bez výkresů (chybí rozměry) se ukazuje 3D s výzvou k doplnění */
-function ukazPohled(){
-  const el=detail.querySelector('.pohled');if(!el)return;
-  if(isRez(cur.p)&&pohled==='1')pohled='0';
-  const p=g3?pohled:'3d';el.dataset.p=p;
-  el.querySelectorAll('[data-pohled]').forEach(b=>b.classList.toggle('on',b.dataset.pohled===p));
-  if(p==='3d')draw3D();
-}
-function bindPohled(){
-  detail.querySelectorAll('[data-pohled]').forEach(b=>b.onclick=()=>{
-    const v=b.dataset.pohled;
-    if(v==='3d'&&pohled==='3d'){const rez=isRez(cur.p);yaw=rez?-0.35:DEF_YAW;pitch=rez?0.45:DEF_PITCH}   // druhé klepnutí vrátí výchozí natočení
-    pohled=v;ukazPohled();
-  });
+/* Všechny tři pohledy najednou; čelní a boční výkres ve stejném měřítku (šířky podle šířky výkresu v mm). */
+function stejneMeritko(el){
+  const svg=[...el.querySelectorAll('.view svg')], w=svg.map(x=>x.viewBox.baseVal.width), max=Math.max(...w);
+  svg.forEach((x,i)=>x.style.width=Math.round(w[i]/max*100)+'%');
 }
 
 /* ---- náhled karty (jen ke čtení) ---- */
@@ -303,7 +290,7 @@ function openView(){
         ${cur.poznamka?`<div class="kv full note"><span>Poznámka pro výrobu</span><div>${esc(cur.poznamka)}</div></div>`:''}
         ${ok?'':'<div class="warn">Karta nemá vyplněné všechny rozměry – doplň je v úpravě.</div>'}
       </section>
-      <div class="pohled" data-p="3d">${ok?zalozkyHtml(g.rez):''}
+      <div class="pohled">
         <div class="v3dwrap" id="v3d"><div id="v3dsvg" style="height:100%"></div><div class="h">Táhni pro otočení</div></div>
         <div class="views">${v.map(x=>`<div class="view"><h3>${x.t}</h3>${x.svg}</div>`).join('')}</div></div>
     </div>
@@ -312,7 +299,8 @@ function openView(){
     ${nosView(cur)}
     ${verzeHtml()}
   </div>`;
-  setup3D();bindPohled();renderHead();ukazPohled();setTimeout(draw3D,0);
+  stejneMeritko(detail.querySelector('.pohled'));
+  setup3D();renderHead();setTimeout(draw3D,0);
 }
 function verzeHtml(){
   const vs=(cur.verze||[]).slice().sort((a,b)=>b.rev-a.rev);
@@ -446,7 +434,6 @@ function refresh(){
     detail.querySelector('#warns').innerHTML='';
     detail.querySelector('#v3dsvg').innerHTML=`<div class="ph">Doplň rozměry v oddílech označených „doplnit“<br>a model se vykreslí.</div>`;
     ['#views','#kus','#hreb'].forEach(s=>detail.querySelector(s).innerHTML='');
-    ukazPohled();
     nosRefresh();
     detail.querySelector('.tables').style.display='none';
     detail.querySelector('#gapHint').textContent='';detail.querySelector('#svHint').textContent='';
@@ -460,7 +447,7 @@ function refresh(){
   {const kk=kontrola(cur);detail.querySelector('#warns').innerHTML=kk.chyby.map(x=>`<div class="warn err">✖ ${esc(x)}</div>`).join('')+kk.varovani.map(x=>`<div class="warn">⚠ ${esc(x)}</div>`).join('')}
   draw3D();
   detail.querySelector('#views').innerHTML=views(e,g).map(v=>`<div class="view"><h3>${v.t}</h3>${v.svg}</div>`).join('');
-  ukazPohled();
+  stejneMeritko(detail.querySelector('#views'));
   const kus=kusovnik(e,g), hr=hrebiky(e,g);
   detail.querySelector('#kus').innerHTML=tableKus(kus);
   detail.querySelector('#hreb').innerHTML=tableHreb(hr);
@@ -516,7 +503,7 @@ function openDetailRez(){
       </div>`)}
     </section>
     <section class="preview">
-      <div class="pohled" data-p="3d">${zalozkyHtml(true)}
+      <div class="pohled">
         <div class="v3dwrap" id="v3d"><div id="v3dsvg" style="height:100%"></div><div class="h">Táhni pro otočení</div></div>
         <div class="views" id="views"></div></div>
     </section>
@@ -536,15 +523,15 @@ function openDetailRez(){
       souhrn();
     });
   });
-  bindKroky();setup3D();bindPohled();renderHead();refreshRez();
+  bindKroky();setup3D();renderHead();refreshRez();
 }
 function refreshRez(){
   const miss=missing(cur.p);
   detail.querySelectorAll('.form input[type=number][data-k]').forEach(el=>el.classList.toggle('miss',miss.includes(el.dataset.k.slice(2))));
-  if(miss.length){g3=null;detail.querySelector('#v3dsvg').innerHTML='<div class="ph">Doplň tloušťku, šířku a délku.</div>';detail.querySelector('#views').innerHTML='';ukazPohled();souhrn();updCena();return}
+  if(miss.length){g3=null;detail.querySelector('#v3dsvg').innerHTML='<div class="ph">Doplň tloušťku, šířku a délku.</div>';detail.querySelector('#views').innerHTML='';souhrn();updCena();return}
   const g=geom(cur.p);g3=g;draw3D();
   detail.querySelector('#views').innerHTML=views(cur.p,g).map(v=>`<div class="view"><h3>${v.t}</h3>${v.svg}</div>`).join('');
-  ukazPohled();
+  stejneMeritko(detail.querySelector('#views'));
   souhrn();updCena();
 }
 

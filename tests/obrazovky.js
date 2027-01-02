@@ -167,12 +167,13 @@ async function spustitObrazovky() {
     await cekej(1100); a.e("SCHRANKA.url='/zaloha'"); await a.e('odesliKdyzTreba()'); const po = await obsah(); ok(!a.e('zalohaStav.neodeslanoOd') && Object.keys(po).length === 2 && po[jmena[0]] === s[jmena[0]], 'opakování neprošlo nebo přepsalo starší zálohu');
     a.e("SCHRANKA.url=''");
   });
-  await t('po obnovení stránky se heslo 5 minut nechce, potom ano', async ok => {
+  await t('po obnovení stránky se heslo nechce, dokud by se aplikace nezamkla', async ok => {
     const znovu = async () => { a.f.remove(); a = await okno(true); };
     await a.e('relaceUloz()'); ok(!/zkusebni|nove-heslo/.test(JSON.stringify(sessionStorage)), 'heslo je v úložišti čitelné');
-    await znovu(); await az(() => !a.q('.zamek') && a.q('.card'), 'otevření bez hesla');
-    await a.e('trezorFronta'); a.f.remove(); sessionStorage.setItem('produkty-lite-relace-cas', String(Date.now() - 6 * 60000));
-    a = await okno(true); await az(() => a.q('#zHeslo'), 'po 5 minutách heslo'); ok(!sessionStorage.getItem('produkty-lite-relace'), 'relace nezmizela');
+    sessionStorage.setItem('produkty-lite-relace-cas', String(Date.now() - 20 * 60000)); a.e('posledniAkce=Date.now()-20*60000');
+    await znovu(); await az(() => !a.q('.zamek') && a.q('.card'), 'otevření bez hesla po 20 minutách nečinnosti');
+    await a.e('trezorFronta'); a.f.remove(); sessionStorage.setItem('produkty-lite-relace-cas', String(Date.now() - 31 * 60000));
+    a = await okno(true); await az(() => a.q('#zHeslo'), 'po 30 minutách heslo'); ok(!sessionStorage.getItem('produkty-lite-relace'), 'relace nezmizela');
     await heslem(a, 'nove-heslo-1'); await az(() => !a.q('.zamek') && a.q('.card'), 'odemčení');
     a.w.confirm = () => true;
   });

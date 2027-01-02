@@ -8,7 +8,7 @@ Adresa: https://janousek8martin.github.io/produkty-lite/
 - **MacBook a iPhone si data nesdílí.** Zvol jedno hlavní zařízení, kde upravuješ. Do druhého je přeneseš přes **Záloha** a **Import**. **Záloha** a **Import** najdeš nahoře pod **Více**.
 
 ## Heslo
-Při prvním otevření si nastavíš heslo (aspoň 8 znaků). Aplikace se na něj ptá při každém spuštění. Po obnovení stránky (F5) se do 5 minut od poslední práce znovu neptá; zavřením panelu nebo tlačítkem **Zamknout** se přihlášení zruší. Zapiš si ho. Změníš ho přes **Více → Heslo a správce**.
+Při prvním otevření si nastavíš heslo (aspoň 8 znaků). Aplikace se na něj ptá při každém spuštění. Po obnovení stránky (F5) se znovu neptá, dokud by se aplikace sama nezamkla (30 minut bez práce); zavřením panelu nebo tlačítkem **Zamknout** se přihlášení zruší. Zapiš si ho. Změníš ho přes **Více → Heslo a správce**.
 
 Po 30 minutách bez práce se aplikace sama zamkne. Rozepsaná karta se po zadání hesla vrátí. Hned ji zamkneš přes **Více → Zamknout**.
 

@@ -228,10 +228,10 @@ ul.check{padding-left:4px;list-style:none;margin:0}ul.check li{margin:5px 0}
   #print .pp table{font-size:8.5pt}
 }
 
-.vwrap{padding:16px;display:flex;flex-direction:column;gap:14px;max-width:1000px;margin:0 auto}
-.vtop{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;align-items:start}
-@media (max-width:900px){.vtop{grid-template-columns:1fr}}
-.vinfo{display:flex;flex-direction:column;gap:0}
+.vwrap{padding:16px;display:flex;flex-direction:column;gap:14px;max-width:1200px;width:100%;margin:0 auto}
+.vtop{display:flex;flex-direction:column;gap:14px}
+.vinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));column-gap:24px;align-content:start}
+.vinfo .eyeb,.vinfo .kv.full,.vinfo .warn{grid-column:1/-1}
 .vinfo .eyeb{margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .vinfo .kv{display:grid;grid-template-columns:105px minmax(0,1fr);gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding:5px 0}
 .vinfo .kv span{font-size:12px;color:var(--muted)}.vinfo .kv b{font-size:14px}
@@ -380,15 +380,13 @@ details.tab[open] summary{margin-bottom:8px}
 .odbhist{margin-top:16px}.odbhist summary{cursor:pointer;color:var(--muted)}.odbhist table{width:100%;margin-top:6px}
 .cena .cgrid{display:flex;flex-wrap:wrap;gap:10px}.cena .cbig{flex:1 1 220px;margin:0}
 .cena .cprice{margin-bottom:10px}
-/* jeden velký náhled s přepínačem */
-.pohled{display:flex;flex-direction:column;gap:8px;height:440px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px}
-.pohled .zalozky{display:flex;gap:6px}
-.pohled .zalozky button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.pohled .v3dwrap{flex:1;height:auto;min-height:0;border:0}
-.pohled .views{display:none;flex:1;min-height:0}
-.pohled .view{display:none;flex-direction:column;height:100%}
-.pohled .view svg{flex:1;min-height:0;width:100%;height:100%;margin:0 auto}
-.pohled[data-p="0"] .v3dwrap,.pohled[data-p="1"] .v3dwrap{display:none}
-.pohled[data-p="0"] .views,.pohled[data-p="1"] .views{display:block}
-.pohled[data-p="0"] .view:nth-child(1),.pohled[data-p="1"] .view:nth-child(2){display:flex}
-@media (max-width:900px){.pohled{height:320px;flex:none}.dgrid.edit .pohled{order:-1}}
+/* tři pohledy najednou */
+.pohled{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.pohled .v3dwrap{height:340px}
+.pohled .views{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pohled .views:empty{display:none}
+.pohled .view{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.pohled .view svg{display:block;height:auto;margin:0 auto}
+@media (min-width:900px){.vwrap .pohled{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vwrap .pohled .v3dwrap{height:auto;min-height:340px}}
+@media (min-width:1400px){.dgrid.edit .pohled{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dgrid.edit .pohled .v3dwrap{height:auto;min-height:340px}}
+@media (max-width:900px){.dgrid.edit .pohled{order:-1}.pohled .v3dwrap{height:240px}}
